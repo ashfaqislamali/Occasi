@@ -1,0 +1,159 @@
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import occasi.composeapp.generated.resources.Res
+import occasi.composeapp.generated.resources.ic_google
+import occasi.composeapp.generated.resources.india_flag_icon
+import org.jetbrains.compose.resources.painterResource
+import org.occasi.project.theme.ManropeFontFamily
+
+@Composable
+fun AuthScreen(
+    onContinueClick: (String) -> Unit = {},
+    onGoogleSignIn: () -> Unit = {}
+) {
+    var phoneNumber by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.primary)
+            .padding(horizontal = 24.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceEvenly
+    ) {
+        Spacer(Modifier.height(30.dp))
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "Occasi",
+                fontSize = 40.sp,
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.displayLarge
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Artful Mehndi & Invitations\nfor Every Occasion.",
+                fontSize = 16.sp,
+                color = Color.White,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "Log In / Sign Up",
+                fontSize = 18.sp,
+                color = Color.White,
+                style = MaterialTheme.typography.headlineLarge
+            )
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            OutlinedTextField(
+                value = phoneNumber,
+                onValueChange = { phoneNumber = it },
+                placeholder = { Text("88754 96854", color = Color.Gray) },
+                singleLine = true,
+                shape = RoundedCornerShape(10.dp),
+                leadingIcon = {
+                    Image(
+                        painter = painterResource(Res.drawable.india_flag_icon),
+                        contentDescription = "Phone Icon",
+                        modifier = Modifier
+                            .padding(vertical = 4.dp, horizontal = 2.dp)
+                            .height(50.dp)
+                            .width(50.dp)
+                    )
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = { onContinueClick(phoneNumber) },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(
+                    "Continue",
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = ManropeFontFamily()
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Divider(modifier = Modifier.weight(1f), color = Color.White)
+                Text("  OR  ", color = Color.White, fontSize = 14.sp)
+                Divider(modifier = Modifier.weight(1f), color = Color.White)
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = onGoogleSignIn,
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Image(
+                    painter = painterResource(resource = Res.drawable.ic_google),
+                    contentDescription = "Google Icon",
+                    modifier = Modifier
+                        .padding(vertical = 4.dp, horizontal = 2.dp)
+                        .height(30.dp)
+                        .width(30.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Sign In With Google", color = Color.Black,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = ManropeFontFamily())
+            }
+        }
+
+        Spacer(modifier = Modifier.height(30.dp))
+    }
+}
