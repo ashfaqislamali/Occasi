@@ -1,4 +1,4 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -43,6 +43,8 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.foundation)
+            implementation(libs.ui)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -77,8 +79,5 @@ android {
     }
 }
 
-dependencies {
-    implementation(libs.androidx.material3.android)
-    debugImplementation(compose.uiTooling)
-}
+dependencies {}
 
