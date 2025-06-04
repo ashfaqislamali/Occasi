@@ -6,6 +6,10 @@ import androidx.compose.ui.graphics.Color
 val Red800 = Color(0xFF8B2B2B)
 val White = Color(0xFFFFFFFF)
 val Black = Color(0xFF000000)
+val OliveGold = Color(0xFF796700)
+val DeepOceanBlue = Color(0xFF114257)
+val MidnightTeal = Color(0xFF011D2A)
+val DarkCocoa = Color(0xFF3F2605)
 
 
 val primary = Color(0xFF962D37)
