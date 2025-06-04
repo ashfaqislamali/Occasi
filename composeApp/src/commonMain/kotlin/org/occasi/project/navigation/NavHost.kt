@@ -1,0 +1,15 @@
+package org.occasi.project.navigation
+
+import AuthScreen
+import androidx.compose.runtime.Composable
+import org.occasi.project.presentation.home.HomeScreen
+import org.occasi.project.presentation.splash.SplashScreen
+
+@Composable
+fun NavHost() {
+    when (AppNavigator.currentScreen) {
+        is Screen.Splash -> SplashScreen()
+        is Screen.Auth -> AuthScreen()
+        is Screen.Home -> HomeScreen()
+    }
+}
