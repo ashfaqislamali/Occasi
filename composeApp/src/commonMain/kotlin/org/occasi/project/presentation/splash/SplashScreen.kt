@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -17,9 +18,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 
 @Composable
 fun SplashScreen() {
+
+    LaunchedEffect(Unit) {
+        delay(2000)
+        AppNavigator.navigateTo(Screen.Auth)
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()

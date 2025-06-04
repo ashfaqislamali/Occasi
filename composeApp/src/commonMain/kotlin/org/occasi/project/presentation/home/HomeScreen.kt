@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,94 +43,97 @@ import org.occasi.project.theme.OliveGold
 
 @Composable
 fun HomeScreen() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF2F2F2))
-    ) {
-        Column(
+    Scaffold { paddingValues ->
+        Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(0xFFF2F2F2))
+                .padding(paddingValues)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.location),
-                        contentDescription = "Location",
-                        tint = Color.Black,
-                        modifier = Modifier.size(22.dp).padding(4.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.location),
+                            contentDescription = "Location",
+                            tint = Color.Black,
+                            modifier = Modifier.size(22.dp).padding(4.dp)
+                        )
+                        Text(
+                            text = "Mumbai",
+                            color = Color.Black,
+                            style = MaterialTheme.typography.displayLarge,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                        Icon(
+                            painter = painterResource(Res.drawable.down_arrow),
+                            contentDescription = "Dropdown",
+                            tint = Color.Black,
+                            modifier = Modifier.size(22.dp).padding(4.dp)
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Image(
+                            painter = painterResource(Res.drawable.profile),
+                            contentDescription = "Profile",
+                            modifier = Modifier
+                                .size(37.dp)
+                                .clip(CircleShape)
+                                .background(Color.Gray)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Column {
+                    ServiceCard(
+                        imageRes = Res.drawable.mehndi_designer_banner,
+                        label = "Mehndi Designers",
+                        labelColor = OliveGold,
+                        arrowBgColor = DarkCocoa
                     )
-                    Text(
-                        text = "Mumbai",
-                        color = Color.Black,
-                        style = MaterialTheme.typography.displayLarge,
-                        modifier = Modifier.padding(start = 4.dp)
-                    )
-                    Icon(
-                        painter = painterResource(Res.drawable.down_arrow),
-                        contentDescription = "Dropdown",
-                        tint = Color.Black,
-                        modifier = Modifier.size(22.dp).padding(4.dp)
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Image(
-                        painter = painterResource(Res.drawable.profile),
-                        contentDescription = "Profile",
-                        modifier = Modifier
-                            .size(37.dp)
-                            .clip(CircleShape)
-                            .background(Color.Gray)
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    ServiceCard(
+                        imageRes = Res.drawable.invitation_card_banner,
+                        label = "Invitation Cards",
+                        labelColor = DeepOceanBlue,
+                        arrowBgColor = MidnightTeal
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Column {
-                ServiceCard(
-                    imageRes = Res.drawable.mehndi_designer_banner,
-                    label = "Mehndi Designers",
-                    labelColor = OliveGold,
-                    arrowBgColor = DarkCocoa
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                ServiceCard(
-                    imageRes = Res.drawable.invitation_card_banner,
-                    label = "Invitation Cards",
-                    labelColor = DeepOceanBlue,
-                    arrowBgColor = MidnightTeal
-                )
-            }
-        }
-
-        Button(
-            onClick = { /* Navigate to profile */ },
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+            Button(
+                onClick = { /* Navigate to profile */ },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(16.dp)
             ) {
-                Text(
-                    text = "Browse All",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White
-                )
-                Icon(
-                    painter = painterResource(Res.drawable.arrow_forward),
-                    contentDescription = "Browse All",
-                    tint = Color.White,
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .size(16.dp)
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Browse All",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White
+                    )
+                    Icon(
+                        painter = painterResource(Res.drawable.arrow_forward),
+                        contentDescription = "Browse All",
+                        tint = Color.White,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .size(16.dp)
+                    )
+                }
             }
         }
     }

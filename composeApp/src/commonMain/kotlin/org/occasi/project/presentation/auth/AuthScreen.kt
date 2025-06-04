@@ -1,6 +1,15 @@
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -10,7 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,13 +36,12 @@ import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.ic_google
 import occasi.composeapp.generated.resources.india_flag_icon
 import org.jetbrains.compose.resources.painterResource
+import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 import org.occasi.project.theme.ManropeFontFamily
 
 @Composable
-fun AuthScreen(
-    onContinueClick: (String) -> Unit = {},
-    onGoogleSignIn: () -> Unit = {}
-) {
+fun AuthScreen() {
     var phoneNumber by remember { mutableStateOf("") }
 
     Column(
@@ -101,7 +113,9 @@ fun AuthScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
-                onClick = { onContinueClick(phoneNumber) },
+                onClick = {
+                    AppNavigator.navigateTo(Screen.Home)
+                },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -131,7 +145,7 @@ fun AuthScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = onGoogleSignIn,
+                onClick = { },
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White),
                 modifier = Modifier
                     .fillMaxWidth()
