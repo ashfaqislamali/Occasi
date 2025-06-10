@@ -9,6 +9,6 @@ import org.occasi.project.theme.AppTheme
 @Preview
 fun App() {
     AppTheme {
-        NavHost()
+         NavHost()
     }
 }

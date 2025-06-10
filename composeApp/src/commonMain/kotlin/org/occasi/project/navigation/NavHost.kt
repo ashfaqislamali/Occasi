@@ -1,6 +1,7 @@
 package org.occasi.project.navigation
 
 import AuthScreen
+import HennaArtistsScreen
 import androidx.compose.runtime.Composable
 import org.occasi.project.presentation.home.HomeScreen
 import org.occasi.project.presentation.splash.SplashScreen
@@ -11,5 +12,6 @@ fun NavHost() {
         is Screen.Splash -> SplashScreen()
         is Screen.Auth -> AuthScreen()
         is Screen.Home -> HomeScreen()
+        is Screen.HennaArtists -> HennaArtistsScreen()
     }
 }

@@ -36,6 +36,8 @@ import occasi.composeapp.generated.resources.mehndi_designer_banner
 import occasi.composeapp.generated.resources.profile
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 import org.occasi.project.theme.DarkCocoa
 import org.occasi.project.theme.DeepOceanBlue
 import org.occasi.project.theme.MidnightTeal
@@ -96,7 +98,8 @@ fun HomeScreen() {
                         imageRes = Res.drawable.mehndi_designer_banner,
                         label = "Mehndi Designers",
                         labelColor = OliveGold,
-                        arrowBgColor = DarkCocoa
+                        arrowBgColor = DarkCocoa,
+                        onClick = { AppNavigator.navigateTo(Screen.HennaArtists) }
                     )
 
                     Spacer(modifier = Modifier.height(18.dp))
@@ -105,7 +108,8 @@ fun HomeScreen() {
                         imageRes = Res.drawable.invitation_card_banner,
                         label = "Invitation Cards",
                         labelColor = DeepOceanBlue,
-                        arrowBgColor = MidnightTeal
+                        arrowBgColor = MidnightTeal,
+                        onClick = { /* Navigate to Invitation Cards */ }
                     )
                 }
             }
@@ -144,7 +148,8 @@ fun ServiceCard(
     imageRes: DrawableResource,
     label: String,
     labelColor: Color,
-    arrowBgColor: Color
+    arrowBgColor: Color,
+    onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -152,6 +157,7 @@ fun ServiceCard(
             .padding(horizontal = 16.dp)
             .height(180.dp),
         shape = RoundedCornerShape(16.dp),
+        onClick = onClick,
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

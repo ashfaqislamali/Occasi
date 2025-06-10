@@ -1,5 +1,6 @@
 package org.occasi.project
 
+import HennaArtistsScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,5 +22,5 @@ class MainActivity : ComponentActivity() {
 @Preview
 @Composable
 fun AppAndroidPreview() {
-    App()
+    HennaArtistsScreen()
 }

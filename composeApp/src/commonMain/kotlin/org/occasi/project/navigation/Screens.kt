@@ -1,7 +1,8 @@
 package org.occasi.project.navigation
 
 sealed class Screen {
-    object Splash : Screen()
-    object Auth : Screen()
-    object Home : Screen()
+    data object Splash : Screen()
+    data object Auth : Screen()
+    data object Home : Screen()
+    data object HennaArtists : Screen()
 }

@@ -16,7 +16,7 @@ fun AppTypography() = Typography(
     ),
     headlineLarge = TextStyle(
         fontFamily = ManropeFontFamily(),
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         lineHeight = 40.sp
     ),

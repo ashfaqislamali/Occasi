@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Priya Sharma",
+    "rating": 4.8,
+    "reviewCount": 105,
+    "price": 3000,
+    "isPopular": true,
+    "imageRes": "mehndi_designer_banner"
+  },
+  {
+    "name": "Priya Sharma",
+    "rating": 4.8,
+    "reviewCount": 105,
+    "price": 3000,
+    "isPopular": true,
+    "imageRes": "mehndi_designer_banner"
+  },
+  {
+    "name": "Sarah’s Bridal Mehndi",
+    "rating": 4.7,
+    "reviewCount": 156,
+    "price": 3000,
+    "isPopular": false,
+    "imageRes": "mehndi_designer_banner"
+  },
+  {
+    "name": "Sarah’s Bridal Mehndi",
+    "rating": 4.7,
+    "reviewCount": 156,
+    "price": 3000,
+    "isPopular": false,
+    "imageRes": "mehndi_designer_banner"
+  },
+  {
+  "name": "Sarah’s Bridal Mehndi",
+  "rating": 4.7,
+  "reviewCount": 156,
+  "price": 3000,
+  "isPopular": false,
+  "imageRes": "mehndi_designer_banner"
+}
+]
