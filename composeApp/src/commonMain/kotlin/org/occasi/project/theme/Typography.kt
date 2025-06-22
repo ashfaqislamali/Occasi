@@ -11,13 +11,13 @@ fun AppTypography() = Typography(
     displayLarge = TextStyle(
         fontFamily = ManropeFontFamily(),
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 20.sp,
+        fontSize = 32.sp,
         lineHeight = 64.sp
     ),
     headlineLarge = TextStyle(
         fontFamily = ManropeFontFamily(),
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
+        fontSize = 20.sp,
         lineHeight = 40.sp
     ),
     titleMedium = TextStyle(

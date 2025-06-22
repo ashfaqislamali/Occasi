@@ -1,3 +1,5 @@
+package org.occasi.project.data
+
 import kotlinx.serialization.Serializable
 
 @Serializable

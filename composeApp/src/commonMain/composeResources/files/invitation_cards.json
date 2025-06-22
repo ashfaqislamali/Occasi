@@ -1,0 +1,82 @@
+[
+  {
+    "imageRes": "invite_card_1",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 90
+  },
+  {
+    "imageRes": "invite_card_2",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 65
+  },
+  {
+    "imageRes": "invite_card_3",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 120
+  },
+  {
+    "imageRes": "invite_card_4",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 130
+  },
+  {
+    "imageRes": "invite_card_1",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 50
+  },
+  {
+    "imageRes": "invite_card_2",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 60
+  },
+  {
+    "imageRes": "invite_card_3",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 125
+  },
+  {
+    "imageRes": "invite_card_4",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 120
+  },
+  {
+    "imageRes": "invite_card_1",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 60
+  },
+  {
+    "imageRes": "invite_card_2",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 60
+  },
+  {
+    "imageRes": "invite_card_3",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 120
+  },
+  {
+    "imageRes": "invite_card_4",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 110
+  },
+  {
+    "imageRes": "invite_card_1",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 60
+  },
+  {
+    "imageRes": "invite_card_2",
+    "priceRange": "₹ 50 - ₹ 100",
+    "price": 60
+  },
+  {
+    "imageRes": "invite_card_3",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 120
+  },
+  {
+    "imageRes": "invite_card_4",
+    "priceRange": "₹ 100 - ₹ 150",
+    "price": 120
+  }
+]

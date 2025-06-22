@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.arrow_forward
@@ -70,7 +71,8 @@ fun HomeScreen() {
                         Text(
                             text = "Mumbai",
                             color = Color.Black,
-                            style = MaterialTheme.typography.displayLarge,
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(start = 4.dp)
                         )
                         Icon(
@@ -109,7 +111,7 @@ fun HomeScreen() {
                         label = "Invitation Cards",
                         labelColor = DeepOceanBlue,
                         arrowBgColor = MidnightTeal,
-                        onClick = { /* Navigate to Invitation Cards */ }
+                        onClick = { AppNavigator.navigateTo(Screen.InvitationCards) }
                     )
                 }
             }
