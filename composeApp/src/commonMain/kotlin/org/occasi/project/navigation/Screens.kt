@@ -6,4 +6,5 @@ sealed class Screen {
     data object Home : Screen()
     data object HennaArtists : Screen()
     data object InvitationCards : Screen()
+    data object HennaArtistDetailScreen : Screen()
 }

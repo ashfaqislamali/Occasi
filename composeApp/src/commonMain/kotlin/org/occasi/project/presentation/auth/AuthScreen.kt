@@ -38,6 +38,7 @@ import occasi.composeapp.generated.resources.india_flag_icon
 import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.theme.ManropeFontFamily
 
 @Composable
@@ -112,24 +113,24 @@ fun AuthScreen() {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Button(
+            PrimaryButton(
+                text = "Continue",
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onPrimary,
+                    contentColor = Color.White,
+                    disabledContainerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
+                    disabledContentColor = Color.White.copy(alpha = 0.2f)
+                ),
                 onClick = {
                     AppNavigator.navigateTo(Screen.Home)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text(
-                    "Continue",
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = ManropeFontFamily()
+                enabled = phoneNumber.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(10.dp),
+                textStyle = MaterialTheme.typography.titleMedium.copy(
+                    color = Color.White
                 )
-            }
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 

@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.data.MehndiDesigner
 import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 
 
 @Composable
@@ -134,6 +135,9 @@ fun FeaturedMehndiCard(
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
+        onClick = {
+            AppNavigator.navigateTo(Screen.HennaArtistDetailScreen)
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(220.dp),
