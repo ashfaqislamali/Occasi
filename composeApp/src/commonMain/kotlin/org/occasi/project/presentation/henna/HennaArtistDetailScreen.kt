@@ -6,9 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,16 +16,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,53 +40,75 @@ import androidx.compose.ui.zIndex
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
+import org.occasi.project.common.Spacer
+import org.occasi.project.data.Review
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.theme.Black
+import org.occasi.project.theme.White
 
 @Composable
 fun ArtistDetailScreen() {
     val scrollState = rememberLazyListState()
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Collapsing image background
-        Image(
-            painter = painterResource(Res.drawable.mehndi_designer_banner),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(300.dp)
-                .align(Alignment.TopCenter)
-                .zIndex(0f)
-        )
+    Scaffold { paddingValues ->
+        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+            Image(
+                painter = painterResource(Res.drawable.mehndi_designer_banner),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp)
+                    .align(Alignment.TopCenter)
+                    .zIndex(0f)
+            )
 
-        // Main content on white background with rounded top corners
-        LazyColumn(
-            state = scrollState,
-            modifier = Modifier
-                .fillMaxSize()
-                .zIndex(1f)
-        ) {
-            item {
-                Spacer(modifier = Modifier.height(260.dp)) // Push content below image
-                Surface(
-                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                    color = Color.White,
-                    tonalElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        TitleSection()
-                        PriceSection()
-                        RatingSection()
-                        BookButton()
-                        GallerySection()
-                        ViewAllArrow("View All")
-                        ReviewSection()
-                        ViewAllArrow("View All")
-                        BrowseOthersPlaceholder()
+            LazyColumn(
+                state = scrollState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(1f)
+            ) {
+                item {
+                    Spacer(260)
+                    Surface(
+                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                        color = Color.White,
+                        tonalElevation = 12.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            TitleSection()
+                            BookButton()
+                            GallerySection()
+                            ReviewSection(
+                                reviews = listOf(
+                                    Review(
+                                        "Abida Khanam",
+                                        5.0f,
+                                        "3 days ago",
+                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                    ),
+                                    Review(
+                                        "Aamir Khan",
+                                        5.0f,
+                                        "10 days ago",
+                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                    ),
+                                    Review(
+                                        "Mohd Abid",
+                                        4.0f,
+                                        "2 weeks ago",
+                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                    )
+                                )
+                            )
+                            ViewAllArrow("View All", textColor = White, iconTint = White)
+                            BrowseOthersPlaceholder()
+                        }
                     }
                 }
             }
@@ -98,45 +118,40 @@ fun ArtistDetailScreen() {
 
 @Composable
 fun TitleSection() {
-    Text(
-        text = "Sanyukta Bridal Henna",
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold
-    )
-}
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(
+            text = "Sanyukta Bridal Henna",
+            style = MaterialTheme.typography.titleLarge,
+            color = Black
+        )
 
-@Composable
-fun PriceSection() {
-    Text(
-        text = "₹ 5,000",
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = Color.Black
-    )
-}
+        Text(
+            text = "₹ 5,000",
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = Color.Black
+        )
 
-@Composable
-fun RatingSection() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        repeat(5) {
-            Icon(
-                imageVector = Icons.Default.Star,
-                contentDescription = null,
-                tint = Color(0xFFFFC107),
-                modifier = Modifier.size(18.dp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            repeat(5) {
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = null,
+                    tint = Color(0xFFFFC107),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Text(
+                text = "(5.0) 230 Reviews",
+                modifier = Modifier.padding(start = 8.dp),
+                color = Color.Gray
             )
         }
-        Text(
-            text = "(5.0) 230 Reviews",
-            modifier = Modifier.padding(start = 8.dp),
-            color = Color.Gray
-        )
     }
 }
 
 @Composable
 fun BookButton() {
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(18)
     PrimaryButton(
         text = "Book Appointment",
         colors = ButtonDefaults.buttonColors(
@@ -155,26 +170,30 @@ fun BookButton() {
             color = Color.White
         )
     )
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(value = 18)
 }
 
 @Composable
 fun GallerySection() {
-    Text("Work Done By Artist", style = MaterialTheme.typography.titleMedium)
-    Text("(Shared by our customers)", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+    SectionTitle("Work done by Sanyukta")
+    Text(
+        "(Shared by our customers)",
+        color = Color.Gray,
+        style = MaterialTheme.typography.labelSmall
+    )
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(value = 12)
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.wrapContentHeight()
     ) {
         for (row in 0 until 2) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                for (col in 0 until 2) {
+                for (col in 0 until 3) {
                     val i = row * 2 + col
                     Box(
                         modifier = Modifier
@@ -190,74 +209,127 @@ fun GallerySection() {
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
-                        if (i == 3) {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(40.dp)
-                            )
+                        if (i == 4) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Black.copy(alpha = 0.7f),
+                                                Color.Black.copy(alpha = 0.7f),
+                                            )
+                                        ),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                ViewAllArrow("View All", textColor = White, iconTint = White)
+                            }
                         }
                     }
-                    if (col == 0) Spacer(modifier = Modifier.width(12.dp))
                 }
             }
-            if (row == 0) Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
 
 @Composable
-fun ReviewSection() {
-    Text("Customer Reviews", style = MaterialTheme.typography.titleMedium)
-
-    LazyRow(contentPadding = PaddingValues(vertical = 12.dp)) {
-        items(2) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color(0xFF0D3B66),
+fun ReviewSection(reviews: List<Review>) {
+    Spacer(18)
+    SectionTitle("Customer Reviews")
+    Spacer(12)
+    reviews.forEachIndexed { _, review ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
+        ) {
+            Box(
                 modifier = Modifier
-                    .width(250.dp)
-                    .padding(end = 12.dp)
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFE0E0E0)),
+                contentAlignment = Alignment.Center
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Abida Khanam", color = Color.White)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Star, contentDescription = null, tint = Color.Yellow)
-                        Text("5.0", color = Color.White)
-                    }
+                Text(
+                    text = review.name.take(1).uppercase(),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            }
+
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "The wedding venue exceeded all expectations with its ambiance and elegant setting.",
-                        color = Color.White
+                        text = review.name,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Spacer(6)
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = Color(0xFF4CAF50),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = review.rating.toString(),
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
+
+                Text(
+                    text = "Reviewed ${review.reviewedAgo}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+
+                Spacer(4)
+
+                Text(
+                    text = review.comment,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Black
+                )
             }
         }
     }
+
+    Spacer(12)
+
+    ViewAllArrow("View All Reviews", textColor = Color.Black, iconTint = Color.Black)
 }
 
+
 @Composable
-fun ViewAllArrow(text: String) {
+fun ViewAllArrow(text: String, textColor: Color, iconTint: Color) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { }
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.End
+            .clickable { },
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Text(text, color = Color(0xFFC1121F))
+        Text(
+            text,
+            color = textColor,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.align(Alignment.CenterVertically)
+        )
+
         Icon(
             Icons.AutoMirrored.Filled.ArrowForward,
             contentDescription = null,
-            tint = Color(0xFFC1121F)
+            tint = iconTint,
+            modifier = Modifier.align(Alignment.CenterVertically).padding(4.dp).size(20.dp)
         )
     }
 }
 
 @Composable
 fun BrowseOthersPlaceholder() {
-    Text("Browse others in similar prices", style = MaterialTheme.typography.titleMedium)
-    Spacer(modifier = Modifier.height(12.dp))
+    SectionTitle("Browse Other Artists in similar prices")
+    Spacer(12)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -265,4 +337,9 @@ fun BrowseOthersPlaceholder() {
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFE0E0E0))
     )
+}
+
+@Composable
+fun SectionTitle(title: String) {
+    Text(title, style = MaterialTheme.typography.titleMedium, color = Black)
 }
