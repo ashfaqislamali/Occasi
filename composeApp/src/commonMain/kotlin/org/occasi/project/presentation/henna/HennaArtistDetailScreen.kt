@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,18 +26,26 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import kotlinx.coroutines.launch
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
@@ -51,64 +60,90 @@ import org.occasi.project.theme.White
 @Composable
 fun ArtistDetailScreen() {
     val scrollState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val maxImageHeight = 300.dp
+    val minImageHeight = 120.dp
+    val snapThreshold = 80.dp
+    val density = LocalDensity.current
+    val scrollOffsetPx by remember { derivedStateOf { scrollState.firstVisibleItemScrollOffset } }
+    val imageHeight = (maxImageHeight - with(LocalDensity.current) { scrollOffsetPx.toDp() })
+        .coerceIn(minImageHeight, maxImageHeight)
 
-    Scaffold { paddingValues ->
-        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            Image(
-                painter = painterResource(Res.drawable.mehndi_designer_banner),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(300.dp)
-                    .align(Alignment.TopCenter)
-                    .zIndex(0f)
-            )
+    val scale = 1f - (scrollOffsetPx / with(LocalDensity.current) { maxImageHeight.toPx() }) * 0.0f
+    val blurRadius = (scrollOffsetPx / with(LocalDensity.current) { maxImageHeight.toPx() }) * 16f
 
-            LazyColumn(
-                state = scrollState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(1f)
-            ) {
-                item {
-                    Spacer(260)
-                    Surface(
-                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                        color = Color.White,
-                        tonalElevation = 12.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            TitleSection()
-                            BookButton()
-                            GallerySection()
-                            ReviewSection(
-                                reviews = listOf(
-                                    Review(
-                                        "Abida Khanam",
-                                        5.0f,
-                                        "3 days ago",
-                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                    ),
-                                    Review(
-                                        "Aamir Khan",
-                                        5.0f,
-                                        "10 days ago",
-                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                    ),
-                                    Review(
-                                        "Mohd Abid",
-                                        4.0f,
-                                        "2 weeks ago",
-                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                    )
+
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (!scrollState.isScrollInProgress) {
+            val shouldCollapse = scrollOffsetPx > with(density) { snapThreshold.toPx() }
+            val target = if (shouldCollapse) with(density) { minImageHeight.toPx() }.toInt() else 0
+            coroutineScope.launch {
+                scrollState.animateScrollToItem(0, target)
+            }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(Res.drawable.mehndi_designer_banner),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(imageHeight)
+                .align(Alignment.TopCenter)
+                .zIndex(0f)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .blur(blurRadius.dp)
+        )
+
+        LazyColumn(
+            state = scrollState,
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(1f)
+        ) {
+            item {
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(maxImageHeight))
+                Surface(
+                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                    color = Color.White,
+                    tonalElevation = 12.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset(y = (-24).dp) // Show rounded corners always
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        TitleSection()
+                        BookButton()
+                        GallerySection()
+                        ReviewSection(
+                            reviews = listOf(
+                                Review(
+                                    "Abida Khanam",
+                                    5.0f,
+                                    "3 days ago",
+                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                ),
+                                Review(
+                                    "Aamir Khan",
+                                    5.0f,
+                                    "10 days ago",
+                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                ),
+                                Review(
+                                    "Mohd Abid",
+                                    4.0f,
+                                    "2 weeks ago",
+                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
                                 )
                             )
-                            ViewAllArrow("View All", textColor = White, iconTint = White)
-                            BrowseOthersPlaceholder()
-                        }
+                        )
+                        ViewAllArrow("View All", textColor = White, iconTint = White)
+                        BrowseOthersPlaceholder()
                     }
                 }
             }
