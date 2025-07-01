@@ -1,4 +1,3 @@
-
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -50,6 +49,9 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.kotlinx.serialization.json)
             implementation(compose.materialIconsExtended)
+            implementation("com.google.accompanist:accompanist-pager:0.36.0")
+            implementation("com.google.accompanist:accompanist-pager-indicators:0.36.0")
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.0")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -87,4 +89,3 @@ android {
 dependencies {
     debugImplementation(libs.androidx.ui.tooling)
 }
-

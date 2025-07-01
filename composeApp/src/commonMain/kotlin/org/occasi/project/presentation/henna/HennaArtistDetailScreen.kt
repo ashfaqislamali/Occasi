@@ -196,7 +196,7 @@ fun BookButton() {
             disabledContentColor = Color.White.copy(alpha = 0.2f)
         ),
         onClick = {
-            AppNavigator.navigateTo(Screen.Home)
+            AppNavigator.navigateTo(Screen.BookingDetails)
         },
         enabled = true,
         modifier = Modifier.fillMaxWidth().height(50.dp),

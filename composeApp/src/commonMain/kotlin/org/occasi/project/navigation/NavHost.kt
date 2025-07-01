@@ -3,6 +3,7 @@ package org.occasi.project.navigation
 import AuthScreen
 import HennaArtistsScreen
 import androidx.compose.runtime.Composable
+import org.occasi.project.presentation.bookingdetails.BookingFlowScreen
 import org.occasi.project.presentation.henna.ArtistDetailScreen
 import org.occasi.project.presentation.home.HomeScreen
 import org.occasi.project.presentation.invitation.InvitationCardsScreen
@@ -17,5 +18,6 @@ fun NavHost() {
         is Screen.HennaArtists -> HennaArtistsScreen()
         is Screen.InvitationCards -> InvitationCardsScreen()
         is Screen.HennaArtistDetailScreen -> ArtistDetailScreen()
+        is Screen.BookingDetails -> BookingFlowScreen()
     }
 }
