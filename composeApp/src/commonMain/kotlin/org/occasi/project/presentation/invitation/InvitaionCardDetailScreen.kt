@@ -2,6 +2,7 @@ package org.occasi.project.presentation.invitation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,8 +76,8 @@ fun InvitationCardDetailScreen() {
             item {
                 Spacer(modifier = Modifier.height(maxImageHeight))
 
+                // Removed RoundedCornerShape from Surface below
                 Surface(
-                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
                     color = Color.White,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -101,7 +103,7 @@ fun InvitationCardDetailScreen() {
 
                         Spacer(Modifier.height(16.dp))
 
-                        // Order Button using your PrimaryButton
+                        // Order Button using PrimaryButton
                         PrimaryButton(
                             text = "Order This Card",
                             onClick = { /* Handle order click */ },
@@ -129,7 +131,7 @@ fun InvitationCardDetailScreen() {
 
                         Spacer(Modifier.height(24.dp))
 
-                        // Ratings section (simplified)
+                        // Ratings section
                         Text(
                             "Customer Ratings",
                             style = MaterialTheme.typography.titleMedium,
@@ -195,31 +197,38 @@ fun RatingsRow(category: String, rating: Float) {
 
 @Composable
 fun SimilarCardsSection() {
-    Column {
-        repeat(3) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFF5F5F5),
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        items(5) { // replace with your actual card list size
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
+                    .width(150.dp)
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(12.dp))
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(60.dp)
-                            .background(Color.DarkGray)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("Card Name", fontWeight = FontWeight.Bold, color = Black)
-                        Text("₹ 1,700", color = Color(0xFF962D37))
-                    }
-                }
+                Image(
+                    painter = painterResource(Res.drawable.invitation_card),
+                    contentDescription = "Card Image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                Text(
+                    text = "₹90", // replace with dynamic price
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(8.dp)
+                        .background(Color(0xFFFFB703), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
         }
     }
 }
+
+
+
