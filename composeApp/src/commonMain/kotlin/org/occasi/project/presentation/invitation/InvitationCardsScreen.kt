@@ -42,6 +42,7 @@ import occasi.composeapp.generated.resources.invitation_card
 import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.data.InvitationCard
 import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 import org.occasi.project.theme.White
 
 @Composable
@@ -145,6 +146,7 @@ fun InvitationCardItem(card: InvitationCard, modifier: Modifier = Modifier) {
 
     Card(
         shape = RoundedCornerShape(16.dp),
+        onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) },
         modifier = Modifier
             .fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
