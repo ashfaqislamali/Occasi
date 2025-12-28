@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +54,8 @@ import org.occasi.project.common.Spacer
 import org.occasi.project.data.Review
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.components.AppTopBar
+import org.occasi.project.presentation.components.DetailSectionTitle
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
@@ -83,67 +86,81 @@ fun ArtistDetailScreen() {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(Res.drawable.mehndi_designer_banner),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(imageHeight)
-                .align(Alignment.TopCenter)
-                .zIndex(0f)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                }
-                .blur(blurRadius.dp)
-        )
+    Scaffold (
+        containerColor = White,
+        topBar = {
+            AppTopBar(
+                onBack = { AppNavigator.goBack() },
+                title = null,
+            )
+        }
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(Res.drawable.mehndi_designer_banner),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(imageHeight)
+                    .align(Alignment.TopCenter)
+                    .zIndex(0f)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .blur(blurRadius.dp)
+            )
 
-        LazyColumn(
-            state = scrollState,
-            modifier = Modifier
-                .fillMaxSize()
-                .zIndex(1f)
-        ) {
-            item {
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(maxImageHeight))
-                Surface(
-                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                    color = Color.White,
-                    tonalElevation = 12.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .offset(y = (-24).dp) // Show rounded corners always
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        TitleSection()
-                        BookButton()
-                        GallerySection()
-                        ReviewSection(
-                            reviews = listOf(
-                                Review(
-                                    "Abida Khanam",
-                                    5.0f,
-                                    "3 days ago",
-                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                ),
-                                Review(
-                                    "Aamir Khan",
-                                    5.0f,
-                                    "10 days ago",
-                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                ),
-                                Review(
-                                    "Mohd Abid",
-                                    4.0f,
-                                    "2 weeks ago",
-                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+            LazyColumn(
+                state = scrollState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(1f)
+            ) {
+                item {
+                    androidx.compose.foundation.layout.Spacer(
+                        modifier = Modifier.height(
+                            maxImageHeight
+                        )
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                        color = Color.White,
+                        tonalElevation = 12.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(y = (-24).dp) // Show rounded corners always
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            TitleSection()
+                            BookButton()
+                            GallerySection()
+                            ReviewSection(
+                                reviews = listOf(
+                                    Review(
+                                        "Abida Khanam",
+                                        5.0f,
+                                        "3 days ago",
+                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                    ),
+                                    Review(
+                                        "Aamir Khan",
+                                        5.0f,
+                                        "10 days ago",
+                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                    ),
+                                    Review(
+                                        "Mohd Abid",
+                                        4.0f,
+                                        "2 weeks ago",
+                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                    )
                                 )
                             )
-                        )
-                        ViewAllArrow("View All", textColor = White, iconTint = White)
-                        BrowseOthersPlaceholder()
+                            ViewAllArrow("View All", textColor = White, iconTint = White)
+                            BrowseOthersPlaceholder()
+                        }
                     }
                 }
             }
@@ -210,7 +227,7 @@ fun BookButton() {
 
 @Composable
 fun GallerySection() {
-    SectionTitle("Work done by Sanyukta")
+    DetailSectionTitle("Work done by Sanyukta")
     Text(
         "(Shared by our customers)",
         color = Color.Gray,
@@ -272,7 +289,7 @@ fun GallerySection() {
 @Composable
 fun ReviewSection(reviews: List<Review>) {
     Spacer(18)
-    SectionTitle("Customer Reviews")
+    DetailSectionTitle("Customer Reviews")
     Spacer(12)
     reviews.forEachIndexed { _, review ->
         Row(
@@ -363,7 +380,7 @@ fun ViewAllArrow(text: String, textColor: Color, iconTint: Color) {
 
 @Composable
 fun BrowseOthersPlaceholder() {
-    SectionTitle("Browse Other Artists in similar prices")
+    DetailSectionTitle("Browse Other Artists in similar prices")
     Spacer(12)
     Box(
         modifier = Modifier
@@ -372,9 +389,4 @@ fun BrowseOthersPlaceholder() {
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFE0E0E0))
     )
-}
-
-@Composable
-fun SectionTitle(title: String) {
-    Text(title, style = MaterialTheme.typography.titleMedium, color = Black)
 }

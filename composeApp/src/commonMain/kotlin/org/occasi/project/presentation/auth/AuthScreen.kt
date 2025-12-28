@@ -1,6 +1,7 @@
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import occasi.composeapp.generated.resources.Res
@@ -167,6 +169,19 @@ fun AuthScreen() {
                     fontWeight = FontWeight.Bold,
                     fontFamily = ManropeFontFamily())
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Continue as Artist",
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable {
+                    AppNavigator.navigateTo(Screen.Onboarding)
+                }
+            )
         }
 
         Spacer(modifier = Modifier.height(30.dp))

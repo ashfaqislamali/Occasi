@@ -2,18 +2,15 @@ package org.occasi.project.presentation.invitation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -37,12 +34,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.Json
 import occasi.composeapp.generated.resources.Res
-import occasi.composeapp.generated.resources.ic_arrow_back
 import occasi.composeapp.generated.resources.invitation_card
 import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.data.InvitationCard
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.theme.White
 
 @Composable
@@ -57,30 +54,14 @@ fun InvitationCardsScreen() {
 
     val categorized = cards.groupBy { it.priceRange }
 
-    Scaffold { paddingValues ->
+    Scaffold(
+        containerColor = White,
+        topBar = {
+            AppTopBar(title = "Invitation Cards", onBack = { AppNavigator.goBack() })
+        }
+    ) { paddingValues ->
         Column(modifier = Modifier.fillMaxSize().padding(paddingValues).background(White)) {
-
-            Box(modifier = Modifier.padding(16.dp).background(White).fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(Res.drawable.ic_arrow_back),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .padding(4.dp)
-                            .clickable { AppNavigator.goBack() }
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Invitation Cards",
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height(10 .dp))
 
             LazyColumn(
                 contentPadding = PaddingValues(bottom = 16.dp),

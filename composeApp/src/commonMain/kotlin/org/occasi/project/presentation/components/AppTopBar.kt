@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,16 +26,15 @@ import org.occasi.project.theme.White
 
 @Composable
 fun AppTopBar(
-    title: String,
-    onBack: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    title: String?,
+    onBack: (() -> Unit)? = null
 ) {
     Row(
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(WindowInsets.statusBars.asPaddingValues())
-            .padding(start = 12.dp)
+            .padding(start = 18.dp, end = 18.dp) // Add end padding for symmetry
     ) {
         if (onBack != null) {
             IconButton(
@@ -54,10 +54,31 @@ fun AppTopBar(
             }
             Spacer(modifier = Modifier.width(8.dp))
         }
-        Text(
-            text = title,
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.titleMedium,
-        )
+        if (title != null) {
+            Text(
+                text = title,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.weight(1f)) // Pushes content to end
+            // Share button is not shown when title is present
+        } else {
+            Spacer(modifier = Modifier.weight(1f)) // Pushes share button to end
+            IconButton(
+                onClick = {/*Share*/},
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary) // No background
+                    .padding(4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = null,
+                    tint = White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
     }
 }

@@ -8,11 +8,13 @@ import org.occasi.project.presentation.henna.ArtistDetailScreen
 import org.occasi.project.presentation.home.HomeScreen
 import org.occasi.project.presentation.invitation.InvitationCardDetailScreen
 import org.occasi.project.presentation.invitation.InvitationCardsScreen
+import org.occasi.project.presentation.onboarding.OnboardingScreen
 import org.occasi.project.presentation.splash.SplashScreen
 
 @Composable
 fun NavHost() {
     when (AppNavigator.currentScreen) {
+        //is Screen.Splash -> SplashScreen()
         is Screen.Splash -> SplashScreen()
         is Screen.Auth -> AuthScreen()
         is Screen.Home -> HomeScreen()
@@ -21,5 +23,6 @@ fun NavHost() {
         is Screen.HennaArtistDetailScreen -> ArtistDetailScreen()
         is Screen.BookingDetails -> BookingFlowScreen()
         is Screen.InvitationCardDetailScreen -> InvitationCardDetailScreen()
+        is Screen.Onboarding -> OnboardingScreen()
     }
 }
