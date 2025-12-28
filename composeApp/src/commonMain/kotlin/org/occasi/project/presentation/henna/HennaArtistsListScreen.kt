@@ -40,7 +40,7 @@ import occasi.composeapp.generated.resources.ic_star
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.occasi.project.data.MehndiDesigner
+import org.occasi.project.domain.model.MehndiDesigner
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar

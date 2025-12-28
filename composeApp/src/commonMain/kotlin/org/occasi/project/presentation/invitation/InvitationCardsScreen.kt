@@ -36,7 +36,7 @@ import kotlinx.serialization.json.Json
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.invitation_card
 import org.jetbrains.compose.resources.painterResource
-import org.occasi.project.data.InvitationCard
+import org.occasi.project.domain.model.InvitationCard
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar

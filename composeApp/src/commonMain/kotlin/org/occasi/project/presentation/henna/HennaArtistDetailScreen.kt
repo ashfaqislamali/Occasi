@@ -51,7 +51,7 @@ import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.common.Spacer
-import org.occasi.project.data.Review
+import org.occasi.project.domain.model.Review
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar

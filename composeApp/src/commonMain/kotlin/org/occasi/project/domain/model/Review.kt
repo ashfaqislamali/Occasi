@@ -1,4 +1,4 @@
-package org.occasi.project.data
+package org.occasi.project.domain.model
 
 data class Review(
     val name: String,
