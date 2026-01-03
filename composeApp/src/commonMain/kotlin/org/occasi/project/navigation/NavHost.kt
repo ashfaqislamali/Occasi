@@ -1,8 +1,8 @@
 package org.occasi.project.navigation
 
-import AuthScreen
 import HennaArtistsScreen
 import androidx.compose.runtime.Composable
+import org.occasi.project.presentation.auth.AuthScreen
 import org.occasi.project.presentation.bookingdetails.BookingFlowScreen
 import org.occasi.project.presentation.henna.ArtistDetailScreen
 import org.occasi.project.presentation.home.HomeScreen

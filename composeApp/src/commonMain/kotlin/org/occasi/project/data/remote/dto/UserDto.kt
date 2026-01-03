@@ -4,7 +4,15 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class UserDto(
-    val id: Long,
+    val id: Long = 0,
+    val name: String = "",
+    val email: String = "",
+    val phone: String = ""
+)
+
+@Serializable
+data class RegisterUserRequest(
     val name: String,
-    val email: String
+    val email: String,
+    val phone: String
 )
