@@ -7,12 +7,12 @@ data class UserDto(
     val id: Long = 0,
     val name: String = "",
     val email: String = "",
-    val phone: String = ""
+    val mobileNumber: String = ""
 )
 
 @Serializable
 data class RegisterUserRequest(
     val name: String,
     val email: String,
-    val phone: String
+    val mobileNumber: String
 )

@@ -1,0 +1,26 @@
+package org.occasi.project.data.remote.dto
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class HennaArtistDto(
+    val id: Long,
+    val name: String,
+    val email: String,
+    val mobileNumber: String,
+    val cityName: String,
+    val location: String,
+    val rating: Short,
+    val reviews: Int,
+    val coverImage: String? = null,
+    val startingPrice: Int,
+    val designs: List<HennaDesignDto> = emptyList()
+)
+
+@Serializable
+data class HennaDesignDto(
+    val id: Long,
+    val name: String? = null,
+    val price: Int,
+    val imageUrl: String? = null
+)

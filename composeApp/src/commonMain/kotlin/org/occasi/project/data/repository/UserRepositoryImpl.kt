@@ -22,7 +22,7 @@ class UserRepositoryImpl(
 
     override suspend fun createUser(name: String, email: String): Result<User> {
         return try {
-            val request = RegisterUserRequest(phone = "", name = name, email = email)
+            val request = RegisterUserRequest(mobileNumber = "", name = name, email = email)
             val userDto: UserDto = apiClient.post("users", request)
             Result.success(userDto.toDomain())
         } catch (e: Exception) {
@@ -33,7 +33,7 @@ class UserRepositoryImpl(
     override suspend fun registerUser(phone: String): Result<User> {
         return try {
             val request = RegisterUserRequest(
-                phone = phone,
+                mobileNumber = phone,
                 name = "",
                 email = ""
             )

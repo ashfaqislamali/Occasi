@@ -1,5 +1,5 @@
+package org.occasi.project.presentation.henna
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,20 +12,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,27 +41,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.serialization.json.Json
-import occasi.composeapp.generated.resources.Res
-import occasi.composeapp.generated.resources.ic_star
-import occasi.composeapp.generated.resources.mehndi_designer_banner
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
-import org.occasi.project.domain.model.MehndiDesigner
+import coil3.compose.AsyncImage
+import org.koin.compose.viewmodel.koinViewModel
+import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
+import org.occasi.project.presentation.components.ShimmerFeaturedMehndiCard
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HennaArtistsScreen() {
-    val designers = remember { mutableStateOf<List<MehndiDesigner>>(emptyList()) }
+fun HennaArtistsScreen(
+    viewModel: HennaArtistsViewModel = koinViewModel()
+) {
+    // Collect uiState as Compose state
+    val uiState by viewModel.uiState.collectAsState()
+    
+    val primary = Color(0xFF962D37)
+    val onSurfaceVariant = Color(0xFF524343)
 
-    LaunchedEffect(Unit) {
-        designers.value = loadMockMehndiDesigners()
-    }
-
-    Scaffold (
+    Scaffold(
         containerColor = Color.White,
         topBar = {
             AppTopBar(
@@ -78,42 +84,83 @@ fun HennaArtistsScreen() {
                 color = Color.DarkGray
             )
 
-            if (designers.value.isNotEmpty()) {
-
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    items(designers.value.drop(1)) { designer ->
-                        FeaturedMehndiCard(
-                            name = designer.name,
-                            rating = designer.rating,
-                            reviewCount = designer.reviewCount,
-                            price = designer.price,
-                            imageRes = Res.drawable.mehndi_designer_banner,
-                            isPopular = designer.isPopular
-                        )
+            when (uiState) {
+                is HennaArtistsUiState.Loading -> {
+                    // Show shimmer loading state
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        items(5) {
+                            ShimmerFeaturedMehndiCard()
+                        }
                     }
                 }
-            } else {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                is HennaArtistsUiState.Success -> {
+                    val artists = (uiState as HennaArtistsUiState.Success).artists
+                    val isRefreshing = false
+                    
+                    PullToRefreshBox(
+                        isRefreshing = isRefreshing,
+                        onRefresh = { viewModel.loadArtists() },
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            items(artists) { artist ->
+                                FeaturedMehndiCard(artist = artist)
+                            }
+                        }
+                    }
+                }
+                is HennaArtistsUiState.Error -> {
+                    // Show error state with retry button
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = (uiState as HennaArtistsUiState.Error).message,
+                                fontSize = 14.sp,
+                                color = onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { viewModel.retry() },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = primary
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Retry",
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
                 }
             }
-
         }
     }
 }
 
 @Composable
 fun FeaturedMehndiCard(
-    name: String,
-    rating: Double,
-    reviewCount: Int,
-    price: Int,
-    imageRes: DrawableResource,
-    isPopular: Boolean
+    artist: HennaArtist
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -126,12 +173,29 @@ fun FeaturedMehndiCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(imageRes),
-                contentDescription = name,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (artist.coverImage.isNotEmpty()) {
+                AsyncImage(
+                    model = artist.coverImage,
+                    contentDescription = artist.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                // Fallback placeholder when no image
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.LightGray),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = Color.Gray,
+                        modifier = Modifier.size(60.dp)
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier
@@ -142,7 +206,7 @@ fun FeaturedMehndiCard(
             ) {
                 Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 2.dp)) {
                     Text(
-                        text = name,
+                        text = artist.name,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.Black,
@@ -152,19 +216,19 @@ fun FeaturedMehndiCard(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            painter = painterResource(Res.drawable.ic_star),
+                            imageVector = Icons.Filled.Star,
                             contentDescription = null,
                             tint = Color(0xFFFFC107),
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "$rating",
+                            text = "${artist.rating}",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(start = 4.dp)
                         )
                         Text(
-                            text = "($reviewCount)",
+                            text = "(${artist.reviewCount})",
                             color = Color.Gray,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(start = 4.dp)
@@ -172,7 +236,7 @@ fun FeaturedMehndiCard(
                     }
                 }
                 Text(
-                    text = "₹ ${price.formatPrice()}",
+                    text = "₹ ${artist.startingPrice.formatPrice()}",
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
@@ -180,7 +244,7 @@ fun FeaturedMehndiCard(
                 )
             }
 
-            if (isPopular) {
+            if (artist.isPopular) {
                 Text(
                     text = "Popular",
                     color = Color.White,
@@ -206,11 +270,6 @@ fun Int.formatPrice(): String {
         if (count % 3 == 0 && i != 0) sb.append(',')
     }
     return sb.reverse().toString()
-}
-
-suspend fun loadMockMehndiDesigners(): List<MehndiDesigner> {
-    val json = Res.readBytes("files/mehndi_designers.json").decodeToString()
-    return Json.decodeFromString(json)
 }
 
 

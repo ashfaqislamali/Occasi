@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
@@ -41,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,14 +53,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.components.ShimmerArtistCard
+import org.occasi.project.presentation.henna.HennaArtistsUiState
+import org.occasi.project.presentation.henna.HennaArtistsViewModel
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    viewModel: HennaArtistsViewModel = koinViewModel()
+) {
+    // Collect uiState as Compose state
+    val artistsUiState by viewModel.uiState.collectAsState()
+    
     // Define colors
     val primary = Color(0xFF962D37)
     val onPrimary = Color(0xFFD06D60)
@@ -69,7 +83,7 @@ fun HomeScreen() {
     var selectedCity by remember { mutableStateOf("Delhi") }
     val cities = listOf("Delhi", "Mumbai", "Bangalore", "Jaipur", "Hyderabad", "Pune", "Chennai", "Kolkata")
 
-    var likedArtists by remember { mutableStateOf(setOf<Int>()) }
+    var likedArtists by remember { mutableStateOf(setOf<Long>()) }
     var likedDesigns by remember { mutableStateOf(setOf<Int>()) }
     var likedInvitations by remember { mutableStateOf(setOf<Int>()) }
 
@@ -240,30 +254,84 @@ fun HomeScreen() {
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
 
-        // Artist Cards
-        items(3) { index ->
-            ArtistCard(
-                name = listOf("Priya Sharma", "Anjali Verma", "Meera Patel")[index],
-                location = listOf("Delhi", "Mumbai", "Jaipur")[index],
-                rating = listOf(4.9f, 4.8f, 5.0f)[index],
-                reviews = listOf(234, 189, 156)[index],
-                speciality = listOf("Bridal Mehndi", "Arabic Design", "Traditional")[index],
-                startingPrice = listOf(500, 400, 300)[index],
-                isLiked = likedArtists.contains(index),
-                onLikeClick = {
-                    likedArtists = if (likedArtists.contains(index)) {
-                        likedArtists - index
-                    } else {
-                        likedArtists + index
+        // Artist Cards - Handle loading, success, and error states
+        item {
+            when (artistsUiState) {
+                is HennaArtistsUiState.Loading -> {
+                    // Show 3 shimmer cards while loading
+                    Column {
+                        repeat(3) {
+                            ShimmerArtistCard()
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                     }
-                },
-                primary = primary,
-                onPrimary = onPrimary,
-                surfaceVariant = surfaceVariant,
-                onBackground = onBackground,
-                onSurfaceVariant = onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+                }
+                is HennaArtistsUiState.Success -> {
+                    // Display up to 3 artists from API response
+                    val artists = (artistsUiState as HennaArtistsUiState.Success).artists.take(3)
+                    Column {
+                        artists.forEach { artist ->
+                            ArtistCard(
+                                id = artist.id,
+                                name = artist.name,
+                                location = artist.location,
+                                rating = artist.rating,
+                                reviews = artist.reviewCount,
+                                startingPrice = artist.startingPrice,
+                                coverImage = artist.coverImage,
+                                isLiked = likedArtists.contains(artist.id),
+                                onLikeClick = {
+                                    likedArtists = if (likedArtists.contains(artist.id)) {
+                                        likedArtists - artist.id
+                                    } else {
+                                        likedArtists + artist.id
+                                    }
+                                },
+                                primary = primary,
+                                onPrimary = onPrimary,
+                                surfaceVariant = surfaceVariant,
+                                onBackground = onBackground,
+                                onSurfaceVariant = onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+                    }
+                }
+                is HennaArtistsUiState.Error -> {
+                    // Show error message with retry button
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = (artistsUiState as HennaArtistsUiState.Error).message,
+                            fontSize = 14.sp,
+                            color = onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { viewModel.retry() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = primary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Retry",
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // Browse All Artists Button
@@ -509,12 +577,13 @@ fun HomeScreen() {
 
 @Composable
 fun ArtistCard(
+    id: Long,
     name: String,
     location: String,
     rating: Float,
     reviews: Int,
-    speciality: String,
     startingPrice: Int,
+    coverImage: String,
     isLiked: Boolean,
     onLikeClick: () -> Unit,
     primary: Color,
@@ -551,12 +620,31 @@ fun ArtistCard(
                         )
                         .padding(2.dp)
                 ) {
-                    // Placeholder for artist image
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.LightGray, RoundedCornerShape(14.dp))
-                    )
+                    if (coverImage.isNotEmpty()) {
+                        AsyncImage(
+                            model = coverImage,
+                            contentDescription = "$name profile image",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(14.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        // Fallback placeholder when no image
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.LightGray, RoundedCornerShape(14.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = null,
+                                tint = Color.Gray,
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+                    }
                 }
 
                 // Like Button
@@ -653,22 +741,9 @@ fun ArtistCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = surfaceVariant
-                    ) {
-                        Text(
-                            text = speciality,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = primary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        )
-                    }
-
                     Text(
                         text = "From ₹$startingPrice",
                         fontSize = 14.sp,
