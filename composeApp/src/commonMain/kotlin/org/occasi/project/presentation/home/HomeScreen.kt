@@ -61,16 +61,22 @@ import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.components.DesignCard
 import org.occasi.project.presentation.components.ShimmerArtistCard
+import org.occasi.project.presentation.components.ShimmerDesignCard
+import org.occasi.project.presentation.designs.HennaDesignsUiState
+import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.henna.HennaArtistsUiState
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
 
 @Composable
 fun HomeScreen(
-    viewModel: HennaArtistsViewModel = koinViewModel()
+    artistsViewModel: HennaArtistsViewModel = koinViewModel(),
+    designsViewModel: HennaDesignsViewModel = koinViewModel()
 ) {
     // Collect uiState as Compose state
-    val artistsUiState by viewModel.uiState.collectAsState()
+    val artistsUiState by artistsViewModel.uiState.collectAsState()
+    val designsUiState by designsViewModel.uiState.collectAsState()
     
     // Define colors
     val primary = Color(0xFF962D37)
@@ -84,7 +90,7 @@ fun HomeScreen(
     val cities = listOf("Delhi", "Mumbai", "Bangalore", "Jaipur", "Hyderabad", "Pune", "Chennai", "Kolkata")
 
     var likedArtists by remember { mutableStateOf(setOf<Long>()) }
-    var likedDesigns by remember { mutableStateOf(setOf<Int>()) }
+    var likedDesigns by remember { mutableStateOf(setOf<Long>()) }
     var likedInvitations by remember { mutableStateOf(setOf<Int>()) }
 
     LazyColumn(
@@ -312,7 +318,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(
-                            onClick = { viewModel.retry() },
+                            onClick = { artistsViewModel.retry() },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primary
                             )
@@ -401,32 +407,77 @@ fun HomeScreen(
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
 
-        // Designs Grid
+        // Designs Grid - Handle loading, success, and error states
         item {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                items(4) { index ->
-                    DesignCard(
-                        category = listOf("Bridal", "Arabic", "Traditional", "Modern")[index],
-                        artist = listOf("Priya Sharma", "Anjali Verma", "Meera Patel", "Priya Sharma")[index],
-                        price = listOf(1000, 500, 400, 800)[index],
-                        likes = listOf(342, 289, 267, 198)[index],
-                        isLiked = likedDesigns.contains(index),
-                        onLikeClick = {
-                            likedDesigns = if (likedDesigns.contains(index)) {
-                                likedDesigns - index
-                            } else {
-                                likedDesigns + index
-                            }
-                        },
-                        primary = primary,
-                        surfaceVariant = surfaceVariant,
-                        onBackground = onBackground,
-                        onSurfaceVariant = onSurfaceVariant
-                    )
+            when (designsUiState) {
+                is HennaDesignsUiState.Loading -> {
+                    // Show 4 shimmer cards while loading
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(4) {
+                            ShimmerDesignCard()
+                        }
+                    }
+                }
+                is HennaDesignsUiState.Success -> {
+                    // Display up to 4 designs from API response
+                    val designs = (designsUiState as HennaDesignsUiState.Success).designs.take(4)
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(designs) { design ->
+                            DesignCard(
+                                design = design,
+                                isLiked = likedDesigns.contains(design.id),
+                                onLikeClick = {
+                                    likedDesigns = if (likedDesigns.contains(design.id)) {
+                                        likedDesigns - design.id
+                                    } else {
+                                        likedDesigns + design.id
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+                is HennaDesignsUiState.Error -> {
+                    // Show error message with retry button
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = (designsUiState as HennaDesignsUiState.Error).message,
+                            fontSize = 14.sp,
+                            color = onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { designsViewModel.retry() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = primary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Retry",
+                                color = Color.White
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -436,7 +487,7 @@ fun HomeScreen(
         // Browse All Designs Button
         item {
             Button(
-                onClick = { /* Navigate */ },
+                onClick = { AppNavigator.navigateTo(Screen.AllDesigns) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
@@ -750,122 +801,6 @@ fun ArtistCard(
                         fontWeight = FontWeight.Bold,
                         color = primary
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun DesignCard(
-    category: String,
-    artist: String,
-    price: Int,
-    likes: Int,
-    isLiked: Boolean,
-    onLikeClick: () -> Unit,
-    primary: Color,
-    surfaceVariant: Color,
-    onBackground: Color,
-    onSurfaceVariant: Color
-) {
-    Card(
-        modifier = Modifier.width(180.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        border = BorderStroke(1.dp, surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column {
-            // Design Image
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-            ) {
-                // Placeholder for design image
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.LightGray)
-                )
-
-                // Category Badge
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = onBackground.copy(alpha = 0.7f),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(12.dp)
-                ) {
-                    Text(
-                        text = category,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                    )
-                }
-
-                // Like Button
-                IconButton(
-                    onClick = onLikeClick,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(12.dp)
-                        .size(36.dp)
-                        .background(Color.White, CircleShape)
-                        .border(1.dp, surfaceVariant, CircleShape)
-                ) {
-                    Icon(
-                        imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = null,
-                        tint = if (isLiked) primary else onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
-            // Design Info
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = "by $artist",
-                    fontSize = 12.sp,
-                    color = onSurfaceVariant
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "₹$price",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = primary
-                    )
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.FavoriteBorder,
-                            contentDescription = null,
-                            tint = onSurfaceVariant,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = likes.toString(),
-                            fontSize = 12.sp,
-                            color = onSurfaceVariant
-                        )
-                    }
                 }
             }
         }

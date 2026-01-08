@@ -1,7 +1,7 @@
 package org.occasi.project.data.mapper
 
 import org.occasi.project.data.remote.dto.HennaArtistDto
-import org.occasi.project.data.remote.dto.HennaDesignDto
+import org.occasi.project.data.remote.dto.ArtistDesignDto
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,8 +52,8 @@ class HennaArtistMapperPropertyTest {
         )
     }
 
-    private fun generateRandomDesignDto(): HennaDesignDto {
-        return HennaDesignDto(
+    private fun generateRandomDesignDto(): ArtistDesignDto {
+        return ArtistDesignDto(
             id = random.nextLong(1, Long.MAX_VALUE),
             name = if (random.nextBoolean()) generateRandomString(5, 30) else null,
             price = random.nextInt(100, 10000),
