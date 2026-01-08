@@ -407,41 +407,53 @@ fun HomeScreen(
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
 
-        // Designs Grid - Handle loading, success, and error states
+        // Designs Grid - Handle loading, success, and error states (2-row layout)
         item {
             when (designsUiState) {
                 is HennaDesignsUiState.Loading -> {
-                    // Show 4 shimmer cards while loading
+                    // Show shimmer cards in 2-row layout while loading
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 24.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(4) {
-                            ShimmerDesignCard()
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                ShimmerDesignCard()
+                                ShimmerDesignCard()
+                            }
                         }
                     }
                 }
                 is HennaDesignsUiState.Success -> {
-                    // Display up to 4 designs from API response
-                    val designs = (designsUiState as HennaDesignsUiState.Success).designs.take(4)
+                    // Display designs in 2-row horizontally scrollable grid
+                    val designs = (designsUiState as HennaDesignsUiState.Success).designs
+                    val chunkedDesigns = designs.chunked(2)
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 24.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(designs) { design ->
-                            DesignCard(
-                                design = design,
-                                isLiked = likedDesigns.contains(design.id),
-                                onLikeClick = {
-                                    likedDesigns = if (likedDesigns.contains(design.id)) {
-                                        likedDesigns - design.id
-                                    } else {
-                                        likedDesigns + design.id
-                                    }
+                        items(chunkedDesigns) { pair ->
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                pair.forEach { design ->
+                                    DesignCard(
+                                        design = design,
+                                        isLiked = likedDesigns.contains(design.id),
+                                        onLikeClick = {
+                                            likedDesigns = if (likedDesigns.contains(design.id)) {
+                                                likedDesigns - design.id
+                                            } else {
+                                                likedDesigns + design.id
+                                            }
+                                        }
+                                    )
                                 }
-                            )
+                            }
                         }
                     }
                 }

@@ -76,6 +76,14 @@ fun DesignCard(
                     .fillMaxWidth()
                     .aspectRatio(1f)
             ) {
+                // Placeholder background while loading
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                        .background(Color.LightGray)
+                )
+                
                 // Design image using AsyncImage
                 AsyncImage(
                     model = design.imageUrl,
