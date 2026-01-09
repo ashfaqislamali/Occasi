@@ -62,21 +62,27 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.DesignCard
+import org.occasi.project.presentation.components.InvitationCardItem
 import org.occasi.project.presentation.components.ShimmerArtistCard
 import org.occasi.project.presentation.components.ShimmerDesignCard
+import org.occasi.project.presentation.components.ShimmerInvitationCard
 import org.occasi.project.presentation.designs.HennaDesignsUiState
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.henna.HennaArtistsUiState
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
+import org.occasi.project.presentation.invitation.InvitationCardsUiState
+import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 
 @Composable
 fun HomeScreen(
     artistsViewModel: HennaArtistsViewModel = koinViewModel(),
-    designsViewModel: HennaDesignsViewModel = koinViewModel()
+    designsViewModel: HennaDesignsViewModel = koinViewModel(),
+    invitationCardsViewModel: InvitationCardsViewModel = koinViewModel()
 ) {
     // Collect uiState as Compose state
     val artistsUiState by artistsViewModel.uiState.collectAsState()
     val designsUiState by designsViewModel.uiState.collectAsState()
+    val invitationCardsUiState by invitationCardsViewModel.uiState.collectAsState()
     
     // Define colors
     val primary = Color(0xFF962D37)
@@ -91,7 +97,7 @@ fun HomeScreen(
 
     var likedArtists by remember { mutableStateOf(setOf<Long>()) }
     var likedDesigns by remember { mutableStateOf(setOf<Long>()) }
-    var likedInvitations by remember { mutableStateOf(setOf<Int>()) }
+    var likedInvitations by remember { mutableStateOf(setOf<Long>()) }
 
     LazyColumn(
         modifier = Modifier
@@ -561,30 +567,90 @@ fun HomeScreen(
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
 
-        // Invitation Cards Grid
+        // Invitation Cards Grid - Handle loading, success, and error states (2-row layout)
         item {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                items(4) { index ->
-                    InvitationCard(
-                        category = listOf("Wedding", "Engagement", "Mehndi", "Reception")[index],
-                        price = listOf(150, 100, 120, 180)[index],
-                        isLiked = likedInvitations.contains(index),
-                        onLikeClick = {
-                            likedInvitations = if (likedInvitations.contains(index)) {
-                                likedInvitations - index
-                            } else {
-                                likedInvitations + index
+            when (invitationCardsUiState) {
+                is InvitationCardsUiState.Loading -> {
+                    // Show shimmer cards in 2-row layout while loading
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(4) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                ShimmerInvitationCard()
+                                ShimmerInvitationCard()
                             }
-                        },
-                        primary = primary,
-                        surfaceVariant = surfaceVariant,
-                        onBackground = onBackground,
-                        onSurfaceVariant = onSurfaceVariant
-                    )
+                        }
+                    }
+                }
+                is InvitationCardsUiState.Success -> {
+                    // Display cards in 2-row horizontally scrollable grid
+                    val cards = (invitationCardsUiState as InvitationCardsUiState.Success).cards
+                    val chunkedCards = cards.chunked(2)
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(chunkedCards) { pair ->
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                pair.forEach { card ->
+                                    InvitationCardItem(
+                                        card = card,
+                                        isLiked = likedInvitations.contains(card.id),
+                                        onLikeClick = {
+                                            likedInvitations = if (likedInvitations.contains(card.id)) {
+                                                likedInvitations - card.id
+                                            } else {
+                                                likedInvitations + card.id
+                                            }
+                                        },
+                                        onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                is InvitationCardsUiState.Error -> {
+                    // Show error message with retry button
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = (invitationCardsUiState as InvitationCardsUiState.Error).message,
+                            fontSize = 14.sp,
+                            color = onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { invitationCardsViewModel.retry() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = primary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Retry",
+                                color = Color.White
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -594,7 +660,7 @@ fun HomeScreen(
         // Browse All Invitations Button
         item {
             Button(
-                onClick = { /* Navigate */ },
+                onClick = { AppNavigator.navigateTo(Screen.InvitationCards) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
@@ -640,7 +706,7 @@ fun HomeScreen(
 
 @Composable
 fun ArtistCard(
-    id: Long,
+    @Suppress("UNUSED_PARAMETER") id: Long,
     name: String,
     location: String,
     rating: Float,
@@ -814,95 +880,6 @@ fun ArtistCard(
                         color = primary
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun InvitationCard(
-    category: String,
-    price: Int,
-    isLiked: Boolean,
-    onLikeClick: () -> Unit,
-    primary: Color,
-    surfaceVariant: Color,
-    onBackground: Color,
-    onSurfaceVariant: Color
-) {
-    Card(
-        modifier = Modifier.width(160.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        border = BorderStroke(1.dp, surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.75f)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.LightGray)
-            )
-
-            // Category Badge
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = onBackground.copy(alpha = 0.7f),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(12.dp)
-            ) {
-                Text(
-                    text = category,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-            }
-
-            // Like Button
-            IconButton(
-                onClick = onLikeClick,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp)
-                    .size(36.dp)
-                    .background(Color.White, CircleShape)
-                    .border(1.dp, surfaceVariant, CircleShape)
-            ) {
-                Icon(
-                    imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = null,
-                    tint = if (isLiked) primary else onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            // Price with Gradient Background
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, onBackground)
-                        )
-                    )
-                    .padding(16.dp)
-            ) {
-                Text(
-                    text = "₹$price",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
             }
         }
     }

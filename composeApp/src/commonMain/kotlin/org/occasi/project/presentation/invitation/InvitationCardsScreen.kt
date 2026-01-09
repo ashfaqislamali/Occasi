@@ -1,6 +1,5 @@
 package org.occasi.project.presentation.invitation
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,66 +10,99 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.serialization.json.Json
-import occasi.composeapp.generated.resources.Res
-import occasi.composeapp.generated.resources.invitation_card
-import org.jetbrains.compose.resources.painterResource
-import org.occasi.project.domain.model.InvitationCard
+import androidx.compose.ui.unit.sp
+import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
+import org.occasi.project.presentation.components.FilterToggle
+import org.occasi.project.presentation.components.InvitationCardItem
+import org.occasi.project.presentation.components.ShimmerInvitationCard
 import org.occasi.project.theme.White
 
+/**
+ * All Invitation Cards Screen displaying invitation cards organized in horizontal carousel sections.
+ * Shows cards grouped by price range or occasion category based on filter selection.
+ *
+ * Requirements: 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3, 6.4, 8.1, 8.2, 8.3, 8.4
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InvitationCardsScreen() {
-    val cards = remember { mutableStateListOf<InvitationCard>() }
+fun InvitationCardsScreen(
+    viewModel: InvitationCardsViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val filterMode by viewModel.filterMode.collectAsState()
+    var likedCards by remember { mutableStateOf(setOf<Long>()) }
 
-    LaunchedEffect(Unit) {
-        val loaded = loadMockInvitationCards()
-        cards.clear()
-        cards.addAll(loaded)
-    }
-
-    val categorized = cards.groupBy { it.priceRange }
+    val primary = Color(0xFF962D37)
+    val onSurfaceVariant = Color(0xFF524343)
 
     Scaffold(
         containerColor = White,
         topBar = {
-            AppTopBar(title = "Invitation Cards", onBack = { AppNavigator.goBack() })
+            AppTopBar(
+                title = "Invitation Cards",
+                onBack = { AppNavigator.goBack() }
+            )
         }
     ) { paddingValues ->
-        Column(modifier = Modifier.fillMaxSize().padding(paddingValues).background(White)) {
-            Spacer(modifier = Modifier.height(10 .dp))
+        when (uiState) {
+            is InvitationCardsUiState.Loading -> {
+                ShimmerLoadingContent(
+                    contentModifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .background(White)
+                )
+            }
 
-            LazyColumn(
-                contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                categorized.forEach { (priceRange, cardsInRange) ->
-                    item {
-                        if (priceRange == categorized.keys.first()) {
+            is InvitationCardsUiState.Success -> {
+                val cards = (uiState as InvitationCardsUiState.Success).cards
+                val isRefreshing = false
+
+                PullToRefreshBox(
+                    isRefreshing = isRefreshing,
+                    onRefresh = { viewModel.loadInvitationCards() },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .background(White)
+                ) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        // Header text
+                        item {
                             Text(
                                 text = "Select from exquisite designs\nfor your big day!",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -78,35 +110,77 @@ fun InvitationCardsScreen() {
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .align(Alignment.CenterHorizontally)
+                                    .padding(horizontal = 16.dp)
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(7.dp))
-
-                        Column {
-                            Text(
-                                text = priceRange,
-                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                modifier = Modifier.padding(horizontal = 16.dp)
+                        // Filter Toggle
+                        item {
+                            FilterToggle(
+                                selectedMode = filterMode,
+                                onModeSelected = { viewModel.setFilterMode(it) },
+                                modifier = Modifier.padding(vertical = 8.dp)
                             )
+                        }
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                        // Card sections based on filter mode
+                        val sections = when (filterMode) {
+                            FilterMode.PRICE -> viewModel.getCardsByPriceRange(cards)
+                            FilterMode.OCCASION -> viewModel.getCardsByOccasion(cards)
+                        }
 
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                items(cardsInRange.chunked(2)) { cardColumn ->
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                                    ) {
-                                        cardColumn.forEach { card ->
-                                            InvitationCardItem(card)
-                                        }
+                        items(sections) { section ->
+                            CardSectionRow(
+                                section = section,
+                                likedCards = likedCards,
+                                onLikeClick = { cardId ->
+                                    likedCards = if (likedCards.contains(cardId)) {
+                                        likedCards - cardId
+                                    } else {
+                                        likedCards + cardId
                                     }
-                                }
-                            }
+                                },
+                                onCardClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            is InvitationCardsUiState.Error -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .background(White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = (uiState as InvitationCardsUiState.Error).message,
+                            fontSize = 14.sp,
+                            color = onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { viewModel.retry() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = primary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Retry",
+                                color = Color.White
+                            )
                         }
                     }
                 }
@@ -116,49 +190,98 @@ fun InvitationCardsScreen() {
 }
 
 @Composable
-fun InvitationCardItem(card: InvitationCard, modifier: Modifier = Modifier) {
-    val image = when (card.imageRes) {
-        "invite_card_1" -> Res.drawable.invitation_card
-        "invite_card_2" -> Res.drawable.invitation_card
-        "invite_card_3" -> Res.drawable.invitation_card
-        "invite_card_4" -> Res.drawable.invitation_card
-        else -> Res.drawable.invitation_card
-    }
+private fun CardSectionRow(
+    section: CardSection,
+    likedCards: Set<Long>,
+    onLikeClick: (Long) -> Unit,
+    onCardClick: () -> Unit
+) {
+    val onBackground = Color(0xFF221919)
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) },
+    Column(
         modifier = Modifier
-            .fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
     ) {
-        Box(modifier = modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(image),
-                contentDescription = "Card Design",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .width(250.dp)
-                    .height(300.dp)
-            )
+        Text(
+            text = section.title,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = onBackground,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+        )
 
-            Text(
-                text = "₹${card.price}",
-                color = Color.Black,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(8.dp)
-                    .background(Color(0xFFFFB703), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Two-row horizontally scrollable grid
+        val chunkedCards = section.cards.chunked(2)
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(chunkedCards) { pair ->
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    pair.forEach { card ->
+                        InvitationCardItem(
+                            card = card,
+                            isLiked = likedCards.contains(card.id),
+                            onLikeClick = { onLikeClick(card.id) },
+                            onClick = onCardClick
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
+@Composable
+private fun ShimmerLoadingContent(contentModifier: Modifier = Modifier) {
+    val onBackground = Color(0xFF221919)
 
-suspend fun loadMockInvitationCards(): List<InvitationCard> {
-    val json = Res.readBytes("files/invitation_cards.json").decodeToString()
-    println("💡 Loaded JSON: $json")
-    return Json.decodeFromString(json)
+    LazyColumn(
+        modifier = contentModifier,
+        contentPadding = PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        items(3) { index ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            ) {
+                Text(
+                    text = when (index) {
+                        0 -> "Under ₹100"
+                        1 -> "₹100 - ₹200"
+                        else -> "₹200+"
+                    },
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = onBackground,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(4) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            ShimmerInvitationCard()
+                            ShimmerInvitationCard()
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

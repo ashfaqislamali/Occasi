@@ -5,11 +5,15 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.InvitationCardsApiService
+import org.occasi.project.data.remote.InvitationCardsApiServiceImpl
 import org.occasi.project.data.repository.HennaArtistRepositoryImpl
 import org.occasi.project.data.repository.HennaDesignRepositoryImpl
+import org.occasi.project.data.repository.InvitationCardsRepositoryImpl
 import org.occasi.project.data.repository.UserRepositoryImpl
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
+import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.UserRepository
 import org.occasi.project.domain.usecase.CreateUserUseCase
 import org.occasi.project.domain.usecase.GetHennaArtistsUseCase
@@ -18,15 +22,20 @@ import org.occasi.project.domain.usecase.RegisterUserUseCase
 import org.occasi.project.presentation.auth.AuthViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
+import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 
 val appModule = module {
     // Network
     singleOf(::ApiClient)
 
+    // API Services
+    single<InvitationCardsApiService> { InvitationCardsApiServiceImpl(get()) }
+
     // Repositories
     singleOf(::UserRepositoryImpl) bind UserRepository::class
     singleOf(::HennaArtistRepositoryImpl) bind HennaArtistRepository::class
     singleOf(::HennaDesignRepositoryImpl) bind HennaDesignRepository::class
+    singleOf(::InvitationCardsRepositoryImpl) bind InvitationCardsRepository::class
 
     // UseCases
     singleOf(::CreateUserUseCase)
@@ -38,4 +47,5 @@ val appModule = module {
     viewModelOf(::AuthViewModel)
     viewModelOf(::HennaArtistsViewModel)
     viewModelOf(::HennaDesignsViewModel)
+    viewModelOf(::InvitationCardsViewModel)
 }
