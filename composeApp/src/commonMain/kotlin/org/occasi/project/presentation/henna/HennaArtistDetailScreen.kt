@@ -77,7 +77,7 @@ fun ArtistDetailScreen() {
 
 
     LaunchedEffect(scrollState.isScrollInProgress) {
-        if (!scrollState.isScrollInProgress) {
+        if (!scrollState.isScrollInProgress && scrollState.firstVisibleItemIndex == 0) {
             val shouldCollapse = scrollOffsetPx > with(density) { snapThreshold.toPx() }
             val target = if (shouldCollapse) with(density) { minImageHeight.toPx() }.toInt() else 0
             coroutineScope.launch {

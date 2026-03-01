@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import org.occasi.project.presentation.auth.AuthScreen
 import org.occasi.project.presentation.bookingdetails.BookingFlowScreen
 import org.occasi.project.presentation.designs.AllDesignsScreen
+import org.occasi.project.presentation.designs.DesignDetailScreen
 import org.occasi.project.presentation.henna.ArtistDetailScreen
 import org.occasi.project.presentation.henna.HennaArtistsScreen
 import org.occasi.project.presentation.home.HomeScreen
@@ -26,5 +27,6 @@ fun NavHost() {
         is Screen.InvitationCardDetailScreen -> InvitationCardDetailScreen()
         is Screen.Onboarding -> OnboardingScreen()
         is Screen.AllDesigns -> AllDesignsScreen()
+        is Screen.DesignDetailScreen -> DesignDetailScreen()
     }
 }

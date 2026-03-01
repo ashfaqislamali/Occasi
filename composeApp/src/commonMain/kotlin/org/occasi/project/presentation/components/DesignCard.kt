@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.occasi.project.domain.model.HennaDesign
+import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 
 /**
  * Design card component for displaying henna design information.
@@ -62,6 +64,7 @@ fun DesignCard(
 
     Card(
         modifier = modifier.width(180.dp),
+        onClick = { AppNavigator.navigateTo(Screen.DesignDetailScreen) },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White

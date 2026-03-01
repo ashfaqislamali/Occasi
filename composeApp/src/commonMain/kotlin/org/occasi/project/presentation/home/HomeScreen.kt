@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -729,6 +728,7 @@ fun ArtistCard(
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),
+        onClick = { AppNavigator.navigateTo(Screen.HennaArtistDetailScreen)},
         border = BorderStroke(1.dp, surfaceVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {

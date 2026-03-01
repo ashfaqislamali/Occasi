@@ -11,4 +11,5 @@ sealed class Screen {
     data object InvitationCardDetailScreen : Screen()
     data object Onboarding : Screen()
     data object AllDesigns : Screen()
+    data object DesignDetailScreen : Screen()
 }

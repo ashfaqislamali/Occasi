@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,13 +12,13 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,22 +28,16 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.invitation_card
 import occasi.composeapp.generated.resources.mehndi_designer_banner
@@ -57,51 +52,32 @@ import org.occasi.project.theme.White
 
 @Composable
 fun InvitationCardDetailScreen() {
-    val scrollState = rememberLazyListState()
-    val density = LocalDensity.current
-
-    val maxImageHeight = 300.dp
-    val minImageHeight = 120.dp
-
-    val scrollOffsetPx by remember { derivedStateOf { scrollState.firstVisibleItemScrollOffset } }
-    val imageHeight = (maxImageHeight - with(density) { scrollOffsetPx.toDp() })
-        .coerceIn(minImageHeight, maxImageHeight)
-
-    Scaffold (
+    Scaffold(
         containerColor = White,
-        topBar = {
-            AppTopBar(
-                onBack = { AppNavigator.goBack() },
-                title = null,
-            )
-        }
-    ) {
+    ) { _ ->
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val maxImageHeight = maxHeight * 0.8f
         Box(modifier = Modifier.fillMaxSize()) {
-            // Image Gallery Banner
-            Image(
-                painter = painterResource(Res.drawable.invitation_card),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(imageHeight)
-                    .zIndex(0f)
-            )
-
             LazyColumn(
-                state = scrollState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(1f)
+                modifier = Modifier.fillMaxSize()
             ) {
+                // Cover image with bottom rounded corners
                 item {
-                    Spacer(modifier = Modifier.height(maxImageHeight))
+                    Image(
+                        painter = painterResource(Res.drawable.invitation_card),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = maxImageHeight)
+                            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+                    )
+                }
 
-                    Surface(
-                        color = Color.White,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                // Content below the image
+                item {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Spacer(Modifier.height(16.dp))
                             // Title, price, orders
                             Text(
                                 "Floral Watercolor Invitation",
@@ -238,10 +214,16 @@ fun InvitationCardDetailScreen() {
                             )
                             Spacer(Modifier.height(12.dp))
                             SimilarCardsSection()
-                        }
+                            Spacer(Modifier.height(16.dp))
                     }
                 }
             }
+            // Fixed back & share buttons on top
+            AppTopBar(
+                onBack = { AppNavigator.goBack() },
+                title = null,
+            )
+        }
         }
     }
 }
