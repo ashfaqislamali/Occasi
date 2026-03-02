@@ -1,20 +1,21 @@
 package org.occasi.project.data.mapper
 
+import org.occasi.project.common.parseTags
 import org.occasi.project.data.remote.dto.HennaDesignDto
-import org.occasi.project.domain.model.Category
 import org.occasi.project.domain.model.Complexity
 import org.occasi.project.domain.model.HennaDesign
 
 /**
  * Extension function to convert HennaDesignDto to HennaDesign domain model.
- * Handles null optional fields with default values (0 for likes/bookingCount).
+ * Uses parseTags() for tag conversion and Complexity.fromString() for complexity mapping.
  */
 fun HennaDesignDto.toDomain(): HennaDesign = HennaDesign(
     id = id,
     imageUrl = imageUrl,
+    name = name,
     price = price,
     complexity = Complexity.fromString(complexity),
-    category = Category.fromString(category),
+    tags = tags.parseTags(),
     likes = likes,
     bookingCount = numberOfPeopleBooked
 )

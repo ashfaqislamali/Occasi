@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,16 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -34,24 +34,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
-import org.occasi.project.presentation.components.FilterToggle
-import org.occasi.project.presentation.components.InvitationCardItem
-import org.occasi.project.presentation.components.ShimmerInvitationCard
+import org.occasi.project.presentation.components.InvitationGridCard
+import org.occasi.project.presentation.components.SearchBar
+import org.occasi.project.presentation.components.TagSidebar
 import org.occasi.project.theme.White
 
 /**
- * All Invitation Cards Screen displaying invitation cards organized in horizontal carousel sections.
- * Shows cards grouped by price range or occasion category based on filter selection.
+ * Invitation Cards Screen with tag sidebar + search bar + 2-column grid layout.
+ * Replaces the previous carousel sections with filter toggle.
  *
- * Requirements: 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3, 6.4, 8.1, 8.2, 8.3, 8.4
+ * Requirements: 9.4, 11.1, 11.7
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,7 +57,6 @@ fun InvitationCardsScreen(
     viewModel: InvitationCardsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val filterMode by viewModel.filterMode.collectAsState()
     var likedCards by remember { mutableStateOf(setOf<Long>()) }
 
     val primary = Color(0xFF962D37)
@@ -76,16 +73,19 @@ fun InvitationCardsScreen(
     ) { paddingValues ->
         when (uiState) {
             is InvitationCardsUiState.Loading -> {
-                ShimmerLoadingContent(
-                    contentModifier = Modifier
+                Box(
+                    modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
-                        .background(White)
-                )
+                        .background(White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Loading cards...", color = onSurfaceVariant)
+                }
             }
 
             is InvitationCardsUiState.Success -> {
-                val cards = (uiState as InvitationCardsUiState.Success).cards
+                val state = uiState as InvitationCardsUiState.Success
                 val isRefreshing = false
 
                 PullToRefreshBox(
@@ -96,52 +96,66 @@ fun InvitationCardsScreen(
                         .padding(paddingValues)
                         .background(White)
                 ) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(24.dp)
-                    ) {
-                        // Header text
-                        item {
-                            Text(
-                                text = "Select from exquisite designs\nfor your big day!",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.DarkGray,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        // Search bar — full width at top
+                        SearchBar(
+                            query = state.searchQuery,
+                            onQueryChange = { viewModel.onSearchQueryChanged(it) },
+                            placeholder = "Search cards...",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+
+                        // Tag sidebar (left) + Grid (right)
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            TagSidebar(
+                                tags = state.tags,
+                                selectedTag = state.selectedTag,
+                                onTagSelected = { viewModel.onTagSelected(it) },
+                                selectedSort = state.sortOption,
+                                onSortSelected = { viewModel.onSortSelected(it) },
+                                modifier = Modifier.width(64.dp)
                             )
-                        }
 
-                        // Filter Toggle
-                        item {
-                            FilterToggle(
-                                selectedMode = filterMode,
-                                onModeSelected = { viewModel.setFilterMode(it) },
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
-                        }
-
-                        // Card sections based on filter mode
-                        val sections = when (filterMode) {
-                            FilterMode.PRICE -> viewModel.getCardsByPriceRange(cards)
-                            FilterMode.OCCASION -> viewModel.getCardsByOccasion(cards)
-                        }
-
-                        items(sections) { section ->
-                            CardSectionRow(
-                                section = section,
-                                likedCards = likedCards,
-                                onLikeClick = { cardId ->
-                                    likedCards = if (likedCards.contains(cardId)) {
-                                        likedCards - cardId
-                                    } else {
-                                        likedCards + cardId
+                            if (state.filteredCards.isEmpty()) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "No results found",
+                                        fontSize = 14.sp,
+                                        color = onSurfaceVariant
+                                    )
+                                }
+                            } else {
+                                LazyVerticalGrid(
+                                    columns = GridCells.Fixed(2),
+                                    contentPadding = PaddingValues(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    items(
+                                        items = state.filteredCards,
+                                        key = { it.id }
+                                    ) { card ->
+                                        InvitationGridCard(
+                                            card = card,
+                                            isLiked = likedCards.contains(card.id),
+                                            onLikeClick = {
+                                                likedCards = if (likedCards.contains(card.id)) {
+                                                    likedCards - card.id
+                                                } else {
+                                                    likedCards + card.id
+                                                }
+                                            },
+                                            onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) }
+                                        )
                                     }
-                                },
-                                onCardClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) }
-                            )
+                                }
+                            }
                         }
                     }
                 }
@@ -181,103 +195,6 @@ fun InvitationCardsScreen(
                                 text = "Retry",
                                 color = Color.White
                             )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CardSectionRow(
-    section: CardSection,
-    likedCards: Set<Long>,
-    onLikeClick: (Long) -> Unit,
-    onCardClick: () -> Unit
-) {
-    val onBackground = Color(0xFF221919)
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-    ) {
-        Text(
-            text = section.title,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = onBackground,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Two-row horizontally scrollable grid
-        val chunkedCards = section.cards.chunked(2)
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            items(chunkedCards) { pair ->
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    pair.forEach { card ->
-                        InvitationCardItem(
-                            card = card,
-                            isLiked = likedCards.contains(card.id),
-                            onLikeClick = { onLikeClick(card.id) },
-                            onClick = onCardClick
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShimmerLoadingContent(contentModifier: Modifier = Modifier) {
-    val onBackground = Color(0xFF221919)
-
-    LazyColumn(
-        modifier = contentModifier,
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
-    ) {
-        items(3) { index ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-            ) {
-                Text(
-                    text = when (index) {
-                        0 -> "Under ₹100"
-                        1 -> "₹100 - ₹200"
-                        else -> "₹200+"
-                    },
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = onBackground,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(4) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            ShimmerInvitationCard()
-                            ShimmerInvitationCard()
                         }
                     }
                 }

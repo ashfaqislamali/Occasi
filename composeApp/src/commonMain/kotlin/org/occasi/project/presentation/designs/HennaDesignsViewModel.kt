@@ -2,38 +2,113 @@ package org.occasi.project.presentation.designs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import org.occasi.project.domain.model.Category
+import org.occasi.project.common.filterItems
+import org.occasi.project.common.sortItems
 import org.occasi.project.domain.model.Complexity
 import org.occasi.project.domain.model.HennaDesign
+import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.usecase.GetHennaDesignsUseCase
+import org.occasi.project.presentation.components.SortOption
 
+@OptIn(FlowPreview::class)
 class HennaDesignsViewModel(
-    private val getHennaDesignsUseCase: GetHennaDesignsUseCase
+    private val getHennaDesignsUseCase: GetHennaDesignsUseCase,
+    private val tagRepository: TagRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HennaDesignsUiState>(HennaDesignsUiState.Loading)
     val uiState: StateFlow<HennaDesignsUiState> = _uiState.asStateFlow()
 
+    private val _selectedTag = MutableStateFlow("ALL")
+    private val _searchQuery = MutableStateFlow("")
+    private val _sortOption = MutableStateFlow(SortOption.DEFAULT)
+
     private var cachedDesigns: List<HennaDesign> = emptyList()
+    private var cachedTags: List<String> = emptyList()
 
     init {
-        loadDesigns()
+        loadDesignsAndTags()
+        observeFilterChanges()
     }
 
-    fun loadDesigns() {
+    private fun observeFilterChanges() {
+        combine(
+            _selectedTag,
+            _searchQuery.debounce(300),
+            _sortOption
+        ) { tag, query, sort ->
+            Triple(tag, query, sort)
+        }.onEach { (tag, query, sort) ->
+            val currentState = _uiState.value
+            if (currentState is HennaDesignsUiState.Success) {
+                val filtered = filterItems(
+                    allItems = cachedDesigns,
+                    selectedTag = tag,
+                    searchQuery = query,
+                    getItemTags = { it.tags },
+                    getItemName = { it.name }
+                )
+                val sorted = sortItems(filtered, sort, { it.price }, { it.likes })
+                _uiState.value = currentState.copy(
+                    selectedTag = tag,
+                    searchQuery = query,
+                    sortOption = sort,
+                    filteredDesigns = sorted
+                )
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    private fun loadDesignsAndTags() {
         viewModelScope.launch {
             if (cachedDesigns.isEmpty()) {
                 _uiState.value = HennaDesignsUiState.Loading
             }
 
-            getHennaDesignsUseCase()
+            val designsDeferred = async { getHennaDesignsUseCase() }
+            val tagsDeferred = async { tagRepository.getTags(type = "design") }
+
+            val designsResult = designsDeferred.await()
+            val tagsResult = tagsDeferred.await()
+
+            designsResult
                 .onSuccess { designs ->
                     cachedDesigns = designs
-                    _uiState.value = HennaDesignsUiState.Success(designs)
+                    val fetchedTags = tagsResult.getOrDefault(emptyList())
+                    cachedTags = if (fetchedTags.isEmpty() || fetchedTags.first() != "ALL") {
+                        listOf("ALL") + fetchedTags
+                    } else {
+                        fetchedTags
+                    }
+                    val tag = _selectedTag.value
+                    val query = _searchQuery.value
+                    val sort = _sortOption.value
+                    val filtered = filterItems(
+                        allItems = designs,
+                        selectedTag = tag,
+                        searchQuery = query,
+                        getItemTags = { it.tags },
+                        getItemName = { it.name }
+                    )
+                    val sorted = sortItems(filtered, sort, { it.price }, { it.likes })
+                    _uiState.value = HennaDesignsUiState.Success(
+                        designs = designs,
+                        tags = cachedTags,
+                        selectedTag = tag,
+                        searchQuery = query,
+                        sortOption = sort,
+                        filteredDesigns = sorted
+                    )
                 }
                 .onFailure { error ->
                     _uiState.value = HennaDesignsUiState.Error(
@@ -43,8 +118,24 @@ class HennaDesignsViewModel(
         }
     }
 
+    fun loadDesigns() {
+        loadDesignsAndTags()
+    }
+
     fun retry() {
         loadDesigns()
+    }
+
+    fun onTagSelected(tag: String) {
+        _selectedTag.value = tag
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun onSortSelected(sort: SortOption) {
+        _sortOption.value = sort
     }
 
     /**
@@ -56,19 +147,6 @@ class HennaDesignsViewModel(
             DesignSection("Quick & Simple", designs.filter { it.complexity == Complexity.SIMPLE }),
             DesignSection("Detailed Artistry", designs.filter { it.complexity == Complexity.MID }),
             DesignSection("Intricate Masterpieces", designs.filter { it.complexity == Complexity.COMPLEX })
-        ).filter { it.designs.isNotEmpty() }
-    }
-
-    /**
-     * Groups designs by category.
-     * Returns sections for Bridal, Everyday (Party/Festival), Traditional, and Arabic/Fusion designs.
-     */
-    fun getDesignsByCategory(designs: List<HennaDesign>): List<DesignSection> {
-        return listOf(
-            DesignSection("Bridal Collection", designs.filter { it.category == Category.BRIDAL }),
-            DesignSection("Everyday Elegance", designs.filter { it.category in listOf(Category.PARTY, Category.FESTIVAL) }),
-            DesignSection("Traditional Favorites", designs.filter { it.category == Category.TRADITIONAL }),
-            DesignSection("Arabic & Fusion", designs.filter { it.category in listOf(Category.ARABIC, Category.INDO_ARABIC) })
         ).filter { it.designs.isNotEmpty() }
     }
 

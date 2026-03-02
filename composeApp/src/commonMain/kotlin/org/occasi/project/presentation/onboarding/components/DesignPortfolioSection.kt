@@ -19,8 +19,12 @@ import org.occasi.project.presentation.onboarding.DesignItem
 @Composable
 fun DesignPortfolioSection(
     designs: List<DesignItem>,
+    availableTags: List<String>,
     onAddDesign: () -> Unit,
     onRemoveDesign: (Long) -> Unit,
+    onNameChanged: (Long, String) -> Unit,
+    onComplexityChanged: (Long, String) -> Unit,
+    onTagsChanged: (Long, List<String>) -> Unit,
     onPriceSelected: (Long, String) -> Unit,
     onImageSelected: (Long) -> Unit,
     onImageRemoved: (Long) -> Unit,
@@ -49,7 +53,11 @@ fun DesignPortfolioSection(
             designs.forEachIndexed { index, design ->
                 DesignUploadCard(
                     design = design,
+                    availableTags = availableTags,
                     onRemoveCard = if (index > 0) { { onRemoveDesign(design.id) } } else null,
+                    onNameChanged = { name -> onNameChanged(design.id, name) },
+                    onComplexityChanged = { complexity -> onComplexityChanged(design.id, complexity) },
+                    onTagsChanged = { tags -> onTagsChanged(design.id, tags) },
                     onImageSelected = { onImageSelected(design.id) },
                     onImageRemoved = { onImageRemoved(design.id) },
                     onPriceSelected = { price -> onPriceSelected(design.id, price) }

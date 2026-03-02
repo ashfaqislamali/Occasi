@@ -23,6 +23,9 @@ data class InvitationCard(
     val material: CardMaterial,
     val printQuality: PrintQuality,
 
+    // Tags
+    val tags: List<String> = emptyList(),
+
     // Additional Details
     val name: String,
     val description: String? = null,

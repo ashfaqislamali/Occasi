@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,9 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
@@ -33,20 +34,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
-import org.occasi.project.presentation.components.DesignSectionRow
-import org.occasi.project.presentation.components.ShimmerDesignCard
+import org.occasi.project.presentation.components.DesignGridCard
+import org.occasi.project.presentation.components.SearchBar
+import org.occasi.project.presentation.components.TagSidebar
 
 /**
- * All Designs Screen displaying henna designs organized in horizontal carousel sections.
- * Shows designs grouped by complexity, category, and price range.
+ * All Designs Screen with tag sidebar + search bar + 2-column grid layout.
+ * Replaces the previous category-grouped carousel layout.
  *
- * Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 6.1, 6.2, 6.3, 6.4, 7.1, 7.2, 7.3, 10.5
+ * Requirements: 9.4, 10.1, 10.7
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,16 +72,19 @@ fun AllDesignsScreen(
     ) { paddingValues ->
         when (uiState) {
             is HennaDesignsUiState.Loading -> {
-                ShimmerLoadingContent(
-                    contentModifier = Modifier
+                Box(
+                    modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
-                        .background(Color.White)
-                )
+                        .background(Color.White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Loading designs...", color = onSurfaceVariant)
+                }
             }
 
             is HennaDesignsUiState.Success -> {
-                val designs = (uiState as HennaDesignsUiState.Success).designs
+                val state = uiState as HennaDesignsUiState.Success
                 val isRefreshing = false
 
                 PullToRefreshBox(
@@ -90,54 +95,66 @@ fun AllDesignsScreen(
                         .padding(paddingValues)
                         .background(Color.White)
                 ) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(24.dp)
-                    ) {
-                        val complexitySections = viewModel.getDesignsByComplexity(designs)
-                        items(complexitySections) { section ->
-                            DesignSectionRow(
-                                section = section,
-                                likedDesigns = likedDesigns,
-                                onLikeClick = { designId ->
-                                    likedDesigns = if (likedDesigns.contains(designId)) {
-                                        likedDesigns - designId
-                                    } else {
-                                        likedDesigns + designId
-                                    }
-                                }
-                            )
-                        }
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        // Search bar — full width at top
+                        SearchBar(
+                            query = state.searchQuery,
+                            onQueryChange = { viewModel.onSearchQueryChanged(it) },
+                            placeholder = "Search designs...",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
 
-                        val categorySections = viewModel.getDesignsByCategory(designs)
-                        items(categorySections) { section ->
-                            DesignSectionRow(
-                                section = section,
-                                likedDesigns = likedDesigns,
-                                onLikeClick = { designId ->
-                                    likedDesigns = if (likedDesigns.contains(designId)) {
-                                        likedDesigns - designId
-                                    } else {
-                                        likedDesigns + designId
-                                    }
-                                }
+                        // Tag sidebar (left) + Grid (right)
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            TagSidebar(
+                                tags = state.tags,
+                                selectedTag = state.selectedTag,
+                                onTagSelected = { viewModel.onTagSelected(it) },
+                                selectedSort = state.sortOption,
+                                onSortSelected = { viewModel.onSortSelected(it) },
+                                modifier = Modifier.width(64.dp)
                             )
-                        }
 
-                        val priceSections = viewModel.getDesignsByPriceRange(designs)
-                        items(priceSections) { section ->
-                            DesignSectionRow(
-                                section = section,
-                                likedDesigns = likedDesigns,
-                                onLikeClick = { designId ->
-                                    likedDesigns = if (likedDesigns.contains(designId)) {
-                                        likedDesigns - designId
-                                    } else {
-                                        likedDesigns + designId
+                            if (state.filteredDesigns.isEmpty()) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "No results found",
+                                        fontSize = 14.sp,
+                                        color = onSurfaceVariant
+                                    )
+                                }
+                            } else {
+                                LazyVerticalGrid(
+                                    columns = GridCells.Fixed(2),
+                                    contentPadding = PaddingValues(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    items(
+                                        items = state.filteredDesigns,
+                                        key = { it.id }
+                                    ) { design ->
+                                        DesignGridCard(
+                                            design = design,
+                                            isLiked = likedDesigns.contains(design.id),
+                                            onLikeClick = {
+                                                likedDesigns = if (likedDesigns.contains(design.id)) {
+                                                    likedDesigns - design.id
+                                                } else {
+                                                    likedDesigns + design.id
+                                                }
+                                            },
+                                            onClick = { AppNavigator.navigateTo(Screen.DesignDetailScreen) }
+                                        )
                                     }
                                 }
-                            )
+                            }
                         }
                     }
                 }
@@ -177,54 +194,6 @@ fun AllDesignsScreen(
                                 text = "Retry",
                                 color = Color.White
                             )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShimmerLoadingContent(contentModifier: Modifier = Modifier) {
-    val onBackground = Color(0xFF221919)
-
-    LazyColumn(
-        modifier = contentModifier,
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
-    ) {
-        items(3) { index ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-            ) {
-                Text(
-                    text = when (index) {
-                        0 -> "Quick & Simple"
-                        1 -> "Bridal Collection"
-                        else -> "Budget Friendly"
-                    },
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = onBackground,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(4) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            ShimmerDesignCard()
-                            ShimmerDesignCard()
                         }
                     }
                 }

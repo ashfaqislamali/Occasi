@@ -16,12 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.onboarding.components.DesignPortfolioSection
 import org.occasi.project.presentation.onboarding.components.PersonalInfoSection
@@ -29,10 +29,7 @@ import org.occasi.project.theme.primary
 
 @Composable
 fun OnboardingScreen() {
-    // In a real KMP project with proper DI (like Koin), you would inject this.
-    // Or use androidx.lifecycle.viewmodel.compose.viewModel() if the artifact is available.
-    // For now, we instantiate it here.
-    val viewModel = remember { OnboardingViewModel() }
+    val viewModel: OnboardingViewModel = koinViewModel()
     val state by viewModel.state.collectAsState()
 
     OnboardingContent(
@@ -71,8 +68,12 @@ fun OnboardingContent(
                     Spacer(modifier = Modifier.height(24.dp))
                     DesignPortfolioSection(
                         designs = state.designs,
+                        availableTags = state.availableTags,
                         onAddDesign = { onEvent(OnboardingEvent.AddDesign) },
                         onRemoveDesign = { id -> onEvent(OnboardingEvent.RemoveDesign(id)) },
+                        onNameChanged = { id, name -> onEvent(OnboardingEvent.UpdateDesignName(id, name)) },
+                        onComplexityChanged = { id, complexity -> onEvent(OnboardingEvent.UpdateDesignComplexity(id, complexity)) },
+                        onTagsChanged = { id, tags -> onEvent(OnboardingEvent.UpdateDesignTags(id, tags)) },
                         onPriceSelected = { id, price -> onEvent(OnboardingEvent.UpdateDesignPrice(id, price)) },
                         onImageSelected = { id -> 
                             // Simulate image selection

@@ -19,6 +19,7 @@ data class InvitationCardDto(
     val paperWeight: Int,
     val material: String,          // "CARDSTOCK", "COTTON", "VELVET", "ACRYLIC", "WOOD"
     val printQuality: String,      // "STANDARD", "PREMIUM", "LUXURY"
+    val tags: String = "",            // Comma-separated tags e.g. "WEDDING,ELEGANT"
     val name: String,
     val description: String? = null,
     val isCustomizable: Boolean = false,

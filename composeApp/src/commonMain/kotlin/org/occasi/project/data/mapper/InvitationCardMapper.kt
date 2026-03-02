@@ -1,5 +1,6 @@
 package org.occasi.project.data.mapper
 
+import org.occasi.project.common.parseTags
 import org.occasi.project.data.remote.dto.InvitationCardDto
 import org.occasi.project.domain.model.*
 
@@ -18,6 +19,7 @@ fun InvitationCardDto.toDomain(): InvitationCard = InvitationCard(
     paperWeight = paperWeight,
     material = CardMaterial.valueOf(material),
     printQuality = PrintQuality.valueOf(printQuality),
+    tags = tags.parseTags(),
     name = name,
     description = description,
     isCustomizable = isCustomizable,

@@ -10,10 +10,12 @@ import org.occasi.project.data.remote.InvitationCardsApiServiceImpl
 import org.occasi.project.data.repository.HennaArtistRepositoryImpl
 import org.occasi.project.data.repository.HennaDesignRepositoryImpl
 import org.occasi.project.data.repository.InvitationCardsRepositoryImpl
+import org.occasi.project.data.repository.TagRepositoryImpl
 import org.occasi.project.data.repository.UserRepositoryImpl
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
 import org.occasi.project.domain.repository.InvitationCardsRepository
+import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.repository.UserRepository
 import org.occasi.project.domain.usecase.CreateUserUseCase
 import org.occasi.project.domain.usecase.GetHennaArtistsUseCase
@@ -23,6 +25,7 @@ import org.occasi.project.presentation.auth.AuthViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
 import org.occasi.project.presentation.invitation.InvitationCardsViewModel
+import org.occasi.project.presentation.onboarding.OnboardingViewModel
 
 val appModule = module {
     // Network
@@ -36,6 +39,7 @@ val appModule = module {
     singleOf(::HennaArtistRepositoryImpl) bind HennaArtistRepository::class
     singleOf(::HennaDesignRepositoryImpl) bind HennaDesignRepository::class
     singleOf(::InvitationCardsRepositoryImpl) bind InvitationCardsRepository::class
+    singleOf(::TagRepositoryImpl) bind TagRepository::class
 
     // UseCases
     singleOf(::CreateUserUseCase)
@@ -48,4 +52,5 @@ val appModule = module {
     viewModelOf(::HennaArtistsViewModel)
     viewModelOf(::HennaDesignsViewModel)
     viewModelOf(::InvitationCardsViewModel)
+    viewModelOf(::OnboardingViewModel)
 }
