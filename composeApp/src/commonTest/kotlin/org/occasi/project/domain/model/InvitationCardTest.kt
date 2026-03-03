@@ -23,7 +23,6 @@ class InvitationCardTest {
             id = 1L,
             imageUrl = "https://example.com/image1.jpg",
             price = 150,
-            occasionCategory = OccasionCategory.WEDDING,
             priceRange = PriceRange.RANGE_100_200,
             width = 5.0,
             height = 7.0,
@@ -31,6 +30,7 @@ class InvitationCardTest {
             paperWeight = 300,
             material = CardMaterial.CARDSTOCK,
             printQuality = PrintQuality.PREMIUM,
+            tags = listOf("WEDDING", "ELEGANT"),
             name = "Royal Elegance",
             description = "Beautiful wedding card",
             isCustomizable = true,
@@ -50,7 +50,6 @@ class InvitationCardTest {
             id = 2L,
             imageUrl = "https://example.com/image2.jpg",
             price = 80,
-            occasionCategory = OccasionCategory.ENGAGEMENT,
             priceRange = PriceRange.UNDER_100,
             width = 4.0,
             height = 6.0,
@@ -58,6 +57,7 @@ class InvitationCardTest {
             paperWeight = 250,
             material = CardMaterial.COTTON,
             printQuality = PrintQuality.STANDARD,
+            tags = listOf("ENGAGEMENT"),
             name = "Promise Ring",
             description = null,
             isCustomizable = false,
@@ -77,7 +77,6 @@ class InvitationCardTest {
             id = 3L,
             imageUrl = "https://example.com/image3.jpg",
             price = 250,
-            occasionCategory = OccasionCategory.MEHNDI,
             priceRange = PriceRange.ABOVE_200,
             width = 5.5,
             height = 8.5,
@@ -85,6 +84,7 @@ class InvitationCardTest {
             paperWeight = 350,
             material = CardMaterial.VELVET,
             printQuality = PrintQuality.LUXURY,
+            tags = listOf("MEHNDI", "TRADITIONAL"),
             name = "Henna Night",
             description = "Premium mehndi invitation",
             isCustomizable = true,
@@ -104,7 +104,6 @@ class InvitationCardTest {
             id = 4L,
             imageUrl = "https://example.com/image4.jpg",
             price = 350,
-            occasionCategory = OccasionCategory.RECEPTION,
             priceRange = PriceRange.ABOVE_200,
             width = 4.25,
             height = 5.5,
@@ -112,6 +111,7 @@ class InvitationCardTest {
             paperWeight = 280,
             material = CardMaterial.ACRYLIC,
             printQuality = PrintQuality.LUXURY,
+            tags = listOf("RECEPTION"),
             name = "Grand Celebration",
             description = "Elegant reception card",
             isCustomizable = false,
@@ -131,7 +131,6 @@ class InvitationCardTest {
             id = 5L,
             imageUrl = "https://example.com/image5.jpg",
             price = 400,
-            occasionCategory = OccasionCategory.WEDDING,
             priceRange = PriceRange.ABOVE_200,
             width = 5.0,
             height = 7.0,
@@ -139,6 +138,7 @@ class InvitationCardTest {
             paperWeight = 320,
             material = CardMaterial.WOOD,
             printQuality = PrintQuality.LUXURY,
+            tags = listOf("WEDDING", "RUSTIC"),
             name = "Rustic Charm",
             description = "Eco-friendly wooden invitation",
             isCustomizable = true,
@@ -154,11 +154,6 @@ class InvitationCardTest {
 
     @Test
     fun `enum display names are correct`() {
-        assertEquals("Wedding", OccasionCategory.WEDDING.displayName)
-        assertEquals("Engagement", OccasionCategory.ENGAGEMENT.displayName)
-        assertEquals("Mehndi", OccasionCategory.MEHNDI.displayName)
-        assertEquals("Reception", OccasionCategory.RECEPTION.displayName)
-
         assertEquals("Under ₹100", PriceRange.UNDER_100.displayName)
         assertEquals("₹100 - ₹200", PriceRange.RANGE_100_200.displayName)
         assertEquals("₹200+", PriceRange.ABOVE_200.displayName)

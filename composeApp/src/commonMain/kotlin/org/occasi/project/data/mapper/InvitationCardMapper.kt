@@ -11,7 +11,6 @@ fun InvitationCardDto.toDomain(): InvitationCard = InvitationCard(
     id = id,
     imageUrl = imageUrl,
     price = price,
-    occasionCategory = OccasionCategory.valueOf(occasionCategory),
     priceRange = PriceRange.valueOf(priceRange),
     width = width,
     height = height,

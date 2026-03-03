@@ -18,14 +18,6 @@ sealed interface InvitationCardsUiState {
 }
 
 /**
- * Filter mode for organizing invitation cards.
- */
-enum class FilterMode {
-    PRICE,
-    OCCASION
-}
-
-/**
  * Represents a section of cards grouped by a category.
  */
 data class CardSection(

@@ -95,21 +95,24 @@ fun InvitationCardItem(
                     contentScale = ContentScale.Crop
                 )
 
-                // Occasion Tag Badge (top-right)
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = primary,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(12.dp)
-                ) {
-                    Text(
-                        text = card.occasionCategory.displayName,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
+                // Tag Badge (top-right) — show first tag if available
+                if (card.tags.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = primary,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                    ) {
+                        Text(
+                            text = card.tags.first().lowercase()
+                                .replaceFirstChar { it.uppercase() },
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
 
                 // Like Button (top-left)

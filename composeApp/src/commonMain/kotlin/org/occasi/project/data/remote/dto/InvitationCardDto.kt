@@ -11,7 +11,6 @@ data class InvitationCardDto(
     val id: Long,
     val imageUrl: String,
     val price: Int,
-    val occasionCategory: String,  // "WEDDING", "ENGAGEMENT", "MEHNDI", "RECEPTION"
     val priceRange: String,        // "UNDER_100", "RANGE_100_200", "ABOVE_200"
     val width: Double,
     val height: Double,

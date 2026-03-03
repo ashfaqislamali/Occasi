@@ -12,7 +12,6 @@ data class InvitationCard(
     val id: Long,
     val imageUrl: String,
     val price: Int,
-    val occasionCategory: OccasionCategory,
     val priceRange: PriceRange,
 
     // Card Physical Properties
@@ -33,22 +32,6 @@ data class InvitationCard(
     val minOrderQuantity: Int = 1,
     val numberOfOrders: Int = 0
 )
-
-@Serializable
-enum class OccasionCategory {
-    @SerialName("WEDDING") WEDDING,
-    @SerialName("ENGAGEMENT") ENGAGEMENT,
-    @SerialName("MEHNDI") MEHNDI,
-    @SerialName("RECEPTION") RECEPTION;
-
-    val displayName: String
-        get() = when (this) {
-            WEDDING -> "Wedding"
-            ENGAGEMENT -> "Engagement"
-            MEHNDI -> "Mehndi"
-            RECEPTION -> "Reception"
-        }
-}
 
 @Serializable
 enum class PriceRange {

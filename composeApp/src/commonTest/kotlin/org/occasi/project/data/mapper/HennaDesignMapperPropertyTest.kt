@@ -105,7 +105,7 @@ class HennaDesignMapperPropertyTest {
             domain.tags.forEach { tag ->
                 assertTrue(tag.isNotEmpty(), "Iteration $iteration: tag should not be empty")
                 assertEquals(tag.trim(), tag, "Iteration $iteration: tag should be trimmed")
-                assertEquals(tag.uppercase(), tag, "Iteration $iteration: tag should be uppercase")
+                assertEquals(tag.lowercase().replaceFirstChar { it.uppercaseChar() }, tag, "Iteration $iteration: tag should be title case")
             }
 
             // No duplicates

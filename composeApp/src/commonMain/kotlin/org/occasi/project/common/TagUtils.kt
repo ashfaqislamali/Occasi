@@ -3,15 +3,15 @@ package org.occasi.project.common
 import org.occasi.project.presentation.components.SortOption
 
 /**
- * Parses a comma-separated tag string into a list of distinct uppercase tags.
- * Splits by comma, trims whitespace, converts to uppercase, filters empty strings,
+ * Parses a comma-separated tag string into a list of distinct title-case tags.
+ * Splits by comma, trims whitespace, capitalizes first letter, filters empty strings,
  * and returns distinct tags preserving first-occurrence order.
  */
 fun String.parseTags(): List<String> {
     if (this.isBlank()) return emptyList()
 
     return this.split(",")
-        .map { it.trim().uppercase() }
+        .map { it.trim().lowercase().replaceFirstChar { c -> c.uppercaseChar() } }
         .filter { it.isNotEmpty() }
         .distinct()
 }

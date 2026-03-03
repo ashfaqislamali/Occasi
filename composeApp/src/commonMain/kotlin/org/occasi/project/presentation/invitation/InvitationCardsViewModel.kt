@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import org.occasi.project.common.filterItems
 import org.occasi.project.common.sortItems
 import org.occasi.project.domain.model.InvitationCard
-import org.occasi.project.domain.model.OccasionCategory
 import org.occasi.project.domain.model.PriceRange
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
@@ -29,9 +28,6 @@ class InvitationCardsViewModel(
 
     private val _uiState = MutableStateFlow<InvitationCardsUiState>(InvitationCardsUiState.Loading)
     val uiState: StateFlow<InvitationCardsUiState> = _uiState.asStateFlow()
-
-    private val _filterMode = MutableStateFlow(FilterMode.PRICE)
-    val filterMode: StateFlow<FilterMode> = _filterMode.asStateFlow()
 
     private val _selectedTag = MutableStateFlow("ALL")
     private val _searchQuery = MutableStateFlow("")
@@ -126,10 +122,6 @@ class InvitationCardsViewModel(
         loadCardsAndTags()
     }
 
-    fun setFilterMode(mode: FilterMode) {
-        _filterMode.value = mode
-    }
-
     fun retry() {
         loadInvitationCards()
     }
@@ -165,40 +157,5 @@ class InvitationCardsViewModel(
                 cards = cards.filter { it.priceRange == PriceRange.ABOVE_200 }
             )
         ).filter { it.cards.isNotEmpty() }
-    }
-
-    /**
-     * Groups cards by occasion category.
-     * Returns sections for Wedding, Engagement, Mehndi, and Reception cards.
-     */
-    fun getCardsByOccasion(cards: List<InvitationCard>): List<CardSection> {
-        return listOf(
-            CardSection(
-                title = OccasionCategory.WEDDING.displayName,
-                cards = cards.filter { it.occasionCategory == OccasionCategory.WEDDING }
-            ),
-            CardSection(
-                title = OccasionCategory.ENGAGEMENT.displayName,
-                cards = cards.filter { it.occasionCategory == OccasionCategory.ENGAGEMENT }
-            ),
-            CardSection(
-                title = OccasionCategory.MEHNDI.displayName,
-                cards = cards.filter { it.occasionCategory == OccasionCategory.MEHNDI }
-            ),
-            CardSection(
-                title = OccasionCategory.RECEPTION.displayName,
-                cards = cards.filter { it.occasionCategory == OccasionCategory.RECEPTION }
-            )
-        ).filter { it.cards.isNotEmpty() }
-    }
-
-    /**
-     * Gets sections based on current filter mode.
-     */
-    fun getSections(cards: List<InvitationCard>): List<CardSection> {
-        return when (_filterMode.value) {
-            FilterMode.PRICE -> getCardsByPriceRange(cards)
-            FilterMode.OCCASION -> getCardsByOccasion(cards)
-        }
     }
 }
