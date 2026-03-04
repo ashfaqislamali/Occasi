@@ -27,7 +27,8 @@ import org.occasi.project.theme.White
 @Composable
 fun AppTopBar(
     title: String?,
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    onShare: (() -> Unit)? = null
 ) {
     Row(
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
@@ -65,7 +66,7 @@ fun AppTopBar(
         } else {
             Spacer(modifier = Modifier.weight(1f)) // Pushes share button to end
             IconButton(
-                onClick = {/*Share*/},
+                onClick = { onShare?.invoke() },
                 modifier = Modifier
                     .size(26.dp)
                     .clip(CircleShape)

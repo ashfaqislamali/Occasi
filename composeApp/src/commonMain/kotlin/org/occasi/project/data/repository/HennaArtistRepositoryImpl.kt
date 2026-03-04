@@ -10,10 +10,30 @@ class HennaArtistRepositoryImpl(
     private val apiClient: ApiClient
 ) : HennaArtistRepository {
 
+    // In-memory cache populated by getHennaArtists()
+    private var cachedArtists: List<HennaArtist>? = null
+
     override suspend fun getHennaArtists(): Result<List<HennaArtist>> {
+        cachedArtists?.let { return Result.success(it) }
+
         return try {
             val dtos: List<HennaArtistDto> = apiClient.get("henna-artists")
-            Result.success(dtos.toDomain())
+            val artists = dtos.toDomain()
+            cachedArtists = artists
+            Result.success(artists)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getHennaArtistById(id: Long): Result<HennaArtist> {
+        // Check cache first
+        cachedArtists?.find { it.id == id }?.let { return Result.success(it) }
+
+        // Cache miss — fetch from API
+        return try {
+            val dto: HennaArtistDto = apiClient.get("henna-artists/$id")
+            Result.success(dto.toDomain())
         } catch (e: Exception) {
             Result.failure(e)
         }

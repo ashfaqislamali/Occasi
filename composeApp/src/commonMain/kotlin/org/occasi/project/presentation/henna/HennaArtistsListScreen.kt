@@ -165,7 +165,7 @@ fun FeaturedMehndiCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         onClick = {
-            AppNavigator.navigateTo(Screen.HennaArtistDetailScreen)
+            AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
         },
         modifier = Modifier
             .fillMaxWidth()

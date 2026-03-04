@@ -6,10 +6,10 @@ sealed class Screen {
     data object Home : Screen()
     data object HennaArtists : Screen()
     data object InvitationCards : Screen()
-    data object HennaArtistDetailScreen : Screen()
+    data class HennaArtistDetailScreen(val artistId: Long) : Screen()
     data object BookingDetails : Screen()
-    data object InvitationCardDetailScreen : Screen()
+    data class InvitationCardDetailScreen(val cardId: Long) : Screen()
     data object Onboarding : Screen()
     data object AllDesigns : Screen()
-    data object DesignDetailScreen : Screen()
+    data class DesignDetailScreen(val designId: Long) : Screen()
 }

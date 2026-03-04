@@ -610,7 +610,7 @@ fun HomeScreen(
                                                 likedInvitations + card.id
                                             }
                                         },
-                                        onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) }
+                                        onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen(cardId = card.id)) }
                                     )
                                 }
                             }
@@ -705,7 +705,7 @@ fun HomeScreen(
 
 @Composable
 fun ArtistCard(
-    @Suppress("UNUSED_PARAMETER") id: Long,
+    id: Long,
     name: String,
     location: String,
     rating: Float,
@@ -728,7 +728,7 @@ fun ArtistCard(
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),
-        onClick = { AppNavigator.navigateTo(Screen.HennaArtistDetailScreen)},
+        onClick = { AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = id))},
         border = BorderStroke(1.dp, surfaceVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {

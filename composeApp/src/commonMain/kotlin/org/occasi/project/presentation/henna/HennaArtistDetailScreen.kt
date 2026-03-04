@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,40 +18,45 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import kotlinx.coroutines.launch
+import coil3.compose.AsyncImage
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import org.occasi.project.common.Spacer
+import org.occasi.project.common.formatAsPrice
+import org.occasi.project.common.rememberShareAction
+import org.occasi.project.domain.model.HennaArtist
+import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.domain.model.Review
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
@@ -61,106 +67,172 @@ import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
 @Composable
-fun ArtistDetailScreen() {
-    val scrollState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
-    val maxImageHeight = 300.dp
-    val minImageHeight = 120.dp
-    val snapThreshold = 80.dp
-    val density = LocalDensity.current
-    val scrollOffsetPx by remember { derivedStateOf { scrollState.firstVisibleItemScrollOffset } }
-    val imageHeight = (maxImageHeight - with(LocalDensity.current) { scrollOffsetPx.toDp() })
-        .coerceIn(minImageHeight, maxImageHeight)
+fun ArtistDetailScreen(artistId: Long) {
+    val viewModel: ArtistDetailViewModel = koinViewModel(
+        key = "artist-$artistId",
+        parameters = { parametersOf(artistId) }
+    )
+    val uiState by viewModel.uiState.collectAsState()
+    val share = rememberShareAction()
 
-    val scale = 1f - (scrollOffsetPx / with(LocalDensity.current) { maxImageHeight.toPx() }) * 0.0f
-    val blurRadius = (scrollOffsetPx / with(LocalDensity.current) { maxImageHeight.toPx() }) * 16f
-
-
-    LaunchedEffect(scrollState.isScrollInProgress) {
-        if (!scrollState.isScrollInProgress && scrollState.firstVisibleItemIndex == 0) {
-            val shouldCollapse = scrollOffsetPx > with(density) { snapThreshold.toPx() }
-            val target = if (shouldCollapse) with(density) { minImageHeight.toPx() }.toInt() else 0
-            coroutineScope.launch {
-                scrollState.animateScrollToItem(0, target)
-            }
-        }
-    }
-
-    Scaffold (
+    Scaffold(
         containerColor = White,
-        topBar = {
+    ) { _ ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (val state = uiState) {
+                is ArtistDetailUiState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = Color(0xFF962D37)
+                        )
+                    }
+                }
+
+                is ArtistDetailUiState.Error -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.White),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = state.message,
+                                fontSize = 14.sp,
+                                color = Color.Gray
+                            )
+                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { viewModel.retry() },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF962D37)
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Retry",
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is ArtistDetailUiState.Success -> {
+                    ArtistDetailContent(
+                        artist = state.artist,
+                        artistDesigns = state.artistDesigns,
+                        similarArtists = state.similarArtists
+                    )
+                }
+            }
+
             AppTopBar(
                 onBack = { AppNavigator.goBack() },
                 title = null,
+                onShare = {
+                    val state = uiState
+                    if (state is ArtistDetailUiState.Success) {
+                        val a = state.artist
+                        share("Check out ${a.name} — Henna artist starting at ${a.startingPrice.formatAsPrice()} on Occasi!")
+                    }
+                }
             )
         }
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(Res.drawable.mehndi_designer_banner),
-                contentDescription = null,
+    }
+}
+
+@Composable
+private fun ArtistDetailContent(
+    artist: HennaArtist,
+    artistDesigns: List<HennaDesign>,
+    similarArtists: List<HennaArtist>
+) {
+    val scrollState = rememberLazyListState()
+    val maxImageHeight = 300.dp
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (artist.coverImage.isNotBlank()) {
+            AsyncImage(
+                model = artist.coverImage,
+                contentDescription = "${artist.name} cover",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(imageHeight)
+                    .height(maxImageHeight)
                     .align(Alignment.TopCenter)
                     .zIndex(0f)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    }
-                    .blur(blurRadius.dp)
             )
-
-            LazyColumn(
-                state = scrollState,
+        } else {
+            Image(
+                painter = painterResource(Res.drawable.mehndi_designer_banner),
+                contentDescription = "Artist cover",
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(1f)
-            ) {
-                item {
-                    androidx.compose.foundation.layout.Spacer(
-                        modifier = Modifier.height(
-                            maxImageHeight
-                        )
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                        color = Color.White,
-                        tonalElevation = 12.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset(y = (-24).dp) // Show rounded corners always
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            TitleSection()
-                            BookButton()
-                            GallerySection()
-                            ReviewSection(
-                                reviews = listOf(
-                                    Review(
-                                        "Abida Khanam",
-                                        5.0f,
-                                        "3 days ago",
-                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                    ),
-                                    Review(
-                                        "Aamir Khan",
-                                        5.0f,
-                                        "10 days ago",
-                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                    ),
-                                    Review(
-                                        "Mohd Abid",
-                                        4.0f,
-                                        "2 weeks ago",
-                                        "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
-                                    )
+                    .fillMaxWidth()
+                    .height(maxImageHeight)
+                    .align(Alignment.TopCenter)
+                    .zIndex(0f)
+            )
+        }
+
+        LazyColumn(
+            state = scrollState,
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(1f)
+        ) {
+            item {
+                androidx.compose.foundation.layout.Spacer(
+                    modifier = Modifier.height(maxImageHeight)
+                )
+                Surface(
+                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                    color = Color.White,
+                    tonalElevation = 12.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset(y = (-24).dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        TitleSection(artist = artist)
+                        BookButton()
+                        GallerySection(artist = artist, artistDesigns = artistDesigns)
+                        ReviewSection(
+                            reviews = listOf(
+                                Review(
+                                    "Abida Khanam",
+                                    5.0f,
+                                    "3 days ago",
+                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                ),
+                                Review(
+                                    "Aamir Khan",
+                                    5.0f,
+                                    "10 days ago",
+                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
+                                ),
+                                Review(
+                                    "Mohd Abid",
+                                    4.0f,
+                                    "2 weeks ago",
+                                    "The wedding venue exceeded all expectations with its breathtaking decor, charming ambiance, and spacious, well-maintained facilities that provided a comfortable and elegant setting for our guests."
                                 )
                             )
-                            ViewAllArrow("View All", textColor = White, iconTint = White)
-                            BrowseOthersPlaceholder()
-                        }
+                        )
+                        ViewAllArrow("View All", textColor = White, iconTint = White)
+                        SimilarArtistsSection(similarArtists = similarArtists)
                     }
                 }
             }
@@ -169,22 +241,26 @@ fun ArtistDetailScreen() {
 }
 
 @Composable
-fun TitleSection() {
+fun TitleSection(artist: HennaArtist) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(
-            text = "Sanyukta Bridal Henna",
+            text = artist.name,
             style = MaterialTheme.typography.titleLarge,
             color = Black
         )
 
         Text(
-            text = "₹ 5,000",
+            text = artist.startingPrice.formatAsPrice(),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             color = Color.Black
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            repeat(5) {
+            val fullStars = artist.rating.toInt()
+            val hasHalfStar = (artist.rating - fullStars) >= 0.5f
+            val emptyStars = 5 - fullStars - if (hasHalfStar) 1 else 0
+
+            repeat(fullStars) {
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
@@ -192,8 +268,24 @@ fun TitleSection() {
                     modifier = Modifier.size(18.dp)
                 )
             }
+            if (hasHalfStar) {
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = null,
+                    tint = Color(0xFFFFC107).copy(alpha = 0.5f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            repeat(emptyStars) {
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = null,
+                    tint = Color(0xFFE0E0E0),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
             Text(
-                text = "(5.0) 230 Reviews",
+                text = "(${artist.rating}) ${artist.reviewCount} Reviews",
                 modifier = Modifier.padding(start = 8.dp),
                 color = Color.Gray
             )
@@ -226,8 +318,8 @@ fun BookButton() {
 }
 
 @Composable
-fun GallerySection() {
-    DetailSectionTitle("Work done by Sanyukta")
+fun GallerySection(artist: HennaArtist, artistDesigns: List<HennaDesign>) {
+    DetailSectionTitle("Work done by ${artist.name}")
     Text(
         "(Shared by our customers)",
         color = Color.Gray,
@@ -246,7 +338,7 @@ fun GallerySection() {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 for (col in 0 until 3) {
-                    val i = row * 2 + col
+                    val i = row * 3 + col
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -255,13 +347,23 @@ fun GallerySection() {
                             .background(Color.LightGray),
                         contentAlignment = Alignment.Center
                     ) {
-                        Image(
-                            painter = painterResource(Res.drawable.mehndi_designer_banner),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        if (i == 4) {
+                        val designImageUrl = artistDesigns.getOrNull(i)?.imageUrl ?: ""
+                        if (designImageUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = designImageUrl,
+                                contentDescription = artistDesigns.getOrNull(i)?.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Image(
+                                painter = painterResource(Res.drawable.mehndi_designer_banner),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        if (i == 5) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -379,14 +481,88 @@ fun ViewAllArrow(text: String, textColor: Color, iconTint: Color) {
 }
 
 @Composable
-fun BrowseOthersPlaceholder() {
+fun SimilarArtistsSection(similarArtists: List<HennaArtist>) {
     DetailSectionTitle("Browse Other Artists in similar prices")
     Spacer(12)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(150.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFE0E0E0))
-    )
+
+    if (similarArtists.isEmpty()) {
+        Text(
+            text = "No similar artists found",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
+        )
+    } else {
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(end = 16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(similarArtists.size) { index ->
+                val artist = similarArtists[index]
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFFAF5F5),
+                    modifier = Modifier
+                        .width(160.dp)
+                        .clickable {
+                            AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
+                        }
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE0E0E0)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (artist.coverImage.isNotBlank()) {
+                                AsyncImage(
+                                    model = artist.coverImage,
+                                    contentDescription = artist.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Text(
+                                    text = artist.name.take(1).uppercase(),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF962D37)
+                                )
+                            }
+                        }
+                        Spacer(8)
+                        Text(
+                            text = artist.name,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = Black,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = artist.startingPrice.formatAsPrice(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF962D37)
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = Color(0xFFFFC107),
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = artist.rating.toString(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Gray,
+                                modifier = Modifier.padding(start = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -1,6 +1,7 @@
 package org.occasi.project.di
 
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -18,12 +19,18 @@ import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.repository.UserRepository
 import org.occasi.project.domain.usecase.CreateUserUseCase
+import org.occasi.project.domain.usecase.GetHennaArtistByIdUseCase
 import org.occasi.project.domain.usecase.GetHennaArtistsUseCase
+import org.occasi.project.domain.usecase.GetHennaDesignByIdUseCase
 import org.occasi.project.domain.usecase.GetHennaDesignsUseCase
+import org.occasi.project.domain.usecase.GetInvitationCardByIdUseCase
 import org.occasi.project.domain.usecase.RegisterUserUseCase
 import org.occasi.project.presentation.auth.AuthViewModel
+import org.occasi.project.presentation.designs.DesignDetailViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
+import org.occasi.project.presentation.henna.ArtistDetailViewModel
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
+import org.occasi.project.presentation.invitation.InvitationCardDetailViewModel
 import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 import org.occasi.project.presentation.onboarding.OnboardingViewModel
 
@@ -46,6 +53,9 @@ val appModule = module {
     singleOf(::RegisterUserUseCase)
     singleOf(::GetHennaArtistsUseCase)
     singleOf(::GetHennaDesignsUseCase)
+    singleOf(::GetHennaDesignByIdUseCase)
+    singleOf(::GetHennaArtistByIdUseCase)
+    singleOf(::GetInvitationCardByIdUseCase)
 
     // ViewModels
     viewModelOf(::AuthViewModel)
@@ -53,4 +63,9 @@ val appModule = module {
     viewModelOf(::HennaDesignsViewModel)
     viewModelOf(::InvitationCardsViewModel)
     viewModelOf(::OnboardingViewModel)
+
+    // Parameterized ViewModels (detail screens with item ID)
+    viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
+    viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }
+    viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get()) }
 }

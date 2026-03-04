@@ -64,7 +64,7 @@ fun DesignCard(
 
     Card(
         modifier = modifier.width(180.dp),
-        onClick = { AppNavigator.navigateTo(Screen.DesignDetailScreen) },
+        onClick = { AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = design.id)) },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White

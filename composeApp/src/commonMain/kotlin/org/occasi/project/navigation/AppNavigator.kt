@@ -11,19 +11,28 @@ object AppNavigator {
     var currentScreen: Screen by mutableStateOf(Screen.Splash)
         private set
 
+    var isNavigatingBack: Boolean by mutableStateOf(false)
+        private set
+
+    val canGoBack: Boolean
+        get() = screenStack.isNotEmpty()
+
     fun navigateTo(screen: Screen) {
+        isNavigatingBack = false
         screenStack.add(currentScreen)
         currentScreen = screen
     }
 
     fun goBack() {
         if (screenStack.isNotEmpty()) {
+            isNavigatingBack = true
             currentScreen = screenStack.removeLast()
         }
     }
 
     fun reset() {
         screenStack.clear()
+        isNavigatingBack = false
         currentScreen = Screen.Splash
     }
 }

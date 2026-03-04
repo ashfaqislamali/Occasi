@@ -151,7 +151,7 @@ fun InvitationCardsScreen(
                                                     likedCards + card.id
                                                 }
                                             },
-                                            onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen) }
+                                            onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen(cardId = card.id)) }
                                         )
                                     }
                                 }

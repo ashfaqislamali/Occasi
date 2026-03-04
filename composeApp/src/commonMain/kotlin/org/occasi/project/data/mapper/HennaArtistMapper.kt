@@ -11,7 +11,8 @@ fun HennaArtistDto.toDomain(): HennaArtist = HennaArtist(
     reviewCount = reviews,
     startingPrice = startingPrice,
     coverImage = coverImage ?: "",
-    isPopular = rating >= 4 && reviews >= 100
+    isPopular = rating >= 4 && reviews >= 100,
+    designIds = designs.map { it.id }
 )
 
 fun List<HennaArtistDto>.toDomain(): List<HennaArtist> = map { it.toDomain() }

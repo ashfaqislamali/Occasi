@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +26,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +38,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,10 +51,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+import org.occasi.project.common.formatAsCount
+import org.occasi.project.common.formatAsPrice
+import org.occasi.project.common.rememberShareAction
+import org.occasi.project.domain.model.HennaArtist
+import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
@@ -59,20 +73,120 @@ import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
 @Composable
-fun DesignDetailScreen() {
-    var isLiked by remember { mutableStateOf(false) }
+fun DesignDetailScreen(designId: Long) {
+    val viewModel: DesignDetailViewModel = koinViewModel(
+        key = "design-$designId",
+        parameters = { parametersOf(designId) }
+    )
+    val uiState by viewModel.uiState.collectAsState()
+    val share = rememberShareAction()
 
     Scaffold(
         containerColor = White,
     ) { _ ->
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val maxImageHeight = maxHeight * 0.8f
         Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                // Cover image with rounded corners
-                item {
+            when (val state = uiState) {
+                is DesignDetailUiState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = Color(0xFF962D37)
+                        )
+                    }
+                }
+
+                is DesignDetailUiState.Error -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.White),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = state.message,
+                                fontSize = 14.sp,
+                                color = Color.Gray
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { viewModel.retry() },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF962D37)
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Retry",
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is DesignDetailUiState.Success -> {
+                    DesignDetailContent(
+                        design = state.design,
+                        artistsForDesign = state.artistsForDesign,
+                        similarDesigns = state.similarDesigns
+                    )
+                }
+            }
+
+            // Fixed back button on top (always visible)
+            AppTopBar(
+                onBack = { AppNavigator.goBack() },
+                title = null,
+                onShare = {
+                    val state = uiState
+                    if (state is DesignDetailUiState.Success) {
+                        val d = state.design
+                        share("Check out this henna design: ${d.name} — ${d.price.formatAsPrice()} on Occasi!")
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun DesignDetailContent(
+    design: HennaDesign,
+    artistsForDesign: List<HennaArtist>,
+    similarDesigns: List<HennaDesign>
+) {
+    var isLiked by remember { mutableStateOf(false) }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val maxImageHeight = maxHeight * 0.8f
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // Cover image with rounded corners
+            item {
+                if (design.imageUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = design.imageUrl,
+                        contentDescription = "${design.name} preview",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = maxImageHeight)
+                            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+                    )
+                } else {
                     Image(
                         painter = painterResource(Res.drawable.mehndi_designer_banner),
                         contentDescription = "Design preview",
@@ -83,38 +197,36 @@ fun DesignDetailScreen() {
                             .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
                     )
                 }
+            }
 
             // Content below the image
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    DesignTitleSection(isLiked = isLiked, onLikeClick = { isLiked = !isLiked })
+                    DesignTitleSection(
+                        design = design,
+                        isLiked = isLiked,
+                        onLikeClick = { isLiked = !isLiked }
+                    )
                     Spacer(modifier = Modifier.height(16.dp))
                     DesignBookButton()
                     Spacer(modifier = Modifier.height(24.dp))
-                    DesignSpecsSection()
+                    DesignSpecsSection(design = design)
                     Spacer(modifier = Modifier.height(24.dp))
-                    DesignGallerySection()
+                    DesignGallerySection(imageUrl = design.imageUrl)
                     Spacer(modifier = Modifier.height(24.dp))
-                    ArtistsForDesignSection()
+                    ArtistsForDesignSection(artists = artistsForDesign)
                     Spacer(modifier = Modifier.height(24.dp))
-                    SimilarDesignsSection()
+                    SimilarDesignsSection(designs = similarDesigns)
                     Spacer(modifier = Modifier.height(16.dp))
                 }
             }
-        }
-            // Fixed back & share buttons on top
-            AppTopBar(
-                onBack = { AppNavigator.goBack() },
-                title = null,
-            )
-        }
         }
     }
 }
 
 @Composable
-private fun DesignTitleSection(isLiked: Boolean, onLikeClick: () -> Unit) {
+private fun DesignTitleSection(design: HennaDesign, isLiked: Boolean, onLikeClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -122,21 +234,24 @@ private fun DesignTitleSection(isLiked: Boolean, onLikeClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Bridal Henna Design",
+                text = design.name,
                 style = MaterialTheme.typography.titleLarge,
                 color = Black
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "₹ 2,500",
+                text = design.price.formatAsPrice(),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = Color(0xFF962D37)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CategoryBadge("Bridal")
-                Spacer(modifier = Modifier.width(8.dp))
-                ComplexityBadge("Complex")
+                val primaryTag = design.tags.firstOrNull() ?: ""
+                if (primaryTag.isNotEmpty()) {
+                    CategoryBadge(primaryTag)
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                ComplexityBadge(design.complexity.displayName)
             }
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,13 +263,13 @@ private fun DesignTitleSection(isLiked: Boolean, onLikeClick: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "1.2k likes",
+                    text = "${design.likes.formatAsCount()} likes",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = "320 bookings",
+                    text = "${design.bookingCount} bookings",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
@@ -219,11 +334,11 @@ private fun DesignBookButton() {
 }
 
 @Composable
-private fun DesignSpecsSection() {
+private fun DesignSpecsSection(design: HennaDesign) {
     DetailSectionTitle("Design Details")
     Spacer(modifier = Modifier.height(8.dp))
-    DesignSpecItem("Category", "Bridal")
-    DesignSpecItem("Complexity", "Complex")
+    DesignSpecItem("Category", design.tags.firstOrNull() ?: "—")
+    DesignSpecItem("Complexity", design.complexity.displayName)
     DesignSpecItem("Estimated Time", "2-3 hours")
     DesignSpecItem("Coverage", "Full hand (front & back)")
     DesignSpecItem("Style", "Traditional with modern elements")
@@ -251,7 +366,7 @@ private fun DesignSpecItem(label: String, value: String) {
 }
 
 @Composable
-private fun DesignGallerySection() {
+private fun DesignGallerySection(imageUrl: String) {
     DetailSectionTitle("Real Images")
     Text(
         "(Shared by our customers)",
@@ -279,12 +394,21 @@ private fun DesignGallerySection() {
                             .background(Color.LightGray),
                         contentAlignment = Alignment.Center
                     ) {
-                        Image(
-                            painter = painterResource(Res.drawable.mehndi_designer_banner),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        if (imageUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = imageUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Image(
+                                painter = painterResource(Res.drawable.mehndi_designer_banner),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                         if (i == 5) {
                             Box(
                                 modifier = Modifier
@@ -311,116 +435,150 @@ private fun DesignGallerySection() {
 }
 
 @Composable
-private fun ArtistsForDesignSection() {
+private fun ArtistsForDesignSection(artists: List<HennaArtist>) {
     DetailSectionTitle("Artists Who Create This Design")
     Spacer(modifier = Modifier.height(12.dp))
 
-    val artists = listOf(
-        Triple("Sanyukta Mehndi", "₹2,500", 4.9f),
-        Triple("Riya's Henna Art", "₹2,800", 4.7f),
-        Triple("Mehndi by Zara", "₹2,200", 4.8f),
-        Triple("Priya Henna Studio", "₹3,000", 4.6f)
-    )
-
-    artists.forEach { (name, price, rating) ->
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = Color(0xFFFAF5F5),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
-        ) {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Artist avatar
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFE0E0E0)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(Res.drawable.mehndi_designer_banner),
-                        contentDescription = name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Black
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            tint = Color(0xFFFFC107),
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = rating.toString(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.Gray
-                        )
+    if (artists.isEmpty()) {
+        Text(
+            text = "No artists available for this design",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
+        )
+    } else {
+        artists.forEach { artist ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFFAF5F5),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp)
+                    .clickable {
+                        AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
                     }
-                }
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Artist avatar
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFE0E0E0)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (artist.coverImage.isNotEmpty()) {
+                            AsyncImage(
+                                model = artist.coverImage,
+                                contentDescription = artist.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Image(
+                                painter = painterResource(Res.drawable.mehndi_designer_banner),
+                                contentDescription = artist.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    }
 
-                Text(
-                    text = price,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color(0xFF962D37)
-                )
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = artist.name,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = Black
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = Color(0xFFFFC107),
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = artist.rating.toString(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Gray
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = artist.startingPrice.formatAsPrice(),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Color(0xFF962D37)
+                    )
+                }
             }
         }
-    }
 
-    Spacer(modifier = Modifier.height(8.dp))
-    ViewAllArrow("View All Artists", textColor = Color.Black, iconTint = Color.Black)
+        Spacer(modifier = Modifier.height(8.dp))
+        ViewAllArrow("View All Artists", textColor = Color.Black, iconTint = Color.Black)
+    }
 }
 
 @Composable
-private fun SimilarDesignsSection() {
+private fun SimilarDesignsSection(designs: List<HennaDesign>) {
     DetailSectionTitle("Similar Designs")
     Spacer(modifier = Modifier.height(12.dp))
 
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(end = 16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        items(5) {
-            Box(
-                modifier = Modifier
-                    .width(150.dp)
-                    .height(200.dp)
-                    .clip(RoundedCornerShape(12.dp))
-            ) {
-                Image(
-                    painter = painterResource(Res.drawable.mehndi_designer_banner),
-                    contentDescription = "Similar design",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Text(
-                    text = "₹2,000",
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
+    if (designs.isEmpty()) {
+        Text(
+            text = "No similar designs found",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
+        )
+    } else {
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(end = 16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(designs.size) { index ->
+                val similar = designs[index]
+                Box(
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(8.dp)
-                        .background(Color(0xFFFFB703), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
+                        .width(150.dp)
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = similar.id))
+                        }
+                ) {
+                    if (similar.imageUrl.isNotBlank()) {
+                        AsyncImage(
+                            model = similar.imageUrl,
+                            contentDescription = similar.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(Res.drawable.mehndi_designer_banner),
+                            contentDescription = "Similar design",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Text(
+                        text = similar.price.formatAsPrice(),
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(8.dp)
+                            .background(Color(0xFFFFB703), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
         }
     }

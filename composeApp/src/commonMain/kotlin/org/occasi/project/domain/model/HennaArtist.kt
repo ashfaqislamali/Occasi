@@ -8,5 +8,6 @@ data class HennaArtist(
     val reviewCount: Int,
     val startingPrice: Int,
     val coverImage: String,
-    val isPopular: Boolean
+    val isPopular: Boolean,
+    val designIds: List<Long> = emptyList()
 )

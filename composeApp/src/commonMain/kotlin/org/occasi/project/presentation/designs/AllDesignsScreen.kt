@@ -150,7 +150,7 @@ fun AllDesignsScreen(
                                                     likedDesigns + design.id
                                                 }
                                             },
-                                            onClick = { AppNavigator.navigateTo(Screen.DesignDetailScreen) }
+                                            onClick = { AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = design.id)) }
                                         )
                                     }
                                 }
