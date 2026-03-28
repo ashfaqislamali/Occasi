@@ -76,6 +76,10 @@ kotlin {
     }
 }
 
+compose.resources {
+    publicResClass = true
+}
+
 android {
     namespace = "org.occasi.project"
     compileSdk = libs.versions.android.compileSdk.get().toInt()

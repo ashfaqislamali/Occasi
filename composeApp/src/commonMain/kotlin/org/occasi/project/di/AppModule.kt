@@ -8,24 +8,32 @@ import org.koin.dsl.module
 import org.occasi.project.data.remote.ApiClient
 import org.occasi.project.data.remote.InvitationCardsApiService
 import org.occasi.project.data.remote.InvitationCardsApiServiceImpl
+import org.occasi.project.data.repository.AuthRepositoryImpl
 import org.occasi.project.data.repository.HennaArtistRepositoryImpl
 import org.occasi.project.data.repository.HennaDesignRepositoryImpl
 import org.occasi.project.data.repository.InvitationCardsRepositoryImpl
 import org.occasi.project.data.repository.TagRepositoryImpl
 import org.occasi.project.data.repository.UserRepositoryImpl
+import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.repository.UserRepository
+import org.occasi.project.domain.usecase.CheckSessionUseCase
 import org.occasi.project.domain.usecase.CreateUserUseCase
 import org.occasi.project.domain.usecase.GetHennaArtistByIdUseCase
 import org.occasi.project.domain.usecase.GetHennaArtistsUseCase
 import org.occasi.project.domain.usecase.GetHennaDesignByIdUseCase
 import org.occasi.project.domain.usecase.GetHennaDesignsUseCase
 import org.occasi.project.domain.usecase.GetInvitationCardByIdUseCase
+import org.occasi.project.domain.usecase.GoogleSignInUseCase
+import org.occasi.project.domain.usecase.LogoutUseCase
 import org.occasi.project.domain.usecase.RegisterUserUseCase
+import org.occasi.project.domain.usecase.SendOtpUseCase
+import org.occasi.project.domain.usecase.VerifyOtpUseCase
 import org.occasi.project.presentation.auth.AuthViewModel
+import org.occasi.project.presentation.auth.OtpViewModel
 import org.occasi.project.presentation.designs.DesignDetailViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.henna.ArtistDetailViewModel
@@ -33,6 +41,7 @@ import org.occasi.project.presentation.henna.HennaArtistsViewModel
 import org.occasi.project.presentation.invitation.InvitationCardDetailViewModel
 import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 import org.occasi.project.presentation.onboarding.OnboardingViewModel
+import org.occasi.project.presentation.splash.SplashViewModel
 
 val appModule = module {
     // Network
@@ -43,6 +52,7 @@ val appModule = module {
 
     // Repositories
     singleOf(::UserRepositoryImpl) bind UserRepository::class
+    singleOf(::AuthRepositoryImpl) bind AuthRepository::class
     singleOf(::HennaArtistRepositoryImpl) bind HennaArtistRepository::class
     singleOf(::HennaDesignRepositoryImpl) bind HennaDesignRepository::class
     singleOf(::InvitationCardsRepositoryImpl) bind InvitationCardsRepository::class
@@ -51,6 +61,11 @@ val appModule = module {
     // UseCases
     singleOf(::CreateUserUseCase)
     singleOf(::RegisterUserUseCase)
+    singleOf(::SendOtpUseCase)
+    singleOf(::VerifyOtpUseCase)
+    singleOf(::GoogleSignInUseCase)
+    singleOf(::LogoutUseCase)
+    singleOf(::CheckSessionUseCase)
     singleOf(::GetHennaArtistsUseCase)
     singleOf(::GetHennaDesignsUseCase)
     singleOf(::GetHennaDesignByIdUseCase)
@@ -63,8 +78,10 @@ val appModule = module {
     viewModelOf(::HennaDesignsViewModel)
     viewModelOf(::InvitationCardsViewModel)
     viewModelOf(::OnboardingViewModel)
+    viewModelOf(::SplashViewModel)
 
-    // Parameterized ViewModels (detail screens with item ID)
+    // Parameterized ViewModels
+    viewModel { (phone: String) -> OtpViewModel(get(), get()) }
     viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
     viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }
     viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get()) }

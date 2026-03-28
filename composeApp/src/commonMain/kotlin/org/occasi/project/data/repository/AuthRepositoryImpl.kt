@@ -1,0 +1,99 @@
+package org.occasi.project.data.repository
+
+import org.occasi.project.data.local.TokenStore
+import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.dto.AuthResponseDto
+import org.occasi.project.data.remote.dto.AuthTokens
+import org.occasi.project.data.remote.dto.GoogleSignInRequestDto
+import org.occasi.project.data.remote.dto.LogoutRequestDto
+import org.occasi.project.data.remote.dto.MessageResponseDto
+import org.occasi.project.data.remote.dto.RefreshTokenRequestDto
+import org.occasi.project.data.remote.dto.SendOtpRequestDto
+import org.occasi.project.data.remote.dto.TokenResponseDto
+import org.occasi.project.data.remote.dto.VerifyOtpRequestDto
+import org.occasi.project.domain.repository.AuthRepository
+
+class AuthRepositoryImpl(
+    private val apiClient: ApiClient,
+    private val tokenStore: TokenStore
+) : AuthRepository {
+
+    override suspend fun sendOtp(phone: String): Result<Unit> {
+        return try {
+            apiClient.post<SendOtpRequestDto, MessageResponseDto>(
+                "auth/send-otp",
+                SendOtpRequestDto(phone = phone)
+            )
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun verifyOtp(phone: String, otp: String): Result<AuthTokens> {
+        return try {
+            val response = apiClient.post<VerifyOtpRequestDto, AuthResponseDto>(
+                "auth/verify-otp",
+                VerifyOtpRequestDto(phone = phone, otp = otp)
+            )
+            tokenStore.saveAccessToken(response.accessToken)
+            tokenStore.saveRefreshToken(response.refreshToken)
+            Result.success(AuthTokens(response.accessToken, response.refreshToken))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun googleSignIn(idToken: String): Result<AuthTokens> {
+        return try {
+            val response = apiClient.post<GoogleSignInRequestDto, AuthResponseDto>(
+                "auth/google",
+                GoogleSignInRequestDto(idToken = idToken)
+            )
+            tokenStore.saveAccessToken(response.accessToken)
+            tokenStore.saveRefreshToken(response.refreshToken)
+            Result.success(AuthTokens(response.accessToken, response.refreshToken))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun refreshToken(): Result<String> {
+        return try {
+            val currentRefreshToken = tokenStore.getRefreshToken()
+                ?: return Result.failure(IllegalStateException("No refresh token available"))
+            val response = apiClient.post<RefreshTokenRequestDto, TokenResponseDto>(
+                "auth/refresh",
+                RefreshTokenRequestDto(refreshToken = currentRefreshToken)
+            )
+            tokenStore.saveAccessToken(response.accessToken)
+            Result.success(response.accessToken)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun logout(): Result<Unit> {
+        return try {
+            val currentRefreshToken = tokenStore.getRefreshToken()
+                ?: return Result.failure(IllegalStateException("No refresh token available"))
+            apiClient.post<LogoutRequestDto, MessageResponseDto>(
+                "auth/logout",
+                LogoutRequestDto(refreshToken = currentRefreshToken)
+            )
+            tokenStore.clearTokens()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            tokenStore.clearTokens()
+            Result.failure(e)
+        }
+    }
+
+    override fun isLoggedIn(): Boolean {
+        return tokenStore.hasTokens()
+    }
+
+    override fun getAccessToken(): String? {
+        return tokenStore.getAccessToken()
+    }
+}

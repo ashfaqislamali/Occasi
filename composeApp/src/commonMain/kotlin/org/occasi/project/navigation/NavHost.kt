@@ -8,7 +8,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import org.occasi.project.presentation.auth.AuthScreen
+import org.occasi.project.presentation.auth.OtpScreen
+import org.occasi.project.presentation.auth.OtpViewModel
 import org.occasi.project.presentation.bookingdetails.BookingFlowScreen
 import org.occasi.project.presentation.designs.AllDesignsScreen
 import org.occasi.project.presentation.designs.DesignDetailScreen
@@ -44,6 +48,16 @@ fun NavHost() {
         when (screen) {
             is Screen.Splash -> SplashScreen()
             is Screen.Auth -> AuthScreen()
+            is Screen.Otp -> {
+                val viewModel: OtpViewModel = koinViewModel(
+                    key = "otp-${screen.phone}",
+                    parameters = { parametersOf(screen.phone) }
+                )
+                OtpScreen(
+                    phone = screen.phone,
+                    viewModel = viewModel
+                )
+            }
             is Screen.Home -> HomeScreen()
             is Screen.HennaArtists -> HennaArtistsScreen()
             is Screen.InvitationCards -> InvitationCardsScreen()

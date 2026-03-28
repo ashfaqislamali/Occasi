@@ -4,6 +4,6 @@ import org.koin.core.context.startKoin
 
 fun doInitKoin() {
     startKoin {
-        modules(appModule)
+        modules(platformModule, appModule)
     }
 }

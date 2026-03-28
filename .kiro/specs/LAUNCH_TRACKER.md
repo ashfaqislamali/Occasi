@@ -1,0 +1,124 @@
+# Occasi — Launch Readiness Tracker
+
+This file tracks all gaps identified during the launch readiness analysis, their implementation status, and the order in which they will be addressed. Each gap has a corresponding spec (or will get one when we start working on it).
+
+## Status Legend
+- ✅ Complete — Spec created, tasks implemented
+- 🔧 Spec Ready — Spec created (requirements + design + tasks), not yet implemented
+- 📋 Planned — Identified as a gap, spec not yet created
+- ⏳ In Progress — Currently being worked on
+
+---
+
+## Gap Tracker
+
+| # | Gap / Feature | Priority | Status | Spec Directory |
+|---|---|---|---|---|
+| 1 | Authentication & Security | Critical | 🔧 Spec Ready | `authentication-security/` |
+| 2 | Booking Flow & Payments | Critical | ⏳ In Progress | `booking-flow-payments/` |
+| 3 | Navigation Menu & Order Management | Critical | 📋 Planned | — |
+| 4 | Artist Onboarding & Dashboard | High | 📋 Planned | — |
+| 5 | Booking UI Improvements | High | 📋 Planned | — |
+| 6 | Image Handling | High | 📋 Planned | — |
+| 7 | Error Handling & Crash Reporting | Medium | 📋 Planned | — |
+| 8 | Input Validations | Medium | 📋 Planned | — |
+| 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
+| 10 | Testing Coverage | Medium | 📋 Planned | — |
+| 11 | Production Readiness | Low | 📋 Planned | — |
+
+---
+
+## Detailed Gap Descriptions
+
+### 1. Authentication & Security 🔧
+Phone OTP login, Google Sign-In, JWT access/refresh tokens, Spring Security filter chain, CORS, role-based access (CUSTOMER/ARTIST), session persistence, logout, auth screen compilation fixes.
+
+**What was wrong:** No real authentication — phone registration just created a user record. No tokens, no sessions, no security. Google Sign-In button did nothing. Auth screen had compilation errors.
+
+**Spec:** `Occasi/.kiro/specs/authentication-security/`
+
+---
+
+### 2. Booking Flow & Payments 📋
+Wire up the booking screen end-to-end with real data (design/artist context passed in), Razorpay payment gateway integration, cancellation policy (free >4hrs, 50% refund 1-4hrs, no refund <1hr), refund processing, booking confirmation.
+
+**What is wrong:** BookingDetailsScreen has hardcoded price (₹5,000), hardcoded user details ("Jane Doe"), no ViewModel, no backend integration. "Complete Booking" button does nothing. No payment gateway. No cancellation/refund logic. Screen doesn't know what is being booked.
+
+---
+
+### 3. Navigation Menu & Order Management 📋
+Bottom sheet profile menu (triggered by profile icon tap), order history list screen, booking detail/status view, order status tracking (PENDING → CONFIRMED → COMPLETED → CANCELLED).
+
+**What is wrong:** No menu/navigation system beyond the home screen. No way to view past bookings. No order status tracking. Profile icon does nothing. No bottom navigation bar.
+
+---
+
+### 4. Artist Onboarding & Dashboard 📋
+Complete artist registration backend endpoint, image upload for design portfolio, artist dashboard (bookings, earnings, profile management), artist verification workflow.
+
+**What is wrong:** OnboardingViewModel has TODO: "Implement backend API call to save profile and designs". No backend endpoint for artist submission. No image upload. No artist dashboard after onboarding.
+
+---
+
+### 5. Booking UI Improvements 📋
+Redesign the 3-step booking flow (date/time picker, user details form, payment summary). Make fields editable and connected to state. Pass booking context (design, artist, price) into the screen.
+
+**What is wrong:** DateTimeStep calendar is basic. UserDetailsStep has hardcoded values. PaymentStep summary is hardcoded. No validation on any step. No back navigation between steps.
+
+---
+
+### 6. Image Handling 📋
+Image upload from device (camera/gallery), image compression before upload, cloud storage service (S3/Firebase), image URL generation, proper image caching strategy.
+
+**What is wrong:** No image upload capability anywhere. Artist onboarding can select images but can't upload them. All images are URLs from picsum.photos (placeholder service).
+
+---
+
+### 7. Error Handling & Crash Reporting 📋
+Global error handling middleware (backend), user-friendly error messages, network error handling, timeout handling, crash reporting (Firebase Crashlytics or similar).
+
+**What is wrong:** Generic error messages. No error logging/analytics. Exceptions bubble up as raw 500s on backend. No crash reporting.
+
+---
+
+### 8. Input Validations 📋
+Comprehensive input validation across all forms — phone number, email, price ranges, date/time, booking fields. Backend request validation with proper error responses.
+
+**What is wrong:** Minimal validation. No email format validation. No comprehensive field validation on booking or onboarding forms. Backend controllers accept any input.
+
+---
+
+### 9. API Documentation (Swagger) 📋
+OpenAPI/Swagger setup for all backend endpoints. API versioning strategy. Request/response documentation.
+
+**What is wrong:** No API documentation at all. No Swagger UI. No way for frontend devs to discover available endpoints.
+
+---
+
+### 10. Testing Coverage 📋
+Unit tests for all services, integration tests for controllers, UI tests for critical flows, increase overall test coverage to 70%+.
+
+**What is wrong:** Only property-based tests for mappers and some ViewModels. No integration tests. No UI tests. No backend service tests beyond auth.
+
+---
+
+### 11. Production Readiness 📋
+Database migration (Flyway), environment configuration (dev/staging/prod profiles), logging configuration, monitoring, CI/CD pipeline, Docker containerization, rate limiting, security headers, input sanitization.
+
+**What is wrong:** H2 file-based database (not production-grade). No environment profiles. No database migrations. No CI/CD. No Docker. No rate limiting. No monitoring.
+
+---
+
+## Implementation Order Rationale
+
+1. **Auth** — Foundation for everything. Can't have bookings without knowing who the user is.
+2. **Booking & Payments** — Core business flow. Users need to be able to book and pay.
+3. **Navigation & Orders** — Users need to see their bookings and navigate the app properly.
+4. **Artist Onboarding** — Supply side. Artists need to register and manage their profiles.
+5. **Booking UI** — Polish the booking experience after the flow works end-to-end.
+6. **Image Handling** — Required for artist portfolio uploads and real product images.
+7. **Error Handling** — Stability and user experience improvements.
+8. **Validations** — Data integrity and security hardening.
+9. **API Docs** — Developer experience and maintainability.
+10. **Testing** — Quality assurance before launch.
+11. **Production Readiness** — Final deployment preparation.

@@ -19,7 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -63,6 +63,10 @@ fun AuthScreen(
         if (uiState is AuthUiState.Success) {
             viewModel.resetState()
             AppNavigator.navigateTo(Screen.Home)
+        }
+        if (uiState is AuthUiState.OtpSent) {
+            val phone = (uiState as AuthUiState.OtpSent).phone
+            AppNavigator.navigateTo(Screen.Otp(phone))
         }
     }
 
@@ -145,7 +149,7 @@ fun AuthScreen(
                         disabledContentColor = Color.White.copy(alpha = 0.2f)
                     ),
                     onClick = {
-                        viewModel.registerUser(phoneNumber)
+                        viewModel.sendOtp(phoneNumber)
                     },
                     enabled = phoneNumber.isNotEmpty() && uiState !is AuthUiState.Loading,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
@@ -170,15 +174,19 @@ fun AuthScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Divider(modifier = Modifier.weight(1f), color = Color.White)
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White)
                     Text("  OR  ", color = Color.White, fontSize = 14.sp)
-                    Divider(modifier = Modifier.weight(1f), color = Color.White)
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White)
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
-                    onClick = { },
+                    onClick = {
+                        // TODO: Trigger platform-native Google Sign-In flow.
+                        // Once the flow completes and returns an idToken, call:
+                        // viewModel.googleSignIn(idToken)
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White),
                     modifier = Modifier
                         .fillMaxWidth()
