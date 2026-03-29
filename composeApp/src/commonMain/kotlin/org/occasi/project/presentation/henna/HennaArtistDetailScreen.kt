@@ -207,7 +207,11 @@ private fun ArtistDetailContent(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         TitleSection(artist = artist)
-                        BookButton()
+                        BookButton(
+                            artistId = artist.id,
+                            designId = artistDesigns.firstOrNull()?.id ?: 0L,
+                            price = artist.startingPrice
+                        )
                         GallerySection(artist = artist, artistDesigns = artistDesigns)
                         ReviewSection(
                             reviews = listOf(
@@ -294,7 +298,7 @@ fun TitleSection(artist: HennaArtist) {
 }
 
 @Composable
-fun BookButton() {
+fun BookButton(artistId: Long, designId: Long, price: Int) {
     Spacer(18)
     PrimaryButton(
         text = "Book Appointment",
@@ -305,7 +309,11 @@ fun BookButton() {
             disabledContentColor = Color.White.copy(alpha = 0.2f)
         ),
         onClick = {
-            AppNavigator.navigateTo(Screen.BookingDetails)
+            AppNavigator.navigateTo(Screen.BookingDetails(
+                designId = designId,
+                artistId = artistId,
+                price = price
+            ))
         },
         enabled = true,
         modifier = Modifier.fillMaxWidth().height(50.dp),

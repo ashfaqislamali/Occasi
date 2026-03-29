@@ -15,7 +15,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | # | Gap / Feature | Priority | Status | Spec Directory |
 |---|---|---|---|---|
 | 1 | Authentication & Security | Critical | 🔧 Spec Ready | `authentication-security/` |
-| 2 | Booking Flow & Payments | Critical | ⏳ In Progress | `booking-flow-payments/` |
+| 2 | Booking Flow & Payments | Critical | 🔧 Spec Ready | `booking-flow-payments/` |
 | 3 | Navigation Menu & Order Management | Critical | 📋 Planned | — |
 | 4 | Artist Onboarding & Dashboard | High | 📋 Planned | — |
 | 5 | Booking UI Improvements | High | 📋 Planned | — |

@@ -9,31 +9,39 @@ import org.occasi.project.data.remote.ApiClient
 import org.occasi.project.data.remote.InvitationCardsApiService
 import org.occasi.project.data.remote.InvitationCardsApiServiceImpl
 import org.occasi.project.data.repository.AuthRepositoryImpl
+import org.occasi.project.data.repository.BookingRepositoryImpl
 import org.occasi.project.data.repository.HennaArtistRepositoryImpl
 import org.occasi.project.data.repository.HennaDesignRepositoryImpl
 import org.occasi.project.data.repository.InvitationCardsRepositoryImpl
 import org.occasi.project.data.repository.TagRepositoryImpl
 import org.occasi.project.data.repository.UserRepositoryImpl
 import org.occasi.project.domain.repository.AuthRepository
+import org.occasi.project.domain.repository.BookingRepository
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.repository.UserRepository
+import org.occasi.project.domain.usecase.CancelBookingUseCase
 import org.occasi.project.domain.usecase.CheckSessionUseCase
+import org.occasi.project.domain.usecase.CreateBookingUseCase
 import org.occasi.project.domain.usecase.CreateUserUseCase
+import org.occasi.project.domain.usecase.GetBookingUseCase
 import org.occasi.project.domain.usecase.GetHennaArtistByIdUseCase
 import org.occasi.project.domain.usecase.GetHennaArtistsUseCase
 import org.occasi.project.domain.usecase.GetHennaDesignByIdUseCase
 import org.occasi.project.domain.usecase.GetHennaDesignsUseCase
 import org.occasi.project.domain.usecase.GetInvitationCardByIdUseCase
+import org.occasi.project.domain.usecase.GetUserBookingsUseCase
 import org.occasi.project.domain.usecase.GoogleSignInUseCase
 import org.occasi.project.domain.usecase.LogoutUseCase
 import org.occasi.project.domain.usecase.RegisterUserUseCase
 import org.occasi.project.domain.usecase.SendOtpUseCase
 import org.occasi.project.domain.usecase.VerifyOtpUseCase
+import org.occasi.project.domain.usecase.VerifyPaymentUseCase
 import org.occasi.project.presentation.auth.AuthViewModel
 import org.occasi.project.presentation.auth.OtpViewModel
+import org.occasi.project.presentation.bookingdetails.BookingViewModel
 import org.occasi.project.presentation.designs.DesignDetailViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.henna.ArtistDetailViewModel
@@ -57,8 +65,14 @@ val appModule = module {
     singleOf(::HennaDesignRepositoryImpl) bind HennaDesignRepository::class
     singleOf(::InvitationCardsRepositoryImpl) bind InvitationCardsRepository::class
     singleOf(::TagRepositoryImpl) bind TagRepository::class
+    singleOf(::BookingRepositoryImpl) bind BookingRepository::class
 
     // UseCases
+    singleOf(::CreateBookingUseCase)
+    singleOf(::VerifyPaymentUseCase)
+    singleOf(::CancelBookingUseCase)
+    singleOf(::GetBookingUseCase)
+    singleOf(::GetUserBookingsUseCase)
     singleOf(::CreateUserUseCase)
     singleOf(::RegisterUserUseCase)
     singleOf(::SendOtpUseCase)
@@ -85,4 +99,7 @@ val appModule = module {
     viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
     viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }
     viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get()) }
+    viewModel { (designId: Long, artistId: Long, price: Int) ->
+        BookingViewModel(designId, artistId, price, get(), get())
+    }
 }

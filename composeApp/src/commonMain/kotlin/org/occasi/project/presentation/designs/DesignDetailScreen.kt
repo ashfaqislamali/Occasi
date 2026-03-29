@@ -209,7 +209,11 @@ private fun DesignDetailContent(
                         onLikeClick = { isLiked = !isLiked }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    DesignBookButton()
+                    DesignBookButton(
+                        designId = design.id,
+                        artistId = artistsForDesign.firstOrNull()?.id ?: 0L,
+                        price = design.price
+                    )
                     Spacer(modifier = Modifier.height(24.dp))
                     DesignSpecsSection(design = design)
                     Spacer(modifier = Modifier.height(24.dp))
@@ -320,11 +324,15 @@ private fun ComplexityBadge(complexity: String) {
 }
 
 @Composable
-private fun DesignBookButton() {
+private fun DesignBookButton(designId: Long, artistId: Long, price: Int) {
     PrimaryButton(
         text = "Book This Design",
         onClick = {
-            AppNavigator.navigateTo(Screen.BookingDetails)
+            AppNavigator.navigateTo(Screen.BookingDetails(
+                designId = designId,
+                artistId = artistId,
+                price = price
+            ))
         },
         enabled = true,
         modifier = Modifier.fillMaxWidth().height(50.dp),

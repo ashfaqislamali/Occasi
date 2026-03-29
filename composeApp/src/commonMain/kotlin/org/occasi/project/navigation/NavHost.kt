@@ -8,12 +8,16 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import org.occasi.project.domain.usecase.GetBookingUseCase
 import org.occasi.project.presentation.auth.AuthScreen
 import org.occasi.project.presentation.auth.OtpScreen
 import org.occasi.project.presentation.auth.OtpViewModel
+import org.occasi.project.presentation.bookingdetails.BookingConfirmationScreen
 import org.occasi.project.presentation.bookingdetails.BookingFlowScreen
+import org.occasi.project.presentation.bookingdetails.BookingViewModel
 import org.occasi.project.presentation.designs.AllDesignsScreen
 import org.occasi.project.presentation.designs.DesignDetailScreen
 import org.occasi.project.presentation.henna.ArtistDetailScreen
@@ -64,7 +68,20 @@ fun NavHost() {
             is Screen.HennaArtistDetailScreen -> ArtistDetailScreen(
                 artistId = screen.artistId
             )
-            is Screen.BookingDetails -> BookingFlowScreen()
+            is Screen.BookingDetails -> {
+                val bookingViewModel: BookingViewModel = koinViewModel(
+                    key = "booking-${screen.designId}-${screen.artistId}",
+                    parameters = { parametersOf(screen.designId, screen.artistId, screen.price) }
+                )
+                BookingFlowScreen(viewModel = bookingViewModel)
+            }
+            is Screen.BookingConfirmation -> {
+                val getBookingUseCase: GetBookingUseCase = koinInject()
+                BookingConfirmationScreen(
+                    bookingId = screen.bookingId,
+                    getBookingUseCase = getBookingUseCase
+                )
+            }
             is Screen.InvitationCardDetailScreen -> InvitationCardDetailScreen(
                 cardId = screen.cardId
             )
