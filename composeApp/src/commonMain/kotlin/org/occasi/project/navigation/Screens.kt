@@ -14,4 +14,8 @@ sealed class Screen {
     data object AllDesigns : Screen()
     data class DesignDetailScreen(val designId: Long) : Screen()
     data class Otp(val phone: String) : Screen()
+    data object MyServices : Screen()
+    data class BookingDetailView(val bookingId: Long) : Screen()
+    data object Profile : Screen()
+    data object ProfileDetail : Screen()
 }

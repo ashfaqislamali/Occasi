@@ -25,8 +25,21 @@ actual class TokenStore(context: Context) {
 
     actual fun hasTokens(): Boolean = getAccessToken() != null
 
+    actual fun saveUserId(id: Long) { prefs.edit().putLong(KEY_USER_ID, id).apply() }
+    actual fun saveUserName(name: String) { prefs.edit().putString(KEY_USER_NAME, name).apply() }
+    actual fun saveUserEmail(email: String) { prefs.edit().putString(KEY_USER_EMAIL, email).apply() }
+    actual fun saveUserPhone(phone: String) { prefs.edit().putString(KEY_USER_PHONE, phone).apply() }
+    actual fun getUserId(): Long? = if (prefs.contains(KEY_USER_ID)) prefs.getLong(KEY_USER_ID, 0L) else null
+    actual fun getUserName(): String? = prefs.getString(KEY_USER_NAME, null)
+    actual fun getUserEmail(): String? = prefs.getString(KEY_USER_EMAIL, null)
+    actual fun getUserPhone(): String? = prefs.getString(KEY_USER_PHONE, null)
+
     private companion object {
         const val KEY_ACCESS_TOKEN = "access_token"
         const val KEY_REFRESH_TOKEN = "refresh_token"
+        const val KEY_USER_ID = "user_id"
+        const val KEY_USER_NAME = "user_name"
+        const val KEY_USER_EMAIL = "user_email"
+        const val KEY_USER_PHONE = "user_phone"
     }
 }

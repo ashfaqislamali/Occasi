@@ -16,7 +16,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 |---|---|---|---|---|
 | 1 | Authentication & Security | Critical | 🔧 Spec Ready | `authentication-security/` |
 | 2 | Booking Flow & Payments | Critical | 🔧 Spec Ready | `booking-flow-payments/` |
-| 3 | Navigation Menu & Order Management | Critical | 📋 Planned | — |
+| 3 | Navigation Menu & Order Management | Critical | 🔧 Spec Ready | `navigation-order-management/` |
 | 4 | Artist Onboarding & Dashboard | High | 📋 Planned | — |
 | 5 | Booking UI Improvements | High | 📋 Planned | — |
 | 6 | Image Handling | High | 📋 Planned | — |
@@ -25,6 +25,8 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
 | 10 | Testing Coverage | Medium | 📋 Planned | — |
 | 11 | Production Readiness | Low | 📋 Planned | — |
+| 12 | Saved / Favourites | Medium | 📋 Planned | — |
+| 13 | Invitation Card Ordering | High | 📋 Planned | — |
 
 ---
 

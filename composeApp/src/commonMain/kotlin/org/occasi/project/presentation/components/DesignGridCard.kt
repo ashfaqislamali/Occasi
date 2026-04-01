@@ -88,7 +88,7 @@ fun DesignGridCard(
                     contentScale = ContentScale.Crop
                 )
 
-                // Like Button (top-right)
+                // Like Button (top-right)r
                 IconButton(
                     onClick = onLikeClick,
                     modifier = Modifier

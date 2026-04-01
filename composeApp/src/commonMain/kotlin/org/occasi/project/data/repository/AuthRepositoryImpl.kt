@@ -38,6 +38,10 @@ class AuthRepositoryImpl(
             )
             tokenStore.saveAccessToken(response.accessToken)
             tokenStore.saveRefreshToken(response.refreshToken)
+            tokenStore.saveUserId(response.user.id)
+            tokenStore.saveUserName(response.user.name)
+            tokenStore.saveUserEmail(response.user.email)
+            tokenStore.saveUserPhone(response.user.mobileNumber)
             Result.success(AuthTokens(response.accessToken, response.refreshToken))
         } catch (e: Exception) {
             Result.failure(e)
@@ -52,6 +56,10 @@ class AuthRepositoryImpl(
             )
             tokenStore.saveAccessToken(response.accessToken)
             tokenStore.saveRefreshToken(response.refreshToken)
+            tokenStore.saveUserId(response.user.id)
+            tokenStore.saveUserName(response.user.name)
+            tokenStore.saveUserEmail(response.user.email)
+            tokenStore.saveUserPhone(response.user.mobileNumber)
             Result.success(AuthTokens(response.accessToken, response.refreshToken))
         } catch (e: Exception) {
             Result.failure(e)

@@ -71,17 +71,24 @@ import org.occasi.project.presentation.henna.HennaArtistsUiState
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
 import org.occasi.project.presentation.invitation.InvitationCardsUiState
 import org.occasi.project.presentation.invitation.InvitationCardsViewModel
+import org.occasi.project.presentation.profile.ProfilePopup
+import org.occasi.project.presentation.profile.ProfileUiState
+import org.occasi.project.presentation.profile.ProfileViewModel
 
 @Composable
 fun HomeScreen(
     artistsViewModel: HennaArtistsViewModel = koinViewModel(),
     designsViewModel: HennaDesignsViewModel = koinViewModel(),
-    invitationCardsViewModel: InvitationCardsViewModel = koinViewModel()
+    invitationCardsViewModel: InvitationCardsViewModel = koinViewModel(),
+    profileViewModel: ProfileViewModel = koinViewModel()
 ) {
     // Collect uiState as Compose state
     val artistsUiState by artistsViewModel.uiState.collectAsState()
     val designsUiState by designsViewModel.uiState.collectAsState()
     val invitationCardsUiState by invitationCardsViewModel.uiState.collectAsState()
+    val profileUiState by profileViewModel.uiState.collectAsState()
+
+    var showProfileDialog by remember { mutableStateOf(false) }
     
     // Define colors
     val primary = Color(0xFF962D37)
@@ -148,19 +155,31 @@ fun HomeScreen(
                             )
                         }
 
-                        // Profile Icon
-                        IconButton(
-                            onClick = { /* Navigate to profile */ },
-                            modifier = Modifier
-                                .background(
-                                    color = Color.White.copy(alpha = 0.2f),
-                                    shape = CircleShape
+                        // Profile Icon with popup
+                        Box {
+                            IconButton(
+                                onClick = { showProfileDialog = true },
+                                modifier = Modifier
+                                    .background(
+                                        color = Color.White.copy(alpha = 0.2f),
+                                        shape = CircleShape
+                                    )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = "Profile",
+                                    tint = Color.White
                                 )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Profile",
-                                tint = Color.White
+                            }
+
+                            ProfilePopup(
+                                expanded = showProfileDialog,
+                                onDismiss = { showProfileDialog = false },
+                                onLogout = {
+                                    showProfileDialog = false
+                                    profileViewModel.logout()
+                                },
+                                uiState = profileUiState
                             )
                         }
                     }

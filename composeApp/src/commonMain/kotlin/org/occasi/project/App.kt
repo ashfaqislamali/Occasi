@@ -9,7 +9,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRedirect
 import io.ktor.client.plugins.HttpTimeout
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.occasi.project.navigation.NavHost
+import org.occasi.project.presentation.navigation.MainScaffold
 import org.occasi.project.theme.AppTheme
 
 @Composable
@@ -34,6 +34,6 @@ fun App() {
     }
     
     AppTheme {
-         NavHost()
+         MainScaffold()
     }
 }

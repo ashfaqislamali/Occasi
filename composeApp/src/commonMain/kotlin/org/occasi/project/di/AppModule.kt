@@ -41,6 +41,7 @@ import org.occasi.project.domain.usecase.VerifyOtpUseCase
 import org.occasi.project.domain.usecase.VerifyPaymentUseCase
 import org.occasi.project.presentation.auth.AuthViewModel
 import org.occasi.project.presentation.auth.OtpViewModel
+import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
 import org.occasi.project.presentation.bookingdetails.BookingViewModel
 import org.occasi.project.presentation.designs.DesignDetailViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
@@ -48,7 +49,9 @@ import org.occasi.project.presentation.henna.ArtistDetailViewModel
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
 import org.occasi.project.presentation.invitation.InvitationCardDetailViewModel
 import org.occasi.project.presentation.invitation.InvitationCardsViewModel
+import org.occasi.project.presentation.myservices.MyServicesViewModel
 import org.occasi.project.presentation.onboarding.OnboardingViewModel
+import org.occasi.project.presentation.profile.ProfileViewModel
 import org.occasi.project.presentation.splash.SplashViewModel
 
 val appModule = module {
@@ -93,8 +96,11 @@ val appModule = module {
     viewModelOf(::InvitationCardsViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::SplashViewModel)
+    viewModelOf(::MyServicesViewModel)
+    viewModelOf(::ProfileViewModel)
 
     // Parameterized ViewModels
+    viewModel { (bookingId: Long) -> BookingDetailViewModel(bookingId, get(), get()) }
     viewModel { (phone: String) -> OtpViewModel(get(), get()) }
     viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
     viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }

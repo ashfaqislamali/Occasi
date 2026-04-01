@@ -26,6 +26,11 @@ import org.occasi.project.presentation.home.HomeScreen
 import org.occasi.project.presentation.invitation.InvitationCardDetailScreen
 import org.occasi.project.presentation.invitation.InvitationCardsScreen
 import org.occasi.project.presentation.onboarding.OnboardingScreen
+import org.occasi.project.presentation.bookingdetail.BookingDetailScreen
+import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
+import org.occasi.project.presentation.myservices.MyServicesScreen
+import org.occasi.project.presentation.profile.ProfileDetailScreen
+import org.occasi.project.presentation.profile.ProfileScreen
 import org.occasi.project.presentation.splash.SplashScreen
 
 @Composable
@@ -90,6 +95,16 @@ fun NavHost() {
             is Screen.DesignDetailScreen -> DesignDetailScreen(
                 designId = screen.designId
             )
+            is Screen.MyServices -> MyServicesScreen()
+            is Screen.BookingDetailView -> {
+                val viewModel: BookingDetailViewModel = koinViewModel(
+                    key = "booking-detail-${screen.bookingId}",
+                    parameters = { parametersOf(screen.bookingId) }
+                )
+                BookingDetailScreen(viewModel = viewModel)
+            }
+            is Screen.Profile -> ProfileScreen()
+            is Screen.ProfileDetail -> ProfileDetailScreen()
         }
     }
 }
