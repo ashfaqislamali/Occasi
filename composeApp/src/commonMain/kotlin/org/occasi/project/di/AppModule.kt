@@ -8,6 +8,7 @@ import org.koin.dsl.module
 import org.occasi.project.data.remote.ApiClient
 import org.occasi.project.data.remote.InvitationCardsApiService
 import org.occasi.project.data.remote.InvitationCardsApiServiceImpl
+import org.occasi.project.data.repository.ArtistAuthRepositoryImpl
 import org.occasi.project.data.repository.AuthRepositoryImpl
 import org.occasi.project.data.repository.BookingRepositoryImpl
 import org.occasi.project.data.repository.HennaArtistRepositoryImpl
@@ -15,6 +16,7 @@ import org.occasi.project.data.repository.HennaDesignRepositoryImpl
 import org.occasi.project.data.repository.InvitationCardsRepositoryImpl
 import org.occasi.project.data.repository.TagRepositoryImpl
 import org.occasi.project.data.repository.UserRepositoryImpl
+import org.occasi.project.domain.repository.ArtistAuthRepository
 import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.domain.repository.BookingRepository
 import org.occasi.project.domain.repository.HennaArtistRepository
@@ -41,6 +43,11 @@ import org.occasi.project.domain.usecase.VerifyOtpUseCase
 import org.occasi.project.domain.usecase.VerifyPaymentUseCase
 import org.occasi.project.presentation.auth.AuthViewModel
 import org.occasi.project.presentation.auth.OtpViewModel
+import org.occasi.project.presentation.artist.ArtistDashboardViewModel
+import org.occasi.project.presentation.artist.ArtistLoginViewModel
+import org.occasi.project.presentation.artist.ArtistProfileViewModel
+import org.occasi.project.presentation.artist.ArtistVerificationViewModel
+import org.occasi.project.presentation.bookingcreation.BookingCreationViewModel
 import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
 import org.occasi.project.presentation.bookingdetails.BookingViewModel
 import org.occasi.project.presentation.designs.DesignDetailViewModel
@@ -64,6 +71,7 @@ val appModule = module {
     // Repositories
     singleOf(::UserRepositoryImpl) bind UserRepository::class
     singleOf(::AuthRepositoryImpl) bind AuthRepository::class
+    singleOf(::ArtistAuthRepositoryImpl) bind ArtistAuthRepository::class
     singleOf(::HennaArtistRepositoryImpl) bind HennaArtistRepository::class
     singleOf(::HennaDesignRepositoryImpl) bind HennaDesignRepository::class
     singleOf(::InvitationCardsRepositoryImpl) bind InvitationCardsRepository::class
@@ -98,6 +106,10 @@ val appModule = module {
     viewModelOf(::SplashViewModel)
     viewModelOf(::MyServicesViewModel)
     viewModelOf(::ProfileViewModel)
+    viewModelOf(::ArtistLoginViewModel)
+    viewModelOf(::ArtistVerificationViewModel)
+    viewModelOf(::ArtistDashboardViewModel)
+    viewModelOf(::ArtistProfileViewModel)
 
     // Parameterized ViewModels
     viewModel { (bookingId: Long) -> BookingDetailViewModel(bookingId, get(), get()) }
@@ -107,5 +119,16 @@ val appModule = module {
     viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get()) }
     viewModel { (designId: Long, artistId: Long, price: Int) ->
         BookingViewModel(designId, artistId, price, get(), get())
+    }
+    viewModel { params ->
+        BookingCreationViewModel(
+            designId = params[0],
+            artistId = params[1],
+            price = params[2],
+            designName = params[3],
+            artistName = params[4],
+            complexity = params[5],
+            createBookingUseCase = get()
+        )
     }
 }

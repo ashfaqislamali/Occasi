@@ -34,6 +34,7 @@ fun SplashScreen(
         when (uiState) {
             is SplashUiState.NavigateToHome -> AppNavigator.navigateTo(Screen.Home)
             is SplashUiState.NavigateToAuth -> AppNavigator.navigateTo(Screen.Auth)
+            is SplashUiState.NavigateToArtistDashboard -> AppNavigator.navigateTo(Screen.ArtistDashboard)
             is SplashUiState.Loading -> { /* wait */ }
         }
     }

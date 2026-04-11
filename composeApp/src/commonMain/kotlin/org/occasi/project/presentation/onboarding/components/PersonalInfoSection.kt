@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
@@ -96,7 +97,8 @@ fun CustomTextField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     icon: ImageVector? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     Column {
         Text(
@@ -114,6 +116,7 @@ fun CustomTextField(
                 color = Color.Black
             ),
             keyboardOptions = keyboardOptions,
+            visualTransformation = visualTransformation,
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier

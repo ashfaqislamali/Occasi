@@ -55,6 +55,7 @@ import org.koin.core.parameter.parametersOf
 import org.occasi.project.common.Spacer
 import org.occasi.project.common.formatAsPrice
 import org.occasi.project.common.rememberShareAction
+import org.occasi.project.domain.model.Complexity
 import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.domain.model.Review
@@ -63,6 +64,7 @@ import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.DetailSectionTitle
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.henna.components.ArtistPortfolioSection
 import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
@@ -133,7 +135,8 @@ fun ArtistDetailScreen(artistId: Long) {
                     ArtistDetailContent(
                         artist = state.artist,
                         artistDesigns = state.artistDesigns,
-                        similarArtists = state.similarArtists
+                        similarArtists = state.similarArtists,
+                        portfolioImages = state.portfolioImages
                     )
                 }
             }
@@ -157,7 +160,8 @@ fun ArtistDetailScreen(artistId: Long) {
 private fun ArtistDetailContent(
     artist: HennaArtist,
     artistDesigns: List<HennaDesign>,
-    similarArtists: List<HennaArtist>
+    similarArtists: List<HennaArtist>,
+    portfolioImages: List<String>
 ) {
     val scrollState = rememberLazyListState()
     val maxImageHeight = 300.dp
@@ -212,6 +216,8 @@ private fun ArtistDetailContent(
                             designId = artistDesigns.firstOrNull()?.id ?: 0L,
                             price = artist.startingPrice
                         )
+                        PricingTiersSection(artist = artist)
+                        ArtistPortfolioSection(portfolioImages = portfolioImages)
                         GallerySection(artist = artist, artistDesigns = artistDesigns)
                         ReviewSection(
                             reviews = listOf(
@@ -326,6 +332,49 @@ fun BookButton(artistId: Long, designId: Long, price: Int) {
 }
 
 @Composable
+fun PricingTiersSection(artist: HennaArtist) {
+    if (artist.pricingTiers.isNotEmpty()) {
+        Spacer(12)
+        DetailSectionTitle("Pricing")
+        Spacer(8)
+        val tierOrder = listOf(Complexity.SIMPLE, Complexity.MID, Complexity.COMPLEX, Complexity.BRIDAL)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            tierOrder.forEach { complexity ->
+                val price = artist.pricingTiers[complexity]
+                if (price != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = Color(0xFFFAF5F5),
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = complexity.displayName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.Black
+                        )
+                        Text(
+                            text = price.formatAsPrice(),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = Color(0xFF962D37)
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(18)
+    }
+}
+
+@Composable
 fun GallerySection(artist: HennaArtist, artistDesigns: List<HennaDesign>) {
     DetailSectionTitle("Work done by ${artist.name}")
     Text(
@@ -352,7 +401,24 @@ fun GallerySection(artist: HennaArtist, artistDesigns: List<HennaDesign>) {
                             .weight(1f)
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color.LightGray),
+                            .background(Color.LightGray)
+                            .clickable {
+                                val design = artistDesigns.getOrNull(i)
+                                if (design != null) {
+                                    val price = artist.pricingTiers[design.complexity]
+                                        ?: artist.startingPrice
+                                    AppNavigator.navigateTo(
+                                        Screen.BookingCreation(
+                                            designId = design.id,
+                                            artistId = artist.id,
+                                            price = price,
+                                            designName = design.name,
+                                            artistName = artist.name,
+                                            complexity = design.complexity.displayName
+                                        )
+                                    )
+                                }
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         val designImageUrl = artistDesigns.getOrNull(i)?.imageUrl ?: ""

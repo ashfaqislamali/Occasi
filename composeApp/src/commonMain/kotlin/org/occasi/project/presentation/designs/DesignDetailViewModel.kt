@@ -33,10 +33,14 @@ class DesignDetailViewModel(
 
             designResult
                 .onSuccess { design ->
-                    // Fetch artists and similar designs in parallel
+                    // Fetch artists by complexity, all artists, and similar designs in parallel
+                    val complexityArtistsDeferred = async {
+                        hennaArtistRepository.getArtistsByComplexity(design.complexity.name)
+                    }
                     val artistsDeferred = async { hennaArtistRepository.getHennaArtists() }
                     val designsDeferred = async { hennaDesignRepository.getHennaDesigns() }
 
+                    val artistsForComplexity = complexityArtistsDeferred.await().getOrDefault(emptyList())
                     val allArtists = artistsDeferred.await().getOrDefault(emptyList())
                     val allDesigns = designsDeferred.await().getOrDefault(emptyList())
 
@@ -49,7 +53,8 @@ class DesignDetailViewModel(
                     _uiState.value = DesignDetailUiState.Success(
                         design = design,
                         artistsForDesign = artistsForDesign,
-                        similarDesigns = similarDesigns
+                        similarDesigns = similarDesigns,
+                        artistsForComplexity = artistsForComplexity.sortedBy { it.priceForComplexity }
                     )
                 }
                 .onFailure { error ->

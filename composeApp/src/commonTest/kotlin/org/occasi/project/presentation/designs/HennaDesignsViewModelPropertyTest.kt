@@ -63,7 +63,8 @@ class HennaDesignsViewModelPropertyTest {
             return listOf(
                 DesignSection("Quick & Simple", designs.filter { it.complexity == Complexity.SIMPLE }),
                 DesignSection("Detailed Artistry", designs.filter { it.complexity == Complexity.MID }),
-                DesignSection("Intricate Masterpieces", designs.filter { it.complexity == Complexity.COMPLEX })
+                DesignSection("Intricate Masterpieces", designs.filter { it.complexity == Complexity.COMPLEX }),
+                DesignSection("Bridal Collection", designs.filter { it.complexity == Complexity.BRIDAL })
             ).filter { it.designs.isNotEmpty() }
         }
 
@@ -122,6 +123,14 @@ class HennaDesignsViewModelPropertyTest {
                             assertEquals(
                                 Complexity.COMPLEX, design.complexity,
                                 "Iteration $iteration: 'Intricate Masterpieces' section should only contain COMPLEX designs"
+                            )
+                        }
+                    }
+                    "Bridal Collection" -> {
+                        section.designs.forEach { design ->
+                            assertEquals(
+                                Complexity.BRIDAL, design.complexity,
+                                "Iteration $iteration: 'Bridal Collection' section should only contain BRIDAL designs"
                             )
                         }
                     }

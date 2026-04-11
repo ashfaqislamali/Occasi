@@ -61,6 +61,8 @@ import org.koin.core.parameter.parametersOf
 import org.occasi.project.common.formatAsCount
 import org.occasi.project.common.formatAsPrice
 import org.occasi.project.common.rememberShareAction
+import org.occasi.project.data.remote.dto.ArtistWithPriceDto
+import org.occasi.project.domain.model.Complexity
 import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.navigation.AppNavigator
@@ -139,7 +141,8 @@ fun DesignDetailScreen(designId: Long) {
                     DesignDetailContent(
                         design = state.design,
                         artistsForDesign = state.artistsForDesign,
-                        similarDesigns = state.similarDesigns
+                        similarDesigns = state.similarDesigns,
+                        artistsForComplexity = state.artistsForComplexity
                     )
                 }
             }
@@ -164,7 +167,8 @@ fun DesignDetailScreen(designId: Long) {
 private fun DesignDetailContent(
     design: HennaDesign,
     artistsForDesign: List<HennaArtist>,
-    similarDesigns: List<HennaDesign>
+    similarDesigns: List<HennaDesign>,
+    artistsForComplexity: List<ArtistWithPriceDto> = emptyList()
 ) {
     var isLiked by remember { mutableStateOf(false) }
 
@@ -219,7 +223,7 @@ private fun DesignDetailContent(
                     Spacer(modifier = Modifier.height(24.dp))
                     DesignGallerySection(imageUrl = design.imageUrl)
                     Spacer(modifier = Modifier.height(24.dp))
-                    ArtistsForDesignSection(artists = artistsForDesign)
+                    ArtistsForDesignSection(design = design, artists = artistsForDesign)
                     Spacer(modifier = Modifier.height(24.dp))
                     SimilarDesignsSection(designs = similarDesigns)
                     Spacer(modifier = Modifier.height(16.dp))
@@ -443,7 +447,7 @@ private fun DesignGallerySection(imageUrl: String) {
 }
 
 @Composable
-private fun ArtistsForDesignSection(artists: List<HennaArtist>) {
+private fun ArtistsForDesignSection(design: HennaDesign, artists: List<HennaArtist>) {
     DetailSectionTitle("Artists Who Create This Design")
     Spacer(modifier = Modifier.height(12.dp))
 
@@ -462,7 +466,17 @@ private fun ArtistsForDesignSection(artists: List<HennaArtist>) {
                     .fillMaxWidth()
                     .padding(vertical = 6.dp)
                     .clickable {
-                        AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
+                        val price = artist.pricingTiers[design.complexity] ?: design.price
+                        AppNavigator.navigateTo(
+                            Screen.BookingCreation(
+                                designId = design.id,
+                                artistId = artist.id,
+                                price = price,
+                                designName = design.name,
+                                artistName = artist.name,
+                                complexity = design.complexity.displayName
+                            )
+                        )
                     }
             ) {
                 Row(

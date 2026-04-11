@@ -1,38 +1,17 @@
 package org.occasi.project.presentation.onboarding
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 
-class OnboardingViewModel(
-    private val tagRepository: TagRepository
-) : ViewModel() {
+class OnboardingViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(OnboardingState())
     val state: StateFlow<OnboardingState> = _state.asStateFlow()
-
-    init {
-        fetchAvailableTags()
-    }
-
-    private fun fetchAvailableTags() {
-        viewModelScope.launch {
-            val result = tagRepository.getTags(type = "design")
-            result.onSuccess { tags ->
-                // Filter out "ALL" since it's not a real tag for assignment
-                val assignableTags = tags.filter { it != "ALL" }
-                _state.update { it.copy(availableTags = assignableTags) }
-            }
-            // On failure, availableTags stays empty — TagMultiSelectDropdown shows disabled state
-        }
-    }
 
     fun onEvent(event: OnboardingEvent) {
         when (event) {
@@ -45,91 +24,113 @@ class OnboardingViewModel(
             is OnboardingEvent.UpdateEmail -> {
                 _state.update { it.copy(email = event.email) }
             }
-            is OnboardingEvent.AddDesign -> {
-                _state.update {
-                    it.copy(designs = it.designs + DesignItem(id = System.currentTimeMillis()))
-                }
+            is OnboardingEvent.UpdatePassword -> {
+                _state.update { it.copy(password = event.password, passwordError = null) }
             }
-            is OnboardingEvent.RemoveDesign -> {
-                _state.update {
-                    if (it.designs.size > 1) {
-                        it.copy(designs = it.designs.filter { design -> design.id != event.designId })
-                    } else {
-                        it
-                    }
-                }
+            is OnboardingEvent.UpdateConfirmPassword -> {
+                _state.update { it.copy(confirmPassword = event.confirmPassword, passwordError = null) }
             }
-
-            is OnboardingEvent.UpdateDesignName -> {
-                _state.update { currentState ->
-                    val updatedDesigns = currentState.designs.map { design ->
-                        if (design.id == event.designId) design.copy(name = event.name)
-                        else design
-                    }
-                    currentState.copy(designs = updatedDesigns)
-                }
+            is OnboardingEvent.UpdateProfilePhoto -> {
+                _state.update { it.copy(profilePhoto = event.photo) }
             }
-            is OnboardingEvent.UpdateDesignComplexity -> {
-                _state.update { currentState ->
-                    val updatedDesigns = currentState.designs.map { design ->
-                        if (design.id == event.designId) design.copy(complexity = event.complexity)
-                        else design
-                    }
-                    currentState.copy(designs = updatedDesigns)
-                }
+            is OnboardingEvent.UpdateCity -> {
+                _state.update { it.copy(city = event.city) }
             }
-            is OnboardingEvent.UpdateDesignTags -> {
-                _state.update { currentState ->
-                    val updatedDesigns = currentState.designs.map { design ->
-                        if (design.id == event.designId) design.copy(tags = event.tags)
-                        else design
-                    }
-                    currentState.copy(designs = updatedDesigns)
-                }
+            is OnboardingEvent.UpdatePricingSimple -> {
+                _state.update { it.copy(pricingSimple = event.price) }
             }
-            is OnboardingEvent.UpdateDesignPrice -> {
-                _state.update { currentState ->
-                    val updatedDesigns = currentState.designs.map { design ->
-                        if (design.id == event.designId) design.copy(selectedPrice = event.price)
-                        else design
-                    }
-                    currentState.copy(designs = updatedDesigns)
-                }
+            is OnboardingEvent.UpdatePricingMid -> {
+                _state.update { it.copy(pricingMid = event.price) }
             }
-            is OnboardingEvent.UpdateDesignImage -> {
-                _state.update { currentState ->
-                    val updatedDesigns = currentState.designs.map { design ->
-                        if (design.id == event.designId) design.copy(imageUri = event.imageUri)
-                        else design
-                    }
-                    currentState.copy(designs = updatedDesigns)
-                }
+            is OnboardingEvent.UpdatePricingComplex -> {
+                _state.update { it.copy(pricingComplex = event.price) }
             }
-            is OnboardingEvent.SubmitProfile -> {
-                submitProfile()
+            is OnboardingEvent.UpdatePricingBridal -> {
+                _state.update { it.copy(pricingBridal = event.price) }
+            }
+            is OnboardingEvent.AddPortfolioImage -> {
+                _state.update { it.copy(portfolioImages = it.portfolioImages + event.imageUri) }
+            }
+            is OnboardingEvent.RemovePortfolioImage -> {
+                _state.update { it.copy(portfolioImages = it.portfolioImages - event.imageUri) }
+            }
+            is OnboardingEvent.Continue -> {
+                onContinue()
             }
         }
     }
 
-    private fun submitProfile() {
+    fun validatePassword(): Boolean {
         val currentState = _state.value
-        val incompleteDesign = currentState.designs.firstOrNull { design ->
-            design.name.isBlank() ||
-                design.complexity == null ||
-                design.tags.isEmpty() ||
-                design.selectedPrice == null ||
-                design.imageUri == null
+        if (currentState.password.length < 8) {
+            _state.update { it.copy(passwordError = "Password must be at least 8 characters") }
+            return false
         }
+        if (currentState.password != currentState.confirmPassword) {
+            _state.update { it.copy(passwordError = "Passwords do not match") }
+            return false
+        }
+        _state.update { it.copy(passwordError = null) }
+        return true
+    }
 
-        if (incompleteDesign != null) {
-            _state.update { it.copy(error = "Please complete all fields for each design") }
+    fun validatePricing(): Boolean {
+        val currentState = _state.value
+        val pricingFields = listOf(
+            currentState.pricingSimple,
+            currentState.pricingMid,
+            currentState.pricingComplex,
+            currentState.pricingBridal
+        )
+        for (field in pricingFields) {
+            if (field.isNotBlank()) {
+                val value = field.toIntOrNull()
+                if (value == null || value <= 0) {
+                    _state.update { it.copy(error = "Pricing values must be positive integers") }
+                    return false
+                }
+            }
+        }
+        return true
+    }
+
+    private fun onContinue() {
+        val currentState = _state.value
+
+        if (currentState.fullName.isBlank() || currentState.phoneNumber.isBlank() || currentState.email.isBlank()) {
+            _state.update { it.copy(error = "Please fill in all required fields") }
             return
         }
 
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
-            // TODO: Implement backend API call to save profile and designs
-            AppNavigator.navigateTo(Screen.Home)
+        if (currentState.portfolioImages.isEmpty()) {
+            _state.update { it.copy(error = "Please add at least one portfolio image") }
+            return
         }
+
+        if (!validatePassword()) {
+            return
+        }
+
+        if (!validatePricing()) {
+            return
+        }
+
+        _state.update { it.copy(error = null) }
+
+        AppNavigator.navigateTo(
+            Screen.ArtistVerification(
+                fullName = currentState.fullName,
+                phone = currentState.phoneNumber,
+                email = currentState.email,
+                password = currentState.password,
+                portfolioImageUrls = currentState.portfolioImages,
+                profilePhoto = currentState.profilePhoto,
+                city = currentState.city,
+                pricingSimple = currentState.pricingSimple,
+                pricingMid = currentState.pricingMid,
+                pricingComplex = currentState.pricingComplex,
+                pricingBridal = currentState.pricingBridal
+            )
+        )
     }
 }

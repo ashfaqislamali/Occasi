@@ -116,8 +116,8 @@ class DesignCardPropertyTest {
                 "Iteration $iteration: Complexity badge should show '${design.complexity.displayName}', got '${displayData.complexityBadgeText}'"
             )
             assertTrue(
-                displayData.complexityBadgeText in listOf("Simple", "Mid", "Complex"),
-                "Iteration $iteration: Complexity badge should be one of [Simple, Mid, Complex], got '${displayData.complexityBadgeText}'"
+                displayData.complexityBadgeText in listOf("Simple", "Mid", "Complex", "Bridal"),
+                "Iteration $iteration: Complexity badge should be one of [Simple, Mid, Complex, Bridal], got '${displayData.complexityBadgeText}'"
             )
         }
     }

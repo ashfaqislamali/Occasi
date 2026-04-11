@@ -11,4 +11,5 @@ interface BookingRepository {
     suspend fun cancelBooking(bookingId: Long, request: CancelBookingRequestDto): Result<BookingDetail>
     suspend fun getBooking(bookingId: Long): Result<BookingDetail>
     suspend fun getUserBookings(userId: Long): Result<List<BookingDetail>>
+    suspend fun getArtistBookings(artistId: Long): Result<List<BookingDetail>>
 }

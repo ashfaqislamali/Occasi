@@ -4,31 +4,34 @@ data class OnboardingState(
     val fullName: String = "",
     val phoneNumber: String = "",
     val email: String = "",
-    val designs: List<DesignItem> = listOf(DesignItem()),
-    val availableTags: List<String> = emptyList(),
+    val password: String = "",
+    val confirmPassword: String = "",
+    val profilePhoto: String? = null,
+    val city: String = "",
+    val pricingSimple: String = "",
+    val pricingMid: String = "",
+    val pricingComplex: String = "",
+    val pricingBridal: String = "",
+    val portfolioImages: List<String> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null
-)
-
-data class DesignItem(
-    val id: Long = System.currentTimeMillis(),
-    val name: String = "",
-    val complexity: String? = null,
-    val tags: List<String> = emptyList(),
-    val selectedPrice: String? = null,
-    val imageUri: String? = null
+    val error: String? = null,
+    val passwordError: String? = null,
+    val registrationSuccess: Boolean = false
 )
 
 sealed interface OnboardingEvent {
     data class UpdateFullName(val name: String) : OnboardingEvent
     data class UpdatePhoneNumber(val number: String) : OnboardingEvent
     data class UpdateEmail(val email: String) : OnboardingEvent
-    data object AddDesign : OnboardingEvent
-    data class RemoveDesign(val designId: Long) : OnboardingEvent
-    data class UpdateDesignName(val designId: Long, val name: String) : OnboardingEvent
-    data class UpdateDesignComplexity(val designId: Long, val complexity: String) : OnboardingEvent
-    data class UpdateDesignTags(val designId: Long, val tags: List<String>) : OnboardingEvent
-    data class UpdateDesignPrice(val designId: Long, val price: String) : OnboardingEvent
-    data class UpdateDesignImage(val designId: Long, val imageUri: String?) : OnboardingEvent
-    data object SubmitProfile : OnboardingEvent
+    data class UpdatePassword(val password: String) : OnboardingEvent
+    data class UpdateConfirmPassword(val confirmPassword: String) : OnboardingEvent
+    data class UpdateProfilePhoto(val photo: String) : OnboardingEvent
+    data class UpdateCity(val city: String) : OnboardingEvent
+    data class UpdatePricingSimple(val price: String) : OnboardingEvent
+    data class UpdatePricingMid(val price: String) : OnboardingEvent
+    data class UpdatePricingComplex(val price: String) : OnboardingEvent
+    data class UpdatePricingBridal(val price: String) : OnboardingEvent
+    data class AddPortfolioImage(val imageUri: String) : OnboardingEvent
+    data class RemovePortfolioImage(val imageUri: String) : OnboardingEvent
+    data object Continue : OnboardingEvent
 }

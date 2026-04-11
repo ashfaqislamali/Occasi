@@ -15,11 +15,16 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.data.local.TokenStore
+import org.occasi.project.data.remote.dto.ArtistRefreshTokenRequestDto
 import org.occasi.project.data.remote.dto.RefreshTokenRequestDto
 import org.occasi.project.data.remote.dto.TokenResponseDto
 
-class ApiClient(private val tokenStore: TokenStore) {
+class ApiClient(
+    private val tokenStore: TokenStore,
+    private val artistTokenStore: ArtistTokenStore
+) {
     @PublishedApi
     internal val client = HttpClient {
         install(ContentNegotiation) {
@@ -31,12 +36,19 @@ class ApiClient(private val tokenStore: TokenStore) {
         }
     }
 
+    /**
+     * Returns the best available access token.
+     * Artist token takes priority when the artist is logged in.
+     */
+    private fun getActiveAccessToken(): String? {
+        return artistTokenStore.getAccessToken() ?: tokenStore.getAccessToken()
+    }
+
     init {
         client.plugin(HttpSend).intercept { request ->
-            // Attach Bearer token to non-auth endpoints
             val url = request.url.toString()
             if (!url.contains("/auth/")) {
-                tokenStore.getAccessToken()?.let { token ->
+                getActiveAccessToken()?.let { token ->
                     request.bearerAuth(token)
                 }
             }
@@ -47,34 +59,63 @@ class ApiClient(private val tokenStore: TokenStore) {
             if (originalCall.response.status == HttpStatusCode.Unauthorized
                 && !url.contains("/auth/")
             ) {
-                val refreshToken = tokenStore.getRefreshToken()
-                if (refreshToken != null) {
-                    try {
-                        val refreshResponse: HttpResponse =
-                            client.post("$BASE_URL/auth/refresh") {
-                                contentType(ContentType.Application.Json)
-                                setBody(RefreshTokenRequestDto(refreshToken = refreshToken))
-                            }
-                        if (refreshResponse.status == HttpStatusCode.OK) {
-                            val tokenResponse: TokenResponseDto = refreshResponse.body()
-                            tokenStore.saveAccessToken(tokenResponse.accessToken)
-                            request.bearerAuth(tokenResponse.accessToken)
-                            execute(request)
-                        } else {
-                            tokenStore.clearTokens()
-                            originalCall
-                        }
-                    } catch (_: Exception) {
-                        tokenStore.clearTokens()
-                        originalCall
+                // Try artist refresh first, then customer refresh
+                val refreshed = tryArtistRefresh() || tryCustomerRefresh()
+                if (refreshed) {
+                    getActiveAccessToken()?.let { token ->
+                        request.bearerAuth(token)
                     }
+                    execute(request)
                 } else {
-                    tokenStore.clearTokens()
                     originalCall
                 }
             } else {
                 originalCall
             }
+        }
+    }
+
+    private suspend fun tryArtistRefresh(): Boolean {
+        val refreshToken = artistTokenStore.getRefreshToken() ?: return false
+        return try {
+            val refreshResponse: HttpResponse =
+                client.post("$BASE_URL/artist-auth/refresh") {
+                    contentType(ContentType.Application.Json)
+                    setBody(ArtistRefreshTokenRequestDto(refreshToken = refreshToken))
+                }
+            if (refreshResponse.status == HttpStatusCode.OK) {
+                val tokenResponse: TokenResponseDto = refreshResponse.body()
+                artistTokenStore.saveAccessToken(tokenResponse.accessToken)
+                true
+            } else {
+                artistTokenStore.clearTokens()
+                false
+            }
+        } catch (_: Exception) {
+            artistTokenStore.clearTokens()
+            false
+        }
+    }
+
+    private suspend fun tryCustomerRefresh(): Boolean {
+        val refreshToken = tokenStore.getRefreshToken() ?: return false
+        return try {
+            val refreshResponse: HttpResponse =
+                client.post("$BASE_URL/auth/refresh") {
+                    contentType(ContentType.Application.Json)
+                    setBody(RefreshTokenRequestDto(refreshToken = refreshToken))
+                }
+            if (refreshResponse.status == HttpStatusCode.OK) {
+                val tokenResponse: TokenResponseDto = refreshResponse.body()
+                tokenStore.saveAccessToken(tokenResponse.accessToken)
+                true
+            } else {
+                tokenStore.clearTokens()
+                false
+            }
+        } catch (_: Exception) {
+            tokenStore.clearTokens()
+            false
         }
     }
 

@@ -15,6 +15,8 @@ import org.occasi.project.domain.usecase.GetBookingUseCase
 import org.occasi.project.presentation.auth.AuthScreen
 import org.occasi.project.presentation.auth.OtpScreen
 import org.occasi.project.presentation.auth.OtpViewModel
+import org.occasi.project.presentation.bookingcreation.BookingCreationScreen
+import org.occasi.project.presentation.bookingcreation.BookingCreationViewModel
 import org.occasi.project.presentation.bookingdetails.BookingConfirmationScreen
 import org.occasi.project.presentation.bookingdetails.BookingFlowScreen
 import org.occasi.project.presentation.bookingdetails.BookingViewModel
@@ -26,6 +28,14 @@ import org.occasi.project.presentation.home.HomeScreen
 import org.occasi.project.presentation.invitation.InvitationCardDetailScreen
 import org.occasi.project.presentation.invitation.InvitationCardsScreen
 import org.occasi.project.presentation.onboarding.OnboardingScreen
+import org.occasi.project.presentation.artist.ArtistDashboardScreen
+import org.occasi.project.presentation.artist.ArtistDashboardViewModel
+import org.occasi.project.presentation.artist.ArtistLoginScreen
+import org.occasi.project.presentation.artist.ArtistLoginViewModel
+import org.occasi.project.presentation.artist.ArtistProfileScreen
+import org.occasi.project.presentation.artist.ArtistProfileViewModel
+import org.occasi.project.presentation.artist.ArtistVerificationScreen
+import org.occasi.project.presentation.artist.ArtistVerificationViewModel
 import org.occasi.project.presentation.bookingdetail.BookingDetailScreen
 import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
 import org.occasi.project.presentation.myservices.MyServicesScreen
@@ -80,6 +90,13 @@ fun NavHost() {
                 )
                 BookingFlowScreen(viewModel = bookingViewModel)
             }
+            is Screen.BookingCreation -> {
+                val viewModel: BookingCreationViewModel = koinViewModel(
+                    key = "booking-creation-${screen.designId}-${screen.artistId}",
+                    parameters = { parametersOf(screen.designId, screen.artistId, screen.price, screen.designName, screen.artistName, screen.complexity) }
+                )
+                BookingCreationScreen(viewModel = viewModel)
+            }
             is Screen.BookingConfirmation -> {
                 val getBookingUseCase: GetBookingUseCase = koinInject()
                 BookingConfirmationScreen(
@@ -105,6 +122,67 @@ fun NavHost() {
             }
             is Screen.Profile -> ProfileScreen()
             is Screen.ProfileDetail -> ProfileDetailScreen()
+            is Screen.ArtistLogin -> {
+                val viewModel: ArtistLoginViewModel = koinViewModel()
+                ArtistLoginScreen(
+                    viewModel = viewModel,
+                    onNavigateToArtistDashboard = {
+                        AppNavigator.navigateTo(Screen.ArtistDashboard)
+                    },
+                    onNavigateToOnboarding = {
+                        AppNavigator.navigateTo(Screen.Onboarding)
+                    }
+                )
+            }
+            is Screen.ArtistDashboard -> {
+                val viewModel: ArtistDashboardViewModel = koinViewModel()
+                ArtistDashboardScreen(
+                    viewModel = viewModel,
+                    onNavigateToProfile = {
+                        AppNavigator.navigateTo(Screen.ArtistProfile)
+                    },
+                    onNavigateToBookingDetail = { bookingId ->
+                        AppNavigator.navigateTo(Screen.BookingDetailView(bookingId))
+                    },
+                    onSwitchToUserAccount = {
+                        // ViewModel already calls AppNavigator.reset() + navigateTo(Auth)
+                    }
+                )
+            }
+            is Screen.ArtistProfile -> {
+                val viewModel: ArtistProfileViewModel = koinViewModel()
+                val dashboardViewModel: ArtistDashboardViewModel = koinViewModel()
+                ArtistProfileScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = {
+                        AppNavigator.goBack()
+                    },
+                    onLogout = {
+                        dashboardViewModel.switchToUserAccount()
+                    }
+                )
+            }
+            is Screen.ArtistVerification -> {
+                val viewModel: ArtistVerificationViewModel = koinViewModel()
+                ArtistVerificationScreen(
+                    fullName = screen.fullName,
+                    phone = screen.phone,
+                    email = screen.email,
+                    password = screen.password,
+                    portfolioImageUrls = screen.portfolioImageUrls,
+                    profilePhoto = screen.profilePhoto,
+                    city = screen.city,
+                    pricingSimple = screen.pricingSimple,
+                    pricingMid = screen.pricingMid,
+                    pricingComplex = screen.pricingComplex,
+                    pricingBridal = screen.pricingBridal,
+                    viewModel = viewModel,
+                    onNavigateToArtistDashboard = {
+                        AppNavigator.reset()
+                        AppNavigator.navigateTo(Screen.ArtistDashboard)
+                    }
+                )
+            }
         }
     }
 }

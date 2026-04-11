@@ -47,7 +47,8 @@ class ArtistDetailViewModel(
                     _uiState.value = ArtistDetailUiState.Success(
                         artist = artist,
                         artistDesigns = artistDesigns,
-                        similarArtists = similarArtists
+                        similarArtists = similarArtists,
+                        portfolioImages = artist.portfolioImageUrls
                     )
                 }
                 .onFailure { error ->

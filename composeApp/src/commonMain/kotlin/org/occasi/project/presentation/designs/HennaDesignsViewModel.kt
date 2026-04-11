@@ -140,13 +140,14 @@ class HennaDesignsViewModel(
 
     /**
      * Groups designs by complexity level.
-     * Returns sections for Simple, Mid, and Complex designs.
+     * Returns sections for Simple, Mid, Complex, and Bridal designs.
      */
     fun getDesignsByComplexity(designs: List<HennaDesign>): List<DesignSection> {
         return listOf(
             DesignSection("Quick & Simple", designs.filter { it.complexity == Complexity.SIMPLE }),
             DesignSection("Detailed Artistry", designs.filter { it.complexity == Complexity.MID }),
-            DesignSection("Intricate Masterpieces", designs.filter { it.complexity == Complexity.COMPLEX })
+            DesignSection("Intricate Masterpieces", designs.filter { it.complexity == Complexity.COMPLEX }),
+            DesignSection("Bridal Collection", designs.filter { it.complexity == Complexity.BRIDAL })
         ).filter { it.designs.isNotEmpty() }
     }
 

@@ -2,6 +2,7 @@ package org.occasi.project.data.repository
 
 import org.occasi.project.data.mapper.toDomain
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.dto.ArtistWithPriceDto
 import org.occasi.project.data.remote.dto.HennaArtistDto
 import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.domain.repository.HennaArtistRepository
@@ -34,6 +35,16 @@ class HennaArtistRepositoryImpl(
         return try {
             val dto: HennaArtistDto = apiClient.get("henna-artists/$id")
             Result.success(dto.toDomain())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getArtistsByComplexity(complexity: String): Result<List<ArtistWithPriceDto>> {
+        return try {
+            val dtos: List<ArtistWithPriceDto> = apiClient.get("henna-artists?complexity=$complexity")
+            val sorted = dtos.sortedBy { it.priceForComplexity }
+            Result.success(sorted)
         } catch (e: Exception) {
             Result.failure(e)
         }

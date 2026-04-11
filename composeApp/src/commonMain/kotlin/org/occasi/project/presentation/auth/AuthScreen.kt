@@ -220,7 +220,7 @@ fun AuthScreen(
                     fontWeight = FontWeight.SemiBold,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        AppNavigator.navigateTo(Screen.Onboarding)
+                        AppNavigator.navigateTo(Screen.ArtistLogin)
                     }
                 )
             }

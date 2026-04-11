@@ -99,20 +99,51 @@ fun HennaArtistsScreen(
                 }
                 is HennaArtistsUiState.Success -> {
                     val artists = (uiState as HennaArtistsUiState.Success).artists
-                    val isRefreshing = false
-                    
-                    PullToRefreshBox(
-                        isRefreshing = isRefreshing,
-                        onRefresh = { viewModel.loadArtists() },
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        LazyColumn(
+
+                    if (artists.isEmpty()) {
+                        Box(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                            contentAlignment = Alignment.Center
                         ) {
-                            items(artists) { artist ->
-                                FeaturedMehndiCard(artist = artist)
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.padding(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = null,
+                                    tint = Color.LightGray,
+                                    modifier = Modifier.size(72.dp)
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    text = "No artists yet",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = Color.DarkGray
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Artists will appear here once they register through the onboarding flow.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    } else {
+                        PullToRefreshBox(
+                            isRefreshing = false,
+                            onRefresh = { viewModel.loadArtists() },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                items(artists) { artist ->
+                                    FeaturedMehndiCard(artist = artist)
+                                }
                             }
                         }
                     }

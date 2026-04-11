@@ -7,7 +7,8 @@ package org.occasi.project.domain.model
 enum class Complexity(val displayName: String) {
     SIMPLE("Simple"),
     MID("Mid"),
-    COMPLEX("Complex");
+    COMPLEX("Complex"),
+    BRIDAL("Bridal");
 
     companion object {
         /**
@@ -18,6 +19,7 @@ enum class Complexity(val displayName: String) {
             "simple" -> SIMPLE
             "mid" -> MID
             "complex" -> COMPLEX
+            "bridal" -> BRIDAL
             else -> SIMPLE
         }
     }

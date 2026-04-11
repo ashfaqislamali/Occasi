@@ -63,4 +63,13 @@ class BookingRepositoryImpl(
             Result.failure(e)
         }
     }
+
+    override suspend fun getArtistBookings(artistId: Long): Result<List<BookingDetail>> {
+        return try {
+            val dtos: List<BookingResponseDto> = apiClient.get("bookings/artist/$artistId")
+            Result.success(dtos.toDomain())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }
