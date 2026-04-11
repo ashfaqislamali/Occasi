@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -375,7 +376,8 @@ private fun ProfileBody(
                 }
             }
         } else {
-            items(items = portfolioImages, key = { it.hashCode() }) { imageData ->
+            items(count = portfolioImages.size, key = { index -> "portfolio-$index" }) { index ->
+                val imageData = portfolioImages[index]
                 Box(
                     modifier = Modifier
                         .aspectRatio(1f)

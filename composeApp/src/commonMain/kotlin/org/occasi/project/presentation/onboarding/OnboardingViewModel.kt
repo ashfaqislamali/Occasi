@@ -13,6 +13,10 @@ class OnboardingViewModel : ViewModel() {
     private val _state = MutableStateFlow(OnboardingState())
     val state: StateFlow<OnboardingState> = _state.asStateFlow()
 
+    fun resetState() {
+        _state.value = OnboardingState()
+    }
+
     fun onEvent(event: OnboardingEvent) {
         when (event) {
             is OnboardingEvent.UpdateFullName -> {

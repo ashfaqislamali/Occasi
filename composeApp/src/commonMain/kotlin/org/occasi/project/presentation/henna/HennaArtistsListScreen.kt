@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.occasi.project.presentation.components.SmartImage
 import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.domain.model.HennaArtist
@@ -205,8 +206,8 @@ fun FeaturedMehndiCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (artist.coverImage.isNotEmpty()) {
-                AsyncImage(
-                    model = artist.coverImage,
+                SmartImage(
+                    data = artist.coverImage,
                     contentDescription = artist.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

@@ -102,14 +102,16 @@ val appModule = module {
     viewModelOf(::HennaArtistsViewModel)
     viewModelOf(::HennaDesignsViewModel)
     viewModelOf(::InvitationCardsViewModel)
-    viewModelOf(::OnboardingViewModel)
     viewModelOf(::SplashViewModel)
     viewModelOf(::MyServicesViewModel)
     viewModelOf(::ProfileViewModel)
-    viewModelOf(::ArtistLoginViewModel)
-    viewModelOf(::ArtistVerificationViewModel)
-    viewModelOf(::ArtistDashboardViewModel)
-    viewModelOf(::ArtistProfileViewModel)
+
+    // Artist ViewModels — factory scope so fresh instance per navigation
+    viewModel { OnboardingViewModel() }
+    viewModel { ArtistLoginViewModel(get()) }
+    viewModel { ArtistVerificationViewModel(get()) }
+    viewModel { ArtistDashboardViewModel(get(), get(), get()) }
+    viewModel { ArtistProfileViewModel(get(), get()) }
 
     // Parameterized ViewModels
     viewModel { (bookingId: Long) -> BookingDetailViewModel(bookingId, get(), get()) }

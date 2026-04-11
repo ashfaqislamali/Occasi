@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import org.occasi.project.presentation.components.SmartImage
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
@@ -771,8 +772,8 @@ fun ArtistCard(
                         .padding(2.dp)
                 ) {
                     if (coverImage.isNotEmpty()) {
-                        AsyncImage(
-                            model = coverImage,
+                        SmartImage(
+                            data = coverImage,
                             contentDescription = "$name profile image",
                             modifier = Modifier
                                 .fillMaxSize()

@@ -85,11 +85,6 @@ fun ArtistDashboardScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showSwitchDialog by remember { mutableStateOf(false) }
 
-    // Refresh artist data every time this screen appears (handles new registration replacing old tokens)
-    LaunchedEffect(Unit) {
-        viewModel.refreshArtistData()
-    }
-
     if (showSwitchDialog) {
         AlertDialog(
             onDismissRequest = { showSwitchDialog = false },

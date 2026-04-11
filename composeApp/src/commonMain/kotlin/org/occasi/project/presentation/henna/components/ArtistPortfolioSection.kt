@@ -18,7 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import org.occasi.project.presentation.components.SmartImage
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
@@ -57,8 +57,8 @@ fun ArtistPortfolioSection(portfolioImages: List<String>) {
                         ) {
                             val imageUrl = portfolioImages[index]
                             if (imageUrl.isNotBlank()) {
-                                AsyncImage(
-                                    model = imageUrl,
+                                SmartImage(
+                                    data = imageUrl,
                                     contentDescription = "Portfolio image ${index + 1}",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()

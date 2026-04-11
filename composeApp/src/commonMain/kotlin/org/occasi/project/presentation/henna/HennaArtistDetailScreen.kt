@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
+import org.occasi.project.presentation.components.SmartImage
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
@@ -168,8 +169,8 @@ private fun ArtistDetailContent(
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (artist.coverImage.isNotBlank()) {
-            AsyncImage(
-                model = artist.coverImage,
+            SmartImage(
+                data = artist.coverImage,
                 contentDescription = "${artist.name} cover",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -594,8 +595,8 @@ fun SimilarArtistsSection(similarArtists: List<HennaArtist>) {
                             contentAlignment = Alignment.Center
                         ) {
                             if (artist.coverImage.isNotBlank()) {
-                                AsyncImage(
-                                    model = artist.coverImage,
+                                SmartImage(
+                                    data = artist.coverImage,
                                     contentDescription = artist.name,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()

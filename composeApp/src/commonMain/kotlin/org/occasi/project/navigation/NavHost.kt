@@ -30,6 +30,7 @@ import org.occasi.project.presentation.invitation.InvitationCardsScreen
 import org.occasi.project.presentation.onboarding.OnboardingScreen
 import org.occasi.project.presentation.artist.ArtistDashboardScreen
 import org.occasi.project.presentation.artist.ArtistDashboardViewModel
+import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.presentation.artist.ArtistLoginScreen
 import org.occasi.project.presentation.artist.ArtistLoginViewModel
 import org.occasi.project.presentation.artist.ArtistProfileScreen
@@ -135,7 +136,9 @@ fun NavHost() {
                 )
             }
             is Screen.ArtistDashboard -> {
-                val viewModel: ArtistDashboardViewModel = koinViewModel()
+                val artistTokenStore: ArtistTokenStore = org.koin.compose.koinInject()
+                val artistKey = "dashboard-${artistTokenStore.getArtistId()}"
+                val viewModel: ArtistDashboardViewModel = koinViewModel(key = artistKey)
                 ArtistDashboardScreen(
                     viewModel = viewModel,
                     onNavigateToProfile = {
@@ -150,8 +153,12 @@ fun NavHost() {
                 )
             }
             is Screen.ArtistProfile -> {
-                val viewModel: ArtistProfileViewModel = koinViewModel()
-                val dashboardViewModel: ArtistDashboardViewModel = koinViewModel()
+                val artistTokenStore: ArtistTokenStore = org.koin.compose.koinInject()
+                val artistKey = "profile-${artistTokenStore.getArtistId()}"
+                val viewModel: ArtistProfileViewModel = koinViewModel(key = artistKey)
+                val dashboardViewModel: ArtistDashboardViewModel = koinViewModel(
+                    key = "dashboard-${artistTokenStore.getArtistId()}"
+                )
                 ArtistProfileScreen(
                     viewModel = viewModel,
                     onNavigateBack = {

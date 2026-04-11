@@ -49,15 +49,9 @@ fun ArtistLoginScreen(
     var password by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
 
-    // Reset stale state when screen appears (prevents auto-navigation from cached Success)
-    LaunchedEffect(Unit) {
-        viewModel.resetState()
-    }
-
     // Navigate to ArtistDashboard on successful login
     LaunchedEffect(uiState) {
         if (uiState is ArtistLoginUiState.Success) {
-            viewModel.resetState()
             onNavigateToArtistDashboard()
         }
     }
