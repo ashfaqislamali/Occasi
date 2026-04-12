@@ -12,6 +12,7 @@ import org.occasi.project.data.repository.ArtistAuthRepositoryImpl
 import org.occasi.project.data.repository.AuthRepositoryImpl
 import org.occasi.project.data.repository.BookingRepositoryImpl
 import org.occasi.project.data.repository.HennaArtistRepositoryImpl
+import org.occasi.project.data.repository.ImageUploadRepositoryImpl
 import org.occasi.project.data.repository.HennaDesignRepositoryImpl
 import org.occasi.project.data.repository.InvitationCardsRepositoryImpl
 import org.occasi.project.data.repository.TagRepositoryImpl
@@ -21,6 +22,7 @@ import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.domain.repository.BookingRepository
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
+import org.occasi.project.domain.repository.ImageUploadRepository
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.repository.UserRepository
@@ -57,6 +59,7 @@ import org.occasi.project.presentation.henna.HennaArtistsViewModel
 import org.occasi.project.presentation.invitation.InvitationCardDetailViewModel
 import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 import org.occasi.project.presentation.myservices.MyServicesViewModel
+import org.occasi.project.platform.ImageCompressor
 import org.occasi.project.presentation.onboarding.OnboardingViewModel
 import org.occasi.project.presentation.profile.ProfileViewModel
 import org.occasi.project.presentation.splash.SplashViewModel
@@ -64,6 +67,9 @@ import org.occasi.project.presentation.splash.SplashViewModel
 val appModule = module {
     // Network
     singleOf(::ApiClient)
+
+    // Platform Services
+    singleOf(::ImageCompressor)
 
     // API Services
     single<InvitationCardsApiService> { InvitationCardsApiServiceImpl(get()) }
@@ -77,6 +83,7 @@ val appModule = module {
     singleOf(::InvitationCardsRepositoryImpl) bind InvitationCardsRepository::class
     singleOf(::TagRepositoryImpl) bind TagRepository::class
     singleOf(::BookingRepositoryImpl) bind BookingRepository::class
+    singleOf(::ImageUploadRepositoryImpl) bind ImageUploadRepository::class
 
     // UseCases
     singleOf(::CreateBookingUseCase)
@@ -107,7 +114,7 @@ val appModule = module {
     viewModelOf(::ProfileViewModel)
 
     // Artist ViewModels — factory scope so fresh instance per navigation
-    viewModel { OnboardingViewModel() }
+    viewModel { OnboardingViewModel(get(), get()) }
     viewModel { ArtistLoginViewModel(get()) }
     viewModel { ArtistVerificationViewModel(get()) }
     viewModel { ArtistDashboardViewModel(get(), get(), get()) }

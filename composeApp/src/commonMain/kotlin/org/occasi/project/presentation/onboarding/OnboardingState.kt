@@ -1,5 +1,17 @@
 package org.occasi.project.presentation.onboarding
 
+enum class UploadStatus {
+    PENDING, UPLOADING, COMPLETED, FAILED
+}
+
+data class ImageUploadState(
+    val imageUri: String,
+    val progress: Int = 0,
+    val status: UploadStatus = UploadStatus.PENDING,
+    val resultUrl: String? = null,
+    val error: String? = null
+)
+
 data class OnboardingState(
     val fullName: String = "",
     val phoneNumber: String = "",
@@ -13,6 +25,8 @@ data class OnboardingState(
     val pricingComplex: String = "",
     val pricingBridal: String = "",
     val portfolioImages: List<String> = emptyList(),
+    val uploadStates: List<ImageUploadState> = emptyList(),
+    val isUploading: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
     val passwordError: String? = null,

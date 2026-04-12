@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.platform.rememberImagePicker
 import org.occasi.project.presentation.components.Base64Image
+import org.occasi.project.presentation.components.ImageUploadHint
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.onboarding.components.CustomTextField
 import org.occasi.project.presentation.onboarding.components.PersonalInfoSection
@@ -156,6 +157,8 @@ fun OnboardingContent(
                 // Portfolio image grid
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
+                    ImageUploadHint()
+                    Spacer(modifier = Modifier.height(8.dp))
                     PortfolioImageGrid(
                         images = state.portfolioImages,
                         onAddImage = onPickPortfolioImage,

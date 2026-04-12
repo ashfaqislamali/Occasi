@@ -19,7 +19,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 3 | Navigation Menu & Order Management | Critical | ✅ Complete | `navigation-order-management/` |
 | 4 | Artist Onboarding & Dashboard | High | ✅ Complete | `artist-dashboard-panel/` |
 | 5 | Booking UI Improvements | High | ✅ Complete | `booking-ui-improvements/` |
-| 6 | Image Handling | High | 📋 Planned | — |
+| 6 | Image Handling | High | 🔧 Spec Ready | `image-handling/` |
 | 7 | Error Handling & Crash Reporting | Medium | 📋 Planned | — |
 | 8 | Input Validations | Medium | 📋 Planned | — |
 | 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
