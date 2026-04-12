@@ -53,7 +53,13 @@ import org.occasi.project.presentation.components.ShimmerFeaturedMehndiCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HennaArtistsScreen(
-    viewModel: HennaArtistsViewModel = koinViewModel()
+    viewModel: HennaArtistsViewModel = koinViewModel(),
+    selectionMode: Boolean = false,
+    designId: Long = 0,
+    designName: String = "",
+    designComplexity: String = "",
+    designImageUrl: String = "",
+    designPrice: Int = 0
 ) {
     // Collect uiState as Compose state
     val uiState by viewModel.uiState.collectAsState()
@@ -65,7 +71,7 @@ fun HennaArtistsScreen(
         containerColor = Color.White,
         topBar = {
             AppTopBar(
-                title = "Henna Artists",
+                title = if (selectionMode) "Choose Your Artist" else "Henna Artists",
                 onBack = { AppNavigator.goBack() }
             )
         }
@@ -143,7 +149,28 @@ fun HennaArtistsScreen(
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                                 items(artists) { artist ->
-                                    FeaturedMehndiCard(artist = artist)
+                                    FeaturedMehndiCard(
+                                        artist = artist,
+                                        onClick = {
+                                            if (selectionMode) {
+                                                // Design flow: artist selected → go to booking
+                                                AppNavigator.navigateTo(
+                                                    Screen.BookingCreation(
+                                                        designId = designId,
+                                                        artistId = artist.id,
+                                                        price = artist.startingPrice,
+                                                        designName = designName,
+                                                        artistName = artist.name,
+                                                        complexity = designComplexity,
+                                                        designImageUrl = designImageUrl
+                                                    )
+                                                )
+                                            } else {
+                                                // Browse mode: go to artist detail
+                                                AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -192,13 +219,12 @@ fun HennaArtistsScreen(
 
 @Composable
 fun FeaturedMehndiCard(
-    artist: HennaArtist
+    artist: HennaArtist,
+    onClick: () -> Unit = { AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id)) }
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        onClick = {
-            AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
-        },
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .height(220.dp),

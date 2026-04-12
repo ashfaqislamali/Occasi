@@ -135,7 +135,7 @@ fun ArtistDetailScreen(artistId: Long) {
                 is ArtistDetailUiState.Success -> {
                     ArtistDetailContent(
                         artist = state.artist,
-                        artistDesigns = state.artistDesigns,
+                        catalogDesigns = state.catalogDesigns,
                         similarArtists = state.similarArtists,
                         portfolioImages = state.portfolioImages
                     )
@@ -160,7 +160,7 @@ fun ArtistDetailScreen(artistId: Long) {
 @Composable
 private fun ArtistDetailContent(
     artist: HennaArtist,
-    artistDesigns: List<HennaDesign>,
+    catalogDesigns: List<HennaDesign>,
     similarArtists: List<HennaArtist>,
     portfolioImages: List<String>
 ) {
@@ -213,13 +213,12 @@ private fun ArtistDetailContent(
                     Column(modifier = Modifier.padding(16.dp)) {
                         TitleSection(artist = artist)
                         BookButton(
-                            artistId = artist.id,
-                            designId = artistDesigns.firstOrNull()?.id ?: 0L,
-                            price = artist.startingPrice
+                            artist = artist,
+                            catalogDesigns = catalogDesigns
                         )
                         PricingTiersSection(artist = artist)
                         ArtistPortfolioSection(portfolioImages = portfolioImages)
-                        GallerySection(artist = artist, artistDesigns = artistDesigns)
+                        GallerySection(artist = artist, catalogDesigns = catalogDesigns)
                         ReviewSection(
                             reviews = listOf(
                                 Review(
@@ -305,10 +304,13 @@ fun TitleSection(artist: HennaArtist) {
 }
 
 @Composable
-fun BookButton(artistId: Long, designId: Long, price: Int) {
+fun BookButton(
+    artist: HennaArtist,
+    catalogDesigns: List<HennaDesign>
+) {
     Spacer(18)
     PrimaryButton(
-        text = "Book Appointment",
+        text = if (catalogDesigns.isNotEmpty()) "Book Appointment" else "No designs available for this artist's offered complexities",
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = Color.White,
@@ -316,13 +318,16 @@ fun BookButton(artistId: Long, designId: Long, price: Int) {
             disabledContentColor = Color.White.copy(alpha = 0.2f)
         ),
         onClick = {
-            AppNavigator.navigateTo(Screen.BookingDetails(
-                designId = designId,
-                artistId = artistId,
-                price = price
-            ))
+            // Navigate to design catalog in selection mode
+            AppNavigator.navigateTo(
+                Screen.ChooseDesign(
+                    artistId = artist.id,
+                    artistName = artist.name,
+                    startingPrice = artist.startingPrice
+                )
+            )
         },
-        enabled = true,
+        enabled = catalogDesigns.isNotEmpty(),
         modifier = Modifier.fillMaxWidth().height(50.dp),
         shape = RoundedCornerShape(10.dp),
         textStyle = MaterialTheme.typography.titleMedium.copy(
@@ -376,7 +381,7 @@ fun PricingTiersSection(artist: HennaArtist) {
 }
 
 @Composable
-fun GallerySection(artist: HennaArtist, artistDesigns: List<HennaDesign>) {
+fun GallerySection(artist: HennaArtist, catalogDesigns: List<HennaDesign>) {
     DetailSectionTitle("Work done by ${artist.name}")
     Text(
         "(Shared by our customers)",
@@ -386,74 +391,66 @@ fun GallerySection(artist: HennaArtist, artistDesigns: List<HennaDesign>) {
 
     Spacer(value = 12)
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.wrapContentHeight()
-    ) {
-        for (row in 0 until 2) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                for (col in 0 until 3) {
-                    val i = row * 3 + col
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.LightGray)
-                            .clickable {
-                                val design = artistDesigns.getOrNull(i)
-                                if (design != null) {
-                                    val price = artist.pricingTiers[design.complexity]
-                                        ?: artist.startingPrice
-                                    AppNavigator.navigateTo(
-                                        Screen.BookingCreation(
-                                            designId = design.id,
-                                            artistId = artist.id,
-                                            price = price,
-                                            designName = design.name,
-                                            artistName = artist.name,
-                                            complexity = design.complexity.displayName
-                                        )
-                                    )
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val designImageUrl = artistDesigns.getOrNull(i)?.imageUrl ?: ""
-                        if (designImageUrl.isNotBlank()) {
-                            AsyncImage(
-                                model = designImageUrl,
-                                contentDescription = artistDesigns.getOrNull(i)?.name,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            Image(
-                                painter = painterResource(Res.drawable.mehndi_designer_banner),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                        if (i == 5) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color.Black.copy(alpha = 0.7f),
-                                                Color.Black.copy(alpha = 0.7f),
-                                            )
+    if (catalogDesigns.isEmpty()) {
+        Text(
+            text = "No designs available for this artist's offered complexities",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray,
+            modifier = Modifier.padding(vertical = 16.dp)
+        )
+    } else {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.wrapContentHeight()
+        ) {
+            for (row in 0 until 2) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    for (col in 0 until 3) {
+                        val i = row * 3 + col
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.LightGray),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val designImageUrl = catalogDesigns.getOrNull(i)?.imageUrl ?: ""
+                            if (designImageUrl.isNotBlank()) {
+                                AsyncImage(
+                                    model = designImageUrl,
+                                    contentDescription = catalogDesigns.getOrNull(i)?.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(Res.drawable.mehndi_designer_banner),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                            if (i == 5) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                colors = listOf(
+                                                    Color.Black.copy(alpha = 0.7f),
+                                                    Color.Black.copy(alpha = 0.7f),
+                                                )
+                                            ),
+                                            shape = RoundedCornerShape(12.dp)
                                         ),
-                                        shape = RoundedCornerShape(12.dp)
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                ViewAllArrow("View All", textColor = White, iconTint = White)
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    ViewAllArrow("View All", textColor = White, iconTint = White)
+                                }
                             }
                         }
                     }

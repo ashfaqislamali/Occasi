@@ -1,6 +1,8 @@
 package org.occasi.project.presentation.bookingcreation
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,36 +13,60 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import occasi.composeapp.generated.resources.Res
+import occasi.composeapp.generated.resources.mehndi_designer_banner
+import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
 
 private val primary = Color(0xFF962D37)
@@ -155,43 +181,97 @@ private fun ContextHeader(state: BookingCreationState) {
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = state.designName,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1C1B1F)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "by ${state.artistName}",
-                fontSize = 14.sp,
-                color = onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFFF0F0FF)
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Design thumbnail (64×64dp, rounded corners)
+            if (state.designImageUrl.isNotBlank()) {
+                AsyncImage(
+                    model = state.designImageUrl,
+                    contentDescription = "${state.designName} preview",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                )
+            } else {
+                Image(
+                    painter = painterResource(Res.drawable.mehndi_designer_banner),
+                    contentDescription = "Design placeholder",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = state.designName,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1C1B1F)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "by ${state.artistName}",
+                    fontSize = 14.sp,
+                    color = onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFFF0F0FF)
+                    ) {
+                        Text(
+                            text = state.complexity,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF3F51B5),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                    }
                     Text(
-                        text = state.complexity,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF3F51B5),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        text = "₹${state.price}",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = primary
                     )
                 }
-                Text(
-                    text = "₹${state.price}",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = primary
-                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    if (state.designId > 0) {
+                        Text(
+                            text = "View Design",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = primary,
+                            modifier = Modifier.clickable {
+                                AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = state.designId))
+                            }
+                        )
+                    }
+                    if (state.artistId > 0) {
+                        Text(
+                            text = "View Artist Profile",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = primary,
+                            modifier = Modifier.clickable {
+                                AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = state.artistId))
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -210,7 +290,9 @@ private fun StepIndicator(currentStep: BookingStep) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         steps.forEachIndexed { index, label ->
-            val isActive = index <= currentIndex
+            val isCompleted = index < currentIndex
+            val isCurrent = index == currentIndex
+            val isActive = isCompleted || isCurrent
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -218,12 +300,21 @@ private fun StepIndicator(currentStep: BookingStep) {
                     modifier = Modifier.size(28.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Text(
-                            text = "${index + 1}",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isActive) Color.White else onSurfaceVariant
-                        )
+                        if (isCompleted) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = "Step ${index + 1} completed",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        } else {
+                            Text(
+                                text = "${index + 1}",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isActive) Color.White else onSurfaceVariant
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
@@ -240,8 +331,28 @@ private fun StepIndicator(currentStep: BookingStep) {
 
 // --- Step 1: Date/Time ---
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreationViewModel) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    // Compute today's start-of-day millis for disabling past dates
+    val todayMillis = remember {
+        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        today.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+    }
+
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                return utcTimeMillis >= todayMillis
+            }
+        }
+    )
+
+    val timePickerState = rememberTimePickerState()
+
     Column {
         Text(
             text = "When would you like your appointment?",
@@ -251,14 +362,18 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
         )
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Date field — read-only, opens DatePickerDialog on tap
         OutlinedTextField(
             value = state.selectedDate,
-            onValueChange = { viewModel.updateDate(it) },
-            label = { Text("Date (YYYY-MM-DD)") },
-            placeholder = { Text("e.g. 2025-03-15") },
+            onValueChange = {},
+            label = { Text("Date") },
+            placeholder = { Text("Tap to select date") },
             isError = state.dateError != null,
+            readOnly = true,
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { showDatePicker = true }
         )
         if (state.dateError != null) {
             Text(
@@ -271,14 +386,18 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Time field — read-only, opens TimePickerDialog on tap
         OutlinedTextField(
             value = state.selectedTime,
-            onValueChange = { viewModel.updateTime(it) },
-            label = { Text("Time (HH:mm)") },
-            placeholder = { Text("e.g. 14:30") },
+            onValueChange = {},
+            label = { Text("Time") },
+            placeholder = { Text("Tap to select time") },
             isError = state.timeError != null,
+            readOnly = true,
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { showTimePicker = true }
         )
         if (state.timeError != null) {
             Text(
@@ -294,6 +413,65 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
         PrimaryButton(
             text = "Next",
             onClick = { viewModel.validateAndAdvance() }
+        )
+    }
+
+    // --- Date Picker Dialog ---
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val instant = Instant.fromEpochMilliseconds(millis)
+                        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+                        val formatted = "%04d-%02d-%02d".format(
+                            localDate.year,
+                            localDate.monthNumber,
+                            localDate.dayOfMonth
+                        )
+                        viewModel.updateDate(formatted)
+                    }
+                    showDatePicker = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text("Cancel")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    // --- Time Picker Dialog ---
+    if (showTimePicker) {
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            title = { Text("Select Time") },
+            text = {
+                TimePicker(state = timePickerState)
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val formatted = "%02d:%02d".format(
+                        timePickerState.hour,
+                        timePickerState.minute
+                    )
+                    viewModel.updateTime(formatted)
+                    showTimePicker = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text("Cancel")
+                }
+            }
         )
     }
 }
@@ -441,9 +619,34 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                     color = Color(0xFFEEE8E8)
                 )
 
-                SummaryRow("Design", state.designName)
-                SummaryRow("Artist", state.artistName)
-                SummaryRow("Complexity", state.complexity)
+                // Design image + details row
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (state.designImageUrl.isNotBlank()) {
+                        AsyncImage(
+                            model = state.designImageUrl,
+                            contentDescription = "${state.designName} preview",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(Res.drawable.mehndi_designer_banner),
+                            contentDescription = "Design placeholder",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        SummaryRow("Design", state.designName)
+                        SummaryRow("Artist", state.artistName)
+                        SummaryRow("Complexity", state.complexity)
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 

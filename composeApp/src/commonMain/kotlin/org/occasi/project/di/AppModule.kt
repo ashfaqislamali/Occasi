@@ -130,6 +130,7 @@ val appModule = module {
             designName = params[3],
             artistName = params[4],
             complexity = params[5],
+            designImageUrl = params[6],
             createBookingUseCase = get()
         )
     }

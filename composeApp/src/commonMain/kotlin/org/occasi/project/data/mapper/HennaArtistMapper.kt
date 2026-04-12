@@ -16,7 +16,6 @@ fun HennaArtistDto.toDomain(): HennaArtist = HennaArtist(
     startingPrice = startingPrice,
     coverImage = coverImage ?: "",
     isPopular = rating >= 4 && reviews >= 100,
-    designIds = designs.map { it.id },
     portfolioImageUrls = portfolioImages.map { it.imageUrl },
     pricingTiers = pricingTiers.associate { Complexity.fromString(it.complexity) to it.price }
 )

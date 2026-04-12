@@ -94,7 +94,7 @@ fun NavHost() {
             is Screen.BookingCreation -> {
                 val viewModel: BookingCreationViewModel = koinViewModel(
                     key = "booking-creation-${screen.designId}-${screen.artistId}",
-                    parameters = { parametersOf(screen.designId, screen.artistId, screen.price, screen.designName, screen.artistName, screen.complexity) }
+                    parameters = { parametersOf(screen.designId, screen.artistId, screen.price, screen.designName, screen.artistName, screen.complexity, screen.designImageUrl) }
                 )
                 BookingCreationScreen(viewModel = viewModel)
             }
@@ -108,8 +108,24 @@ fun NavHost() {
             is Screen.InvitationCardDetailScreen -> InvitationCardDetailScreen(
                 cardId = screen.cardId
             )
-            is Screen.Onboarding -> OnboardingScreen()
+            is Screen.Onboarding -> {
+                OnboardingScreen(viewModelKey = "onboarding-${screen.sessionId}")
+            }
             is Screen.AllDesigns -> AllDesignsScreen()
+            is Screen.ChooseDesign -> AllDesignsScreen(
+                selectionMode = true,
+                artistId = screen.artistId,
+                artistName = screen.artistName,
+                artistStartingPrice = screen.startingPrice
+            )
+            is Screen.ChooseArtist -> HennaArtistsScreen(
+                selectionMode = true,
+                designId = screen.designId,
+                designName = screen.designName,
+                designComplexity = screen.complexity,
+                designImageUrl = screen.designImageUrl,
+                designPrice = screen.designPrice
+            )
             is Screen.DesignDetailScreen -> DesignDetailScreen(
                 designId = screen.designId
             )
@@ -124,14 +140,16 @@ fun NavHost() {
             is Screen.Profile -> ProfileScreen()
             is Screen.ProfileDetail -> ProfileDetailScreen()
             is Screen.ArtistLogin -> {
-                val viewModel: ArtistLoginViewModel = koinViewModel()
+                val viewModel: ArtistLoginViewModel = koinViewModel(
+                    key = "login-${System.nanoTime()}"
+                )
                 ArtistLoginScreen(
                     viewModel = viewModel,
                     onNavigateToArtistDashboard = {
                         AppNavigator.navigateTo(Screen.ArtistDashboard)
                     },
                     onNavigateToOnboarding = {
-                        AppNavigator.navigateTo(Screen.Onboarding)
+                        AppNavigator.navigateTo(Screen.Onboarding())
                     }
                 )
             }
@@ -170,7 +188,9 @@ fun NavHost() {
                 )
             }
             is Screen.ArtistVerification -> {
-                val viewModel: ArtistVerificationViewModel = koinViewModel()
+                val viewModel: ArtistVerificationViewModel = koinViewModel(
+                    key = "verification-${screen.email}"
+                )
                 ArtistVerificationScreen(
                     fullName = screen.fullName,
                     phone = screen.phone,

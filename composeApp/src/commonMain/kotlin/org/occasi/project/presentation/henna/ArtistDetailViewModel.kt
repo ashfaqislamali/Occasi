@@ -33,7 +33,12 @@ class ArtistDetailViewModel(
                     val allDesigns = hennaDesignRepository.getHennaDesigns()
                         .getOrDefault(emptyList())
 
-                    val artistDesigns = allDesigns.filter { it.id in artist.designIds }
+                    val offeredComplexities = artist.pricingTiers.keys
+                    val catalogDesigns = if (offeredComplexities.isEmpty()) {
+                        emptyList()
+                    } else {
+                        allDesigns.filter { it.complexity in offeredComplexities }
+                    }
 
                     val allArtists = hennaArtistRepository.getHennaArtists()
                         .getOrDefault(emptyList())
@@ -46,7 +51,7 @@ class ArtistDetailViewModel(
 
                     _uiState.value = ArtistDetailUiState.Success(
                         artist = artist,
-                        artistDesigns = artistDesigns,
+                        catalogDesigns = catalogDesigns,
                         similarArtists = similarArtists,
                         portfolioImages = artist.portfolioImageUrls
                     )

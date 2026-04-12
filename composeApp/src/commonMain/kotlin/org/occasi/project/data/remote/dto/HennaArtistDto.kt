@@ -14,7 +14,6 @@ data class HennaArtistDto(
     val reviews: Int,
     val coverImage: String? = null,
     val startingPrice: Int,
-    val designs: List<ArtistDesignDto> = emptyList(),
     val portfolioImages: List<PortfolioImageDto> = emptyList(),
     val pricingTiers: List<ArtistPricingDto> = emptyList()
 )
@@ -23,15 +22,4 @@ data class HennaArtistDto(
 data class PortfolioImageDto(
     val id: Long,
     val imageUrl: String
-)
-
-/**
- * Simplified design DTO for nested designs within artist responses.
- */
-@Serializable
-data class ArtistDesignDto(
-    val id: Long,
-    val name: String? = null,
-    val price: Int,
-    val imageUrl: String? = null
 )

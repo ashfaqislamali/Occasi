@@ -53,7 +53,11 @@ import org.occasi.project.presentation.components.TagSidebar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllDesignsScreen(
-    viewModel: HennaDesignsViewModel = koinViewModel()
+    viewModel: HennaDesignsViewModel = koinViewModel(),
+    selectionMode: Boolean = false,
+    artistId: Long = 0,
+    artistName: String = "",
+    artistStartingPrice: Int = 0
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var likedDesigns by remember { mutableStateOf(setOf<Long>()) }
@@ -65,7 +69,7 @@ fun AllDesignsScreen(
         containerColor = Color.White,
         topBar = {
             AppTopBar(
-                title = "All Designs",
+                title = if (selectionMode) "Choose Your Design" else "All Designs",
                 onBack = { AppNavigator.goBack() }
             )
         }
@@ -150,7 +154,25 @@ fun AllDesignsScreen(
                                                     likedDesigns + design.id
                                                 }
                                             },
-                                            onClick = { AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = design.id)) }
+                                            onClick = {
+                                                if (selectionMode) {
+                                                    // Artist flow: design selected → go to booking
+                                                    AppNavigator.navigateTo(
+                                                        Screen.BookingCreation(
+                                                            designId = design.id,
+                                                            artistId = artistId,
+                                                            price = artistStartingPrice,
+                                                            designName = design.name,
+                                                            artistName = artistName,
+                                                            complexity = design.complexity.displayName,
+                                                            designImageUrl = design.imageUrl
+                                                        )
+                                                    )
+                                                } else {
+                                                    // Browse mode: go to design detail
+                                                    AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = design.id))
+                                                }
+                                            }
                                         )
                                     }
                                 }

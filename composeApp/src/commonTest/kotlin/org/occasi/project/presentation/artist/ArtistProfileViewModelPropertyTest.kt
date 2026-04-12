@@ -65,7 +65,6 @@ class ArtistProfileViewModelPropertyTest {
             startingPrice = random.nextInt(100, 10000),
             coverImage = randomImageUrl(),
             isPopular = random.nextBoolean(),
-            designIds = (0 until random.nextInt(0, 10)).map { random.nextLong(1, 1000) },
             portfolioImageUrls = randomPortfolioImageUrls()
         )
     }

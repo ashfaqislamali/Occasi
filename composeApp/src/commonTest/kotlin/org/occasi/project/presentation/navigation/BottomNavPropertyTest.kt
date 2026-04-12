@@ -49,7 +49,7 @@ class BottomNavPropertyTest {
         ),
         Screen.BookingConfirmation(bookingId = random.nextLong(1, 10000)),
         Screen.InvitationCardDetailScreen(cardId = random.nextLong(1, 10000)),
-        Screen.Onboarding,
+        Screen.Onboarding(),
         Screen.AllDesigns,
         Screen.DesignDetailScreen(designId = random.nextLong(1, 10000)),
         Screen.Otp(phone = "1234567890"),

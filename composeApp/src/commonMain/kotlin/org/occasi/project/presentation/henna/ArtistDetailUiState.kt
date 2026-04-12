@@ -7,7 +7,7 @@ sealed interface ArtistDetailUiState {
     data object Loading : ArtistDetailUiState
     data class Success(
         val artist: HennaArtist,
-        val artistDesigns: List<HennaDesign> = emptyList(),
+        val catalogDesigns: List<HennaDesign> = emptyList(),
         val similarArtists: List<HennaArtist> = emptyList(),
         val portfolioImages: List<String> = emptyList()
     ) : ArtistDetailUiState

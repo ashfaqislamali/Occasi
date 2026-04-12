@@ -10,7 +10,7 @@ sealed class Screen {
     data class BookingDetails(val designId: Long, val artistId: Long, val price: Int) : Screen()
     data class BookingConfirmation(val bookingId: Long) : Screen()
     data class InvitationCardDetailScreen(val cardId: Long) : Screen()
-    data object Onboarding : Screen()
+    data class Onboarding(val sessionId: Long = System.nanoTime()) : Screen()
     data object AllDesigns : Screen()
     data class DesignDetailScreen(val designId: Long) : Screen()
     data class Otp(val phone: String) : Screen()
@@ -27,7 +27,20 @@ sealed class Screen {
         val price: Int,
         val designName: String,
         val artistName: String,
-        val complexity: String
+        val complexity: String,
+        val designImageUrl: String = ""
+    ) : Screen()
+    data class ChooseDesign(
+        val artistId: Long,
+        val artistName: String,
+        val startingPrice: Int
+    ) : Screen()
+    data class ChooseArtist(
+        val designId: Long,
+        val designName: String,
+        val complexity: String,
+        val designImageUrl: String,
+        val designPrice: Int
     ) : Screen()
     data class ArtistVerification(
         val fullName: String,

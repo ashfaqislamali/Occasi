@@ -63,8 +63,6 @@ import org.occasi.project.common.formatAsCount
 import org.occasi.project.common.formatAsPrice
 import org.occasi.project.common.rememberShareAction
 import org.occasi.project.data.remote.dto.ArtistWithPriceDto
-import org.occasi.project.domain.model.Complexity
-import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
@@ -141,7 +139,6 @@ fun DesignDetailScreen(designId: Long) {
                 is DesignDetailUiState.Success -> {
                     DesignDetailContent(
                         design = state.design,
-                        artistsForDesign = state.artistsForDesign,
                         similarDesigns = state.similarDesigns,
                         artistsForComplexity = state.artistsForComplexity
                     )
@@ -167,7 +164,6 @@ fun DesignDetailScreen(designId: Long) {
 @Composable
 private fun DesignDetailContent(
     design: HennaDesign,
-    artistsForDesign: List<HennaArtist>,
     similarDesigns: List<HennaDesign>,
     artistsForComplexity: List<ArtistWithPriceDto> = emptyList()
 ) {
@@ -179,7 +175,7 @@ private fun DesignDetailContent(
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
-            // Cover image with rounded corners
+            // Item 0: Cover image with rounded corners
             item {
                 if (design.imageUrl.isNotBlank()) {
                     AsyncImage(
@@ -204,7 +200,7 @@ private fun DesignDetailContent(
                 }
             }
 
-            // Content below the image
+            // Content
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Spacer(modifier = Modifier.height(16.dp))
@@ -215,16 +211,15 @@ private fun DesignDetailContent(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     DesignBookButton(
-                        designId = design.id,
-                        artistId = artistsForDesign.firstOrNull()?.id ?: 0L,
-                        price = design.price
+                        design = design,
+                        artistsForComplexity = artistsForComplexity
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     DesignSpecsSection(design = design)
                     Spacer(modifier = Modifier.height(24.dp))
                     DesignGallerySection(imageUrl = design.imageUrl)
                     Spacer(modifier = Modifier.height(24.dp))
-                    ArtistsForDesignSection(design = design, artists = artistsForDesign)
+                    ArtistsForDesignSection(design = design, artists = artistsForComplexity)
                     Spacer(modifier = Modifier.height(24.dp))
                     SimilarDesignsSection(designs = similarDesigns)
                     Spacer(modifier = Modifier.height(16.dp))
@@ -329,21 +324,31 @@ private fun ComplexityBadge(complexity: String) {
 }
 
 @Composable
-private fun DesignBookButton(designId: Long, artistId: Long, price: Int) {
-    PrimaryButton(
-        text = "Book This Design",
-        onClick = {
-            AppNavigator.navigateTo(Screen.BookingDetails(
-                designId = designId,
-                artistId = artistId,
-                price = price
-            ))
-        },
-        enabled = true,
-        modifier = Modifier.fillMaxWidth().height(50.dp),
-        shape = RoundedCornerShape(10.dp),
-        textStyle = MaterialTheme.typography.titleMedium.copy(color = Color.White)
-    )
+private fun DesignBookButton(
+    design: HennaDesign,
+    artistsForComplexity: List<ArtistWithPriceDto>
+) {
+    Column {
+        PrimaryButton(
+            text = if (artistsForComplexity.isNotEmpty()) "Book This Design" else "No artists available for this complexity",
+            onClick = {
+                // Navigate to artist list in selection mode
+                AppNavigator.navigateTo(
+                    Screen.ChooseArtist(
+                        designId = design.id,
+                        designName = design.name,
+                        complexity = design.complexity.displayName,
+                        designImageUrl = design.imageUrl,
+                        designPrice = design.price
+                    )
+                )
+            },
+            enabled = artistsForComplexity.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+            shape = RoundedCornerShape(10.dp),
+            textStyle = MaterialTheme.typography.titleMedium.copy(color = Color.White)
+        )
+    }
 }
 
 @Composable
@@ -448,7 +453,7 @@ private fun DesignGallerySection(imageUrl: String) {
 }
 
 @Composable
-private fun ArtistsForDesignSection(design: HennaDesign, artists: List<HennaArtist>) {
+private fun ArtistsForDesignSection(design: HennaDesign, artists: List<ArtistWithPriceDto>) {
     DetailSectionTitle("Artists Who Create This Design")
     Spacer(modifier = Modifier.height(12.dp))
 
@@ -467,15 +472,15 @@ private fun ArtistsForDesignSection(design: HennaDesign, artists: List<HennaArti
                     .fillMaxWidth()
                     .padding(vertical = 6.dp)
                     .clickable {
-                        val price = artist.pricingTiers[design.complexity] ?: design.price
                         AppNavigator.navigateTo(
                             Screen.BookingCreation(
                                 designId = design.id,
-                                artistId = artist.id,
-                                price = price,
+                                artistId = artist.artistId,
+                                price = artist.priceForComplexity,
                                 designName = design.name,
-                                artistName = artist.name,
-                                complexity = design.complexity.displayName
+                                artistName = artist.artistName,
+                                complexity = design.complexity.displayName,
+                                designImageUrl = design.imageUrl
                             )
                         )
                     }
@@ -492,17 +497,17 @@ private fun ArtistsForDesignSection(design: HennaDesign, artists: List<HennaArti
                             .background(Color(0xFFE0E0E0)),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (artist.coverImage.isNotEmpty()) {
+                        if (!artist.coverImage.isNullOrEmpty()) {
                             SmartImage(
                                 data = artist.coverImage,
-                                contentDescription = artist.name,
+                                contentDescription = artist.artistName,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
                             Image(
                                 painter = painterResource(Res.drawable.mehndi_designer_banner),
-                                contentDescription = artist.name,
+                                contentDescription = artist.artistName,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -513,7 +518,7 @@ private fun ArtistsForDesignSection(design: HennaDesign, artists: List<HennaArti
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = artist.name,
+                            text = artist.artistName,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                             color = Black
                         )
@@ -535,7 +540,7 @@ private fun ArtistsForDesignSection(design: HennaDesign, artists: List<HennaArti
                     }
 
                     Text(
-                        text = artist.startingPrice.formatAsPrice(),
+                        text = artist.priceForComplexity.formatAsPrice(),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF962D37)
                     )

@@ -21,6 +21,7 @@ class BookingCreationViewModel(
     designName: String,
     artistName: String,
     complexity: String,
+    designImageUrl: String = "",
     private val createBookingUseCase: CreateBookingUseCase
 ) : ViewModel() {
 
@@ -31,7 +32,8 @@ class BookingCreationViewModel(
             price = price,
             designName = designName,
             artistName = artistName,
-            complexity = complexity
+            complexity = complexity,
+            designImageUrl = designImageUrl
         )
     )
     val state: StateFlow<BookingCreationState> = _state.asStateFlow()

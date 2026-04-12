@@ -2,7 +2,6 @@ package org.occasi.project.data.repository
 
 import org.occasi.project.data.mapper.toDomain
 import org.occasi.project.data.remote.dto.HennaArtistDto
-import org.occasi.project.data.remote.dto.ArtistDesignDto
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,7 +35,6 @@ class HennaArtistRepositoryPropertyTest {
         val reviews = random.nextInt(0, 10000)
         val coverImage = if (random.nextBoolean()) "https://example.com/${generateRandomString(5, 20)}.jpg" else null
         val startingPrice = random.nextInt(100, 50000)
-        val designs = List(random.nextInt(0, 5)) { generateRandomDesignDto() }
 
         return HennaArtistDto(
             id = id,
@@ -48,17 +46,7 @@ class HennaArtistRepositoryPropertyTest {
             rating = rating,
             reviews = reviews,
             coverImage = coverImage,
-            startingPrice = startingPrice,
-            designs = designs
-        )
-    }
-
-    private fun generateRandomDesignDto(): ArtistDesignDto {
-        return ArtistDesignDto(
-            id = random.nextLong(1, Long.MAX_VALUE),
-            name = if (random.nextBoolean()) generateRandomString(5, 30) else null,
-            price = random.nextInt(100, 10000),
-            imageUrl = if (random.nextBoolean()) "https://example.com/${generateRandomString(5, 20)}.jpg" else null
+            startingPrice = startingPrice
         )
     }
 

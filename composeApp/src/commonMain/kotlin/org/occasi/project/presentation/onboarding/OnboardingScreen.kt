@@ -50,8 +50,8 @@ import org.occasi.project.presentation.onboarding.components.PortfolioImageGrid
 import org.occasi.project.theme.primary
 
 @Composable
-fun OnboardingScreen() {
-    val viewModel: OnboardingViewModel = koinViewModel()
+fun OnboardingScreen(viewModelKey: String = "onboarding") {
+    val viewModel: OnboardingViewModel = koinViewModel(key = viewModelKey)
     val state by viewModel.state.collectAsState()
 
     val pickPortfolioImage = rememberImagePicker(onImagePicked = { base64: String? ->
