@@ -18,7 +18,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 2 | Booking Flow & Payments | Critical | ✅ Complete | `booking-flow-payments/` |
 | 3 | Navigation Menu & Order Management | Critical | ✅ Complete | `navigation-order-management/` |
 | 4 | Artist Onboarding & Dashboard | High | ✅ Complete | `artist-dashboard-panel/` |
-| 5 | Booking UI Improvements | High | 📋 Planned | — |
+| 5 | Booking UI Improvements | High | ✅ Complete | `booking-ui-improvements/` |
 | 6 | Image Handling | High | 📋 Planned | — |
 | 7 | Error Handling & Crash Reporting | Medium | 📋 Planned | — |
 | 8 | Input Validations | Medium | 📋 Planned | — |
@@ -62,10 +62,12 @@ Complete artist registration backend endpoint, image upload for design portfolio
 
 ---
 
-### 5. Booking UI Improvements 📋
-Redesign the 3-step booking flow (date/time picker, user details form, payment summary). Make fields editable and connected to state. Pass booking context (design, artist, price) into the screen.
+### 5. Booking UI Improvements ✅
+Redesign the 3-step booking flow (date/time picker, user details form, payment summary). Decouple designs from artists (platform-owned catalog). Two booking entry flows: Artist → Choose Design → Book, and Design → Choose Artist → Book. Material3 date/time pickers, design image preview, step indicator checkmarks, validation UX improvements, View Artist/Design links on booking screen.
 
-**What is wrong:** DateTimeStep calendar is basic. UserDetailsStep has hardcoded values. PaymentStep summary is hardcoded. No validation on any step. No back navigation between steps.
+**What was wrong:** DateTimeStep calendar was basic text input. Designs were incorrectly linked to artists via artist_id FK. BookButton navigated with designId=0. Gallery images incorrectly navigated to booking. No proper design/artist selection flow.
+
+**Spec:** `Occasi/.kiro/specs/booking-ui-improvements/`
 
 ---
 
