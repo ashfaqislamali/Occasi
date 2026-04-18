@@ -19,7 +19,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 3 | Navigation Menu & Order Management | Critical | ✅ Complete | `navigation-order-management/` |
 | 4 | Artist Onboarding & Dashboard | High | ✅ Complete | `artist-dashboard-panel/` |
 | 5 | Booking UI Improvements | High | ✅ Complete | `booking-ui-improvements/` |
-| 6 | Image Handling | High | 🔧 Spec Ready | `image-handling/` |
+| 6 | Image Handling | High | ✅ Complete | `image-handling/` |
 | 7 | Error Handling & Crash Reporting | Medium | 📋 Planned | — |
 | 8 | Input Validations | Medium | 📋 Planned | — |
 | 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
@@ -71,10 +71,14 @@ Redesign the 3-step booking flow (date/time picker, user details form, payment s
 
 ---
 
-### 6. Image Handling 📋
-Image upload from device (camera/gallery), image compression before upload, cloud storage service (S3/Firebase), image URL generation, proper image caching strategy.
+### 6. Image Handling ✅
+Image upload from device (camera/gallery), image compression before upload, cloud storage service (AWS S3), image URL generation, proper image caching strategy.
 
-**What is wrong:** No image upload capability anywhere. Artist onboarding can select images but can't upload them. All images are URLs from picsum.photos (placeholder service).
+**What was wrong:** No image upload capability anywhere. Artist onboarding could select images but couldn't upload them. All images were URLs from picsum.photos (placeholder service).
+
+**What was done:** Multipart upload endpoint (`POST /api/images/upload`) with size/format validation, AWS S3 storage service (replacing initial Firebase attempt — Blaze plan required), KMP expect/actual `ImageCompressor` (Android: Bitmap, iOS: UIImage) for client-side JPEG compression to ≤1 MB, Ktor multipart upload with progress tracking, sequential upload orchestration in `OnboardingViewModel`, `ImageUploadHint` composable, 10 property-based tests covering all correctness properties. S3 is disabled by default (`aws.s3.enabled=false`) until AWS credentials are configured.
+
+**Spec:** `Occasi/.kiro/specs/image-handling/`
 
 ---
 
