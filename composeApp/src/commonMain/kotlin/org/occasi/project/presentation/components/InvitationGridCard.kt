@@ -8,15 +8,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,9 +43,10 @@ import org.occasi.project.domain.model.InvitationCard
 
 /**
  * Grid card for displaying an invitation card in a 2-column grid layout.
- * Shows AsyncImage, price badge, card name, tag chips, and toggleable favorite icon.
+ * Shows AsyncImage, price badge, card name, averageRating (or "No ratings yet"),
+ * tag chips, and toggleable favorite icon.
  *
- * Requirements: 11.2, 11.3, 11.4, 11.5, 11.6
+ * Requirements: 12.1, 12.2, 12.3, 12.4
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -57,6 +62,7 @@ fun InvitationGridCard(
     val onBackground = Color(0xFF221919)
     val onSurfaceVariant = Color(0xFF524343)
     val priceTagColor = Color(0xFFFFB703)
+    val starColor = Color(0xFFFFC107)
 
     Card(
         modifier = modifier,
@@ -134,6 +140,35 @@ fun InvitationGridCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+
+                // Rating display
+                if (card.reviewCount > 0) {
+                    Row(
+                        modifier = Modifier.padding(top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Star,
+                            contentDescription = "Rating",
+                            tint = starColor,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = String.format("%.1f", card.averageRating),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = onSurfaceVariant
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "No ratings yet",
+                        fontSize = 11.sp,
+                        color = onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
 
                 // Tag Chips
                 if (card.tags.isNotEmpty()) {

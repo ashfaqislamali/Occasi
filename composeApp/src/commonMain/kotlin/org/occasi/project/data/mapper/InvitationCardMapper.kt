@@ -9,21 +9,20 @@ import org.occasi.project.domain.model.*
  */
 fun InvitationCardDto.toDomain(): InvitationCard = InvitationCard(
     id = id,
-    imageUrl = imageUrl,
-    price = price,
-    priceRange = PriceRange.valueOf(priceRange),
-    width = width,
-    height = height,
-    paperType = PaperType.valueOf(paperType),
-    paperWeight = paperWeight,
-    material = CardMaterial.valueOf(material),
-    printQuality = PrintQuality.valueOf(printQuality),
-    tags = tags.parseTags(),
     name = name,
     description = description,
-    isCustomizable = isCustomizable,
+    imageUrl = imageUrl,
+    price = price,
+    finish = Finish.valueOf(finish),
+    printType = PrintType.valueOf(printType),
+    availableSizes = size.split(",").map { it.trim() }.filter { it.isNotEmpty() },
+    material = CardMaterial.valueOf(material),
+    paperWeight = paperWeight,
     minOrderQuantity = minOrderQuantity,
-    numberOfOrders = numberOfOrders
+    tags = tags.parseTags(),
+    numberOfOrders = numberOfOrders,
+    averageRating = averageRating,
+    reviewCount = reviewCount
 )
 
 /**

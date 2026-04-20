@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import org.occasi.project.common.filterItems
 import org.occasi.project.common.sortItems
 import org.occasi.project.domain.model.InvitationCard
-import org.occasi.project.domain.model.PriceRange
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.presentation.components.SortOption
@@ -136,26 +135,5 @@ class InvitationCardsViewModel(
 
     fun onSortSelected(sort: SortOption) {
         _sortOption.value = sort
-    }
-
-    /**
-     * Groups cards by price range.
-     * Returns sections for Under ₹100, ₹100-₹200, and ₹200+ cards.
-     */
-    fun getCardsByPriceRange(cards: List<InvitationCard>): List<CardSection> {
-        return listOf(
-            CardSection(
-                title = PriceRange.UNDER_100.displayName,
-                cards = cards.filter { it.priceRange == PriceRange.UNDER_100 }
-            ),
-            CardSection(
-                title = PriceRange.RANGE_100_200.displayName,
-                cards = cards.filter { it.priceRange == PriceRange.RANGE_100_200 }
-            ),
-            CardSection(
-                title = PriceRange.ABOVE_200.displayName,
-                cards = cards.filter { it.priceRange == PriceRange.ABOVE_200 }
-            )
-        ).filter { it.cards.isNotEmpty() }
     }
 }

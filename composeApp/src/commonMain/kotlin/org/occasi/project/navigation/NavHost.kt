@@ -39,6 +39,14 @@ import org.occasi.project.presentation.artist.ArtistVerificationScreen
 import org.occasi.project.presentation.artist.ArtistVerificationViewModel
 import org.occasi.project.presentation.bookingdetail.BookingDetailScreen
 import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
+import org.occasi.project.presentation.cardorder.CardOrderScreen
+import org.occasi.project.presentation.cardorder.CardOrderViewModel
+import org.occasi.project.presentation.writereview.WriteReviewScreen
+import org.occasi.project.presentation.writereview.WriteReviewViewModel
+import org.occasi.project.presentation.orderhistory.CardOrderHistoryScreen
+import org.occasi.project.presentation.orderhistory.CardOrderHistoryViewModel
+import org.occasi.project.presentation.orderdetail.CardOrderDetailScreen
+import org.occasi.project.presentation.orderdetail.CardOrderDetailViewModel
 import org.occasi.project.presentation.myservices.MyServicesScreen
 import org.occasi.project.presentation.profile.ProfileDetailScreen
 import org.occasi.project.presentation.profile.ProfileScreen
@@ -209,6 +217,33 @@ fun NavHost() {
                         AppNavigator.navigateTo(Screen.ArtistDashboard)
                     }
                 )
+            }
+            is Screen.CardOrder -> {
+                val viewModel: CardOrderViewModel = koinViewModel(
+                    key = "card-order-${screen.cardId}-${screen.isSample}-${System.nanoTime()}",
+                    parameters = { parametersOf(screen.cardId, screen.cardName, screen.price, screen.minQty, screen.isSample, screen.availableSizes) }
+                )
+                CardOrderScreen(viewModel = viewModel)
+            }
+            is Screen.WriteReview -> {
+                val viewModel: WriteReviewViewModel = koinViewModel(
+                    key = "write-review-${screen.cardId}-${screen.orderId}",
+                    parameters = { parametersOf(screen.cardId, screen.orderId) }
+                )
+                WriteReviewScreen(viewModel = viewModel)
+            }
+            is Screen.CardOrderHistory -> {
+                val viewModel: CardOrderHistoryViewModel = koinViewModel(
+                    key = "card-order-history"
+                )
+                CardOrderHistoryScreen(viewModel = viewModel)
+            }
+            is Screen.CardOrderDetail -> {
+                val viewModel: CardOrderDetailViewModel = koinViewModel(
+                    key = "card-order-detail-${screen.orderId}",
+                    parameters = { parametersOf(screen.orderId) }
+                )
+                CardOrderDetailScreen(viewModel = viewModel)
             }
         }
     }

@@ -8,8 +8,10 @@ import org.occasi.project.data.remote.dto.GoogleSignInRequestDto
 import org.occasi.project.data.remote.dto.LogoutRequestDto
 import org.occasi.project.data.remote.dto.MessageResponseDto
 import org.occasi.project.data.remote.dto.RefreshTokenRequestDto
+import org.occasi.project.data.remote.dto.SendEmailOtpRequestDto
 import org.occasi.project.data.remote.dto.SendOtpRequestDto
 import org.occasi.project.data.remote.dto.TokenResponseDto
+import org.occasi.project.data.remote.dto.VerifyEmailOtpRequestDto
 import org.occasi.project.data.remote.dto.VerifyOtpRequestDto
 import org.occasi.project.domain.repository.AuthRepository
 
@@ -43,6 +45,42 @@ class AuthRepositoryImpl(
             tokenStore.saveUserEmail(response.user.email)
             tokenStore.saveUserPhone(response.user.mobileNumber)
             Result.success(AuthTokens(response.accessToken, response.refreshToken))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun verifyPhoneOnly(phone: String, otp: String): Result<Unit> {
+        return try {
+            apiClient.post<VerifyOtpRequestDto, MessageResponseDto>(
+                "auth/verify-phone",
+                VerifyOtpRequestDto(phone = phone, otp = otp)
+            )
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun sendEmailOtp(email: String): Result<Unit> {
+        return try {
+            apiClient.post<SendEmailOtpRequestDto, MessageResponseDto>(
+                "auth/send-email-otp",
+                SendEmailOtpRequestDto(email = email)
+            )
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun verifyEmailOnly(email: String, otp: String): Result<Unit> {
+        return try {
+            apiClient.post<VerifyEmailOtpRequestDto, MessageResponseDto>(
+                "auth/verify-email",
+                VerifyEmailOtpRequestDto(email = email, otp = otp)
+            )
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }

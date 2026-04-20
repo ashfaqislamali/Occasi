@@ -3,6 +3,7 @@ package org.occasi.project.data.repository
 import org.occasi.project.data.mapper.toDomain
 import org.occasi.project.data.remote.ApiClient
 import org.occasi.project.data.remote.dto.RegisterUserRequest
+import org.occasi.project.data.remote.dto.UpdateProfileRequestDto
 import org.occasi.project.data.remote.dto.UserDto
 import org.occasi.project.domain.model.User
 import org.occasi.project.domain.repository.UserRepository
@@ -38,6 +39,16 @@ class UserRepositoryImpl(
                 email = ""
             )
             val userDto: UserDto = apiClient.post("users", request)
+            Result.success(userDto.toDomain())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun updateProfile(userId: Long, name: String?, email: String?, phone: String?): Result<User> {
+        return try {
+            val request = UpdateProfileRequestDto(name = name, email = email, mobileNumber = phone)
+            val userDto: UserDto = apiClient.patch("users/$userId/profile", request)
             Result.success(userDto.toDomain())
         } catch (e: Exception) {
             Result.failure(e)

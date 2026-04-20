@@ -9,19 +9,18 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class InvitationCardDto(
     val id: Long,
-    val imageUrl: String,
-    val price: Int,
-    val priceRange: String,        // "UNDER_100", "RANGE_100_200", "ABOVE_200"
-    val width: Double,
-    val height: Double,
-    val paperType: String,         // "MATTE", "GLOSSY", "TEXTURED", "HANDMADE", "RECYCLED"
-    val paperWeight: Int,
-    val material: String,          // "CARDSTOCK", "COTTON", "VELVET", "ACRYLIC", "WOOD"
-    val printQuality: String,      // "STANDARD", "PREMIUM", "LUXURY"
-    val tags: String = "",            // Comma-separated tags e.g. "WEDDING,ELEGANT"
     val name: String,
     val description: String? = null,
-    val isCustomizable: Boolean = false,
+    val imageUrl: String,
+    val price: Int,
+    val finish: String,
+    val printType: String,
+    val size: String,
+    val material: String,
+    val paperWeight: Int,
     val minOrderQuantity: Int = 1,
-    val numberOfOrders: Int = 0
+    val tags: String = "",
+    val numberOfOrders: Int = 0,
+    val averageRating: Double = 0.0,
+    val reviewCount: Int = 0
 )

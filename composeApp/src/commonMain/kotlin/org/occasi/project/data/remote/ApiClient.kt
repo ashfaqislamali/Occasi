@@ -7,6 +7,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.plugin
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -125,6 +126,13 @@ class ApiClient(
 
     suspend inline fun <reified T, reified R> post(endpoint: String, body: T): R {
         return client.post("$BASE_URL/$endpoint") {
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }.body()
+    }
+
+    suspend inline fun <reified T, reified R> patch(endpoint: String, body: T): R {
+        return client.patch("$BASE_URL/$endpoint") {
             contentType(ContentType.Application.Json)
             setBody(body)
         }.body()

@@ -6,6 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.occasi.project.data.local.TokenStore
+import org.occasi.project.data.mapper.toCardReviews
+import org.occasi.project.data.remote.CardOrderApiService
+import org.occasi.project.data.remote.CardReviewApiService
 import org.occasi.project.domain.model.InvitationCard
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.usecase.GetInvitationCardByIdUseCase
@@ -13,7 +17,10 @@ import org.occasi.project.domain.usecase.GetInvitationCardByIdUseCase
 class InvitationCardDetailViewModel(
     private val cardId: Long,
     private val getCardByIdUseCase: GetInvitationCardByIdUseCase,
-    private val invitationCardsRepository: InvitationCardsRepository
+    private val invitationCardsRepository: InvitationCardsRepository,
+    private val cardReviewApiService: CardReviewApiService,
+    private val cardOrderApiService: CardOrderApiService,
+    private val tokenStore: TokenStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<InvitationCardDetailUiState>(InvitationCardDetailUiState.Loading)
@@ -36,14 +43,56 @@ class InvitationCardDetailViewModel(
 
                     _uiState.value = InvitationCardDetailUiState.Success(
                         card = card,
-                        similarCards = similarCards
+                        similarCards = similarCards,
+                        reviewsLoading = true,
+                        hasSampleOrder = false
                     )
+
+                    // Load reviews and sample order status in parallel
+                    loadReviews()
+                    checkSampleOrderStatus()
                 }
                 .onFailure { error ->
                     _uiState.value = InvitationCardDetailUiState.Error(
                         error.message ?: "Failed to load card details. Please try again."
                     )
                 }
+        }
+    }
+
+    private fun loadReviews() {
+        viewModelScope.launch {
+            try {
+                val reviewDtos = cardReviewApiService.getReviewsForCard(cardId)
+                val reviews = reviewDtos.toCardReviews()
+                val current = _uiState.value
+                if (current is InvitationCardDetailUiState.Success) {
+                    _uiState.value = current.copy(
+                        reviews = reviews,
+                        reviewsLoading = false
+                    )
+                }
+            } catch (_: Exception) {
+                val current = _uiState.value
+                if (current is InvitationCardDetailUiState.Success) {
+                    _uiState.value = current.copy(reviewsLoading = false)
+                }
+            }
+        }
+    }
+
+    private fun checkSampleOrderStatus() {
+        viewModelScope.launch {
+            try {
+                val customerId = tokenStore.getUserId() ?: return@launch
+                val hasSample = cardOrderApiService.hasSampleOrder(cardId, customerId)
+                val current = _uiState.value
+                if (current is InvitationCardDetailUiState.Success) {
+                    _uiState.value = current.copy(hasSampleOrder = hasSample)
+                }
+            } catch (_: Exception) {
+                // If check fails, leave as false (allow ordering)
+            }
         }
     }
 
@@ -58,7 +107,7 @@ class InvitationCardDetailViewModel(
             limit: Int = 10
         ): List<InvitationCard> {
             return allCards
-                .filter { it.id != currentCard.id && it.priceRange == currentCard.priceRange }
+                .filter { it.id != currentCard.id && it.material == currentCard.material }
                 .take(limit)
         }
     }

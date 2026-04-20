@@ -1,6 +1,5 @@
 package org.occasi.project.domain.model
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -10,68 +9,52 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class InvitationCard(
     val id: Long,
-    val imageUrl: String,
-    val price: Int,
-    val priceRange: PriceRange,
-
-    // Card Physical Properties
-    val width: Double,
-    val height: Double,
-    val paperType: PaperType,
-    val paperWeight: Int,
-    val material: CardMaterial,
-    val printQuality: PrintQuality,
-
-    // Tags
-    val tags: List<String> = emptyList(),
-
-    // Additional Details
     val name: String,
     val description: String? = null,
-    val isCustomizable: Boolean = false,
+    val imageUrl: String,
+    val price: Int,
+    val finish: Finish,
+    val printType: PrintType,
+    val availableSizes: List<String> = emptyList(),
+    val material: CardMaterial,
+    val paperWeight: Int,
     val minOrderQuantity: Int = 1,
-    val numberOfOrders: Int = 0
+    val tags: List<String> = emptyList(),
+    val numberOfOrders: Int = 0,
+    val averageRating: Double = 0.0,
+    val reviewCount: Int = 0
 )
 
 @Serializable
-enum class PriceRange {
-    @SerialName("UNDER_100") UNDER_100,
-    @SerialName("RANGE_100_200") RANGE_100_200,
-    @SerialName("ABOVE_200") ABOVE_200;
-
-    val displayName: String
-        get() = when (this) {
-            UNDER_100 -> "Under ₹100"
-            RANGE_100_200 -> "₹100 - ₹200"
-            ABOVE_200 -> "₹200+"
-        }
-}
-
-@Serializable
-enum class PaperType {
-    @SerialName("MATTE") MATTE,
-    @SerialName("GLOSSY") GLOSSY,
-    @SerialName("TEXTURED") TEXTURED,
-    @SerialName("HANDMADE") HANDMADE,
-    @SerialName("RECYCLED") RECYCLED;
+enum class Finish {
+    MATTE, GLOSSY, TEXTURED, EMBOSSED, FOIL_STAMPED;
 
     val displayName: String
         get() = when (this) {
             MATTE -> "Matte"
             GLOSSY -> "Glossy"
             TEXTURED -> "Textured"
-            HANDMADE -> "Handmade"
-            RECYCLED -> "Recycled"
+            EMBOSSED -> "Embossed"
+            FOIL_STAMPED -> "Foil Stamped"
+        }
+}
+
+@Serializable
+enum class PrintType {
+    DIGITAL, OFFSET, SCREEN_PRINT, LETTERPRESS;
+
+    val displayName: String
+        get() = when (this) {
+            DIGITAL -> "Digital"
+            OFFSET -> "Offset"
+            SCREEN_PRINT -> "Screen Print"
+            LETTERPRESS -> "Letterpress"
         }
 }
 
 @Serializable
 enum class CardMaterial {
-    @SerialName("CARDSTOCK") CARDSTOCK,
-    @SerialName("COTTON") COTTON,
-    @SerialName("VELVET") VELVET,
-    @SerialName("ACRYLIC") ACRYLIC,
-    @SerialName("WOOD") WOOD;
+    CARDSTOCK, COTTON, VELVET, ACRYLIC, WOOD;
 
     val displayName: String
         get() = when (this) {
@@ -80,19 +63,5 @@ enum class CardMaterial {
             VELVET -> "Velvet"
             ACRYLIC -> "Acrylic"
             WOOD -> "Wood"
-        }
-}
-
-@Serializable
-enum class PrintQuality {
-    @SerialName("STANDARD") STANDARD,
-    @SerialName("PREMIUM") PREMIUM,
-    @SerialName("LUXURY") LUXURY;
-
-    val displayName: String
-        get() = when (this) {
-            STANDARD -> "Standard"
-            PREMIUM -> "Premium"
-            LUXURY -> "Luxury"
         }
 }

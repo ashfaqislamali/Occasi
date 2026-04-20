@@ -16,3 +16,10 @@ data class RegisterUserRequest(
     val email: String,
     val mobileNumber: String
 )
+
+@Serializable
+data class UpdateProfileRequestDto(
+    val name: String? = null,
+    val email: String? = null,
+    val mobileNumber: String? = null
+)

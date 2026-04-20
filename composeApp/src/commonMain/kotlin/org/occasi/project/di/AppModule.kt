@@ -6,6 +6,10 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.CardOrderApiService
+import org.occasi.project.data.remote.CardOrderApiServiceImpl
+import org.occasi.project.data.remote.CardReviewApiService
+import org.occasi.project.data.remote.CardReviewApiServiceImpl
 import org.occasi.project.data.remote.InvitationCardsApiService
 import org.occasi.project.data.remote.InvitationCardsApiServiceImpl
 import org.occasi.project.data.repository.ArtistAuthRepositoryImpl
@@ -52,6 +56,10 @@ import org.occasi.project.presentation.artist.ArtistVerificationViewModel
 import org.occasi.project.presentation.bookingcreation.BookingCreationViewModel
 import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
 import org.occasi.project.presentation.bookingdetails.BookingViewModel
+import org.occasi.project.presentation.cardorder.CardOrderViewModel
+import org.occasi.project.presentation.writereview.WriteReviewViewModel
+import org.occasi.project.presentation.orderhistory.CardOrderHistoryViewModel
+import org.occasi.project.presentation.orderdetail.CardOrderDetailViewModel
 import org.occasi.project.presentation.designs.DesignDetailViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.henna.ArtistDetailViewModel
@@ -73,6 +81,8 @@ val appModule = module {
 
     // API Services
     single<InvitationCardsApiService> { InvitationCardsApiServiceImpl(get()) }
+    single<CardOrderApiService> { CardOrderApiServiceImpl(get()) }
+    single<CardReviewApiService> { CardReviewApiServiceImpl(get()) }
 
     // Repositories
     singleOf(::UserRepositoryImpl) bind UserRepository::class
@@ -125,7 +135,7 @@ val appModule = module {
     viewModel { (phone: String) -> OtpViewModel(get(), get()) }
     viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
     viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }
-    viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get()) }
+    viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get(), get(), get(), get()) }
     viewModel { (designId: Long, artistId: Long, price: Int) ->
         BookingViewModel(designId, artistId, price, get(), get())
     }
@@ -139,6 +149,34 @@ val appModule = module {
             complexity = params[5],
             designImageUrl = params[6],
             createBookingUseCase = get()
+        )
+    }
+    viewModel { params ->
+        CardOrderViewModel(
+            cardId = params[0],
+            cardName = params[1],
+            price = params[2],
+            minQty = params[3],
+            isSample = params[4],
+            availableSizes = params[5],
+            cardOrderApiService = get(),
+            tokenStore = get(),
+            userRepository = get(),
+            authRepository = get()
+        )
+    }
+    viewModel { params ->
+        WriteReviewViewModel(
+            cardId = params[0],
+            orderId = params[1],
+            cardReviewApiService = get()
+        )
+    }
+    viewModel { CardOrderHistoryViewModel(get(), get()) }
+    viewModel { params ->
+        CardOrderDetailViewModel(
+            orderId = params[0],
+            cardOrderApiService = get()
         )
     }
 }

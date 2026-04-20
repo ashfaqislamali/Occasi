@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -33,6 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,28 +43,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.invitation_card
-import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.occasi.project.common.formatAsPrice
 import org.occasi.project.common.rememberShareAction
+import org.occasi.project.domain.model.CardReview
 import org.occasi.project.domain.model.InvitationCard
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.DetailSectionTitle
 import org.occasi.project.presentation.components.PrimaryButton
-import org.occasi.project.presentation.henna.ViewAllArrow
 import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
@@ -132,7 +133,10 @@ fun InvitationCardDetailScreen(cardId: Long) {
                 is InvitationCardDetailUiState.Success -> {
                     InvitationCardDetailContent(
                         card = state.card,
-                        similarCards = state.similarCards
+                        similarCards = state.similarCards,
+                        reviews = state.reviews,
+                        reviewsLoading = state.reviewsLoading,
+                        hasSampleOrder = state.hasSampleOrder
                     )
                 }
             }
@@ -156,7 +160,10 @@ fun InvitationCardDetailScreen(cardId: Long) {
 @Composable
 private fun InvitationCardDetailContent(
     card: InvitationCard,
-    similarCards: List<InvitationCard>
+    similarCards: List<InvitationCard>,
+    reviews: List<CardReview>,
+    reviewsLoading: Boolean,
+    hasSampleOrder: Boolean
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val maxImageHeight = maxHeight * 0.8f
@@ -212,11 +219,55 @@ private fun InvitationCardDetailContent(
                         color = Color.Gray
                     )
 
+                    // Average rating and review count
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = Color(0xFFFFC107),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        if (card.reviewCount > 0) {
+                            Text(
+                                text = "${((card.averageRating * 10).toInt() / 10.0)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Black
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = "(${card.reviewCount} ${if (card.reviewCount == 1) "review" else "reviews"})",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+                        } else {
+                            Text(
+                                text = "No ratings yet",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+                        }
+                    }
+
                     Spacer(Modifier.height(16.dp))
 
+                    // Order This Card button
                     PrimaryButton(
                         text = "Order This Card",
-                        onClick = { /* Handle order click */ },
+                        onClick = {
+                            AppNavigator.navigateTo(
+                                Screen.CardOrder(
+                                    cardId = card.id,
+                                    cardName = card.name,
+                                    price = card.price,
+                                    minQty = card.minOrderQuantity,
+                                    isSample = false,
+                                    availableSizes = card.availableSizes
+                                )
+                            )
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
@@ -224,7 +275,61 @@ private fun InvitationCardDetailContent(
                         textStyle = MaterialTheme.typography.titleMedium.copy(color = Color.White)
                     )
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(8.dp))
+
+                    // Order Sample button
+                    OutlinedButton(
+                        onClick = {
+                            if (!hasSampleOrder) {
+                                AppNavigator.navigateTo(
+                                    Screen.CardOrder(
+                                        cardId = card.id,
+                                        cardName = card.name,
+                                        price = card.price,
+                                        minQty = 1,
+                                        isSample = true,
+                                        availableSizes = card.availableSizes
+                                    )
+                                )
+                            }
+                        },
+                        enabled = !hasSampleOrder,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xFF962D37),
+                            disabledContentColor = Color.Gray
+                        )
+                    ) {
+                        Text(
+                            text = if (hasSampleOrder) "Sample Ordered" else "Order Sample",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    // Same-day delivery messaging for sample orders
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(vertical = 2.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocalShipping,
+                            contentDescription = null,
+                            tint = Color(0xFF4CAF50),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            "Same-day delivery for samples",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF4CAF50)
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
 
                     // Delivery line
                     Row(
@@ -269,27 +374,24 @@ private fun InvitationCardDetailContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    // Card Features — from backend data
+                    // Card Specifications — descriptive table
                     DetailSectionTitle("Card Specifications")
                     Spacer(Modifier.height(8.dp))
-                    CardFeatureItem(card.material.displayName)
-                    CardFeatureItem("${card.width}\" x ${card.height}\"")
-                    CardFeatureItem(card.printQuality.displayName)
-                    if (card.isCustomizable) {
-                        CardFeatureItem("Text customization")
-                    }
+                    CardSpecsTable(card)
                     Spacer(Modifier.height(24.dp))
 
-                    // Ratings section (static placeholder — not in backend)
-                    DetailSectionTitle("Customer Ratings")
-                    Spacer(Modifier.height(12.dp))
-                    RatingsRow("Packaging", 4.5f)
-                    RatingsRow("Delivery", 4.0f)
-                    RatingsRow("Printing Quality", 4.7f)
-                    RatingsRow("Design", 4.8f)
+                    // Customer Reviews section
+                    ReviewsSection(
+                        reviews = reviews,
+                        reviewsLoading = reviewsLoading,
+                        cardId = card.id
+                    )
+
                     Spacer(Modifier.height(24.dp))
 
-                    GallerySection()
+                    // Customer Review Photos (replaces "Real Images" gallery)
+                    ReviewPhotosGallery(reviews = reviews)
+
                     Spacer(Modifier.height(24.dp))
 
                     // Similar price cards
@@ -302,6 +404,222 @@ private fun InvitationCardDetailContent(
                     Spacer(Modifier.height(12.dp))
                     SimilarCardsSection(similarCards = similarCards)
                     Spacer(Modifier.height(16.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewsSection(
+    reviews: List<CardReview>,
+    reviewsLoading: Boolean,
+    cardId: Long
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        DetailSectionTitle("Customer Reviews")
+        // Write a Review button
+        OutlinedButton(
+            onClick = {
+                // Navigate to WriteReview — user needs a delivered orderId.
+                // For now, we pass orderId=0; the WriteReviewScreen will validate eligibility.
+                AppNavigator.navigateTo(Screen.WriteReview(cardId = cardId, orderId = 0L))
+            },
+            shape = RoundedCornerShape(8.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color(0xFF962D37)
+            )
+        ) {
+            Icon(
+                imageVector = Icons.Default.RateReview,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(Modifier.width(4.dp))
+            Text("Write a Review", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+
+    Spacer(Modifier.height(12.dp))
+
+    if (reviewsLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(
+                color = Color(0xFF962D37),
+                modifier = Modifier.size(24.dp),
+                strokeWidth = 2.dp
+            )
+        }
+    } else if (reviews.isEmpty()) {
+        Text(
+            text = "No reviews yet. Be the first to review!",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
+        )
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            reviews.forEach { review ->
+                ReviewCard(review = review)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewCard(review: CardReview) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFFF9F9F9), RoundedCornerShape(12.dp))
+            .padding(12.dp)
+    ) {
+        // Customer name and overall rating
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = review.customerName,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = Black
+            )
+            StarRatingRow(rating = review.overallRating)
+        }
+
+        // Category ratings
+        val categoryRatings = listOfNotNull(
+            review.designAccuracyRating?.let { "Design Accuracy" to it },
+            review.printQualityRating?.let { "Print Quality" to it },
+            review.paperFeelRating?.let { "Paper Feel" to it },
+            review.packagingRating?.let { "Packaging" to it }
+        )
+        if (categoryRatings.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            categoryRatings.forEach { (label, rating) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StarRatingRow(rating = rating, starSize = 14)
+                }
+            }
+        }
+
+        // Review text
+        if (!review.reviewText.isNullOrBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = review.reviewText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Black,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        // Review photos
+        if (review.photoUrls.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(review.photoUrls.size) { index ->
+                    AsyncImage(
+                        model = review.photoUrls[index],
+                        contentDescription = "Review photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                }
+            }
+        }
+
+        // Date
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = review.createdAt,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.Gray
+        )
+    }
+}
+
+@Composable
+private fun StarRatingRow(rating: Int, starSize: Int = 18) {
+    Row {
+        repeat(5) { index ->
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = null,
+                tint = if (index < rating) Color(0xFFFFC107) else Color.LightGray,
+                modifier = Modifier.size(starSize.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewPhotosGallery(reviews: List<CardReview>) {
+    val allPhotos = reviews.flatMap { it.photoUrls }
+    if (allPhotos.isEmpty()) return
+
+    DetailSectionTitle("Customer Photos")
+    Text(
+        "(Shared by our customers)",
+        color = Color.Gray,
+        style = MaterialTheme.typography.labelSmall
+    )
+
+    Spacer(Modifier.height(12.dp))
+
+    val displayPhotos = allPhotos.take(6)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.wrapContentHeight()
+    ) {
+        for (row in 0 until 2) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                for (col in 0 until 3) {
+                    val i = row * 3 + col
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.LightGray),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (i < displayPhotos.size) {
+                            AsyncImage(
+                                model = displayPhotos[i],
+                                contentDescription = "Customer photo",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -323,80 +641,75 @@ fun CardFeatureItem(feature: String) {
 }
 
 @Composable
-fun RatingsRow(category: String, rating: Float) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(category, modifier = Modifier.weight(1f), color = Black)
-        Row {
-            repeat(5) { index ->
-                Icon(
-                    imageVector = Icons.Default.Star,
-                    contentDescription = null,
-                    tint = if (index < rating.toInt()) Color(0xFFFFC107) else Color.LightGray
-                )
+private fun CardSpecsTable(card: InvitationCard) {
+    val specs = listOf(
+        "Finish" to "${card.finish.displayName} — ${
+            when (card.finish) {
+                org.occasi.project.domain.model.Finish.MATTE -> "Smooth, non-reflective surface with an elegant look"
+                org.occasi.project.domain.model.Finish.GLOSSY -> "Shiny, reflective coating that makes colors pop"
+                org.occasi.project.domain.model.Finish.TEXTURED -> "Tactile surface with a unique hand-feel"
+                org.occasi.project.domain.model.Finish.EMBOSSED -> "Raised design elements for a premium 3D effect"
+                org.occasi.project.domain.model.Finish.FOIL_STAMPED -> "Metallic foil accents for a luxurious shine"
             }
-        }
-    }
-}
-
-@Composable
-fun GallerySection() {
-    DetailSectionTitle("Real Images")
-    Text(
-        "(Shared by our customers)",
-        color = Color.Gray,
-        style = MaterialTheme.typography.labelSmall
+        }",
+        "Print Method" to "${card.printType.displayName} — ${
+            when (card.printType) {
+                org.occasi.project.domain.model.PrintType.DIGITAL -> "High-resolution digital printing, great for detailed designs"
+                org.occasi.project.domain.model.PrintType.OFFSET -> "Professional offset printing for rich, consistent colors"
+                org.occasi.project.domain.model.PrintType.SCREEN_PRINT -> "Vibrant screen printing, ideal for bold designs"
+                org.occasi.project.domain.model.PrintType.LETTERPRESS -> "Classic pressed-in printing for a vintage, tactile feel"
+            }
+        }",
+        "Material" to "${card.material.displayName} — ${
+            when (card.material) {
+                org.occasi.project.domain.model.CardMaterial.CARDSTOCK -> "Sturdy, versatile paper stock for everyday elegance"
+                org.occasi.project.domain.model.CardMaterial.COTTON -> "Soft, textured cotton fiber with a handmade feel"
+                org.occasi.project.domain.model.CardMaterial.VELVET -> "Luxurious velvet-touch surface, ultra-premium"
+                org.occasi.project.domain.model.CardMaterial.ACRYLIC -> "Transparent or frosted acrylic for a modern look"
+                org.occasi.project.domain.model.CardMaterial.WOOD -> "Natural wood veneer, eco-friendly and unique"
+            }
+        }",
+        "Paper Weight" to "${card.paperWeight} GSM — ${
+            when {
+                card.paperWeight < 250 -> "Lightweight, flexible card"
+                card.paperWeight < 320 -> "Standard thickness, sturdy and durable"
+                card.paperWeight < 380 -> "Premium thick card with a substantial feel"
+                else -> "Ultra-thick, luxury-grade card stock"
+            }
+        }",
+        "Available Sizes" to "${card.availableSizes.joinToString(", ")} — Choose your preferred size when ordering"
     )
 
-    org.occasi.project.common.Spacer(value = 12)
-
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.wrapContentHeight()
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFFF9F9F9), RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        for (row in 0 until 2) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                for (col in 0 until 3) {
-                    val i = row * 2 + col
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.LightGray),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(Res.drawable.mehndi_designer_banner),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        if (i == 4) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        brush = Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color.Black.copy(alpha = 0.7f),
-                                                Color.Black.copy(alpha = 0.7f),
-                                            )
-                                        ),
-                                        shape = RoundedCornerShape(12.dp)
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                ViewAllArrow("View All", textColor = White, iconTint = White)
-                            }
-                        }
-                    }
-                }
+        specs.forEachIndexed { index, (label, description) ->
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Black
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF666666),
+                    lineHeight = 18.sp
+                )
+            }
+            if (index < specs.lastIndex) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(Color(0xFFE8E8E8))
+                )
             }
         }
     }

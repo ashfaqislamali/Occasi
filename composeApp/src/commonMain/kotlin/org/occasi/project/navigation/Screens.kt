@@ -55,4 +55,15 @@ sealed class Screen {
         val pricingComplex: String = "",
         val pricingBridal: String = ""
     ) : Screen()
+    data class CardOrder(
+        val cardId: Long,
+        val cardName: String,
+        val price: Int,
+        val minQty: Int,
+        val isSample: Boolean = false,
+        val availableSizes: List<String> = listOf("5×7 inches", "6×9 inches", "4×6 inches")
+    ) : Screen()
+    data class WriteReview(val cardId: Long, val orderId: Long) : Screen()
+    data object CardOrderHistory : Screen()
+    data class CardOrderDetail(val orderId: Long) : Screen()
 }

@@ -16,11 +16,3 @@ sealed interface InvitationCardsUiState {
     ) : InvitationCardsUiState
     data class Error(val message: String) : InvitationCardsUiState
 }
-
-/**
- * Represents a section of cards grouped by a category.
- */
-data class CardSection(
-    val title: String,
-    val cards: List<InvitationCard>
-)
