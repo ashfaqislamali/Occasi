@@ -20,13 +20,14 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 4 | Artist Onboarding & Dashboard | High | ✅ Complete | `artist-dashboard-panel/` |
 | 5 | Booking UI Improvements | High | ✅ Complete | `booking-ui-improvements/` |
 | 6 | Image Handling | High | ✅ Complete | `image-handling/` |
-| 7 | Error Handling & Crash Reporting | Medium | 🔧 Spec Ready | `error-handling-crash-reporting/` |
+| 7 | Error Handling & Crash Reporting | Medium | ✅ Complete | `error-handling-crash-reporting/` |
 | 8 | Input Validations | Medium | 📋 Planned | — |
 | 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
 | 10 | Testing Coverage | Medium | 📋 Planned | — |
 | 11 | Production Readiness | Low | 📋 Planned | — |
 | 12 | Saved / Favourites | Medium | 📋 Planned | — |
 | 13 | Invitation Card Ordering | High | ✅ Complete | `invitation-cards-ordering/` |
+| 14 | Data Caching & Offline Support | Medium | 📋 Planned | — |
 
 ---
 
@@ -82,10 +83,16 @@ Image upload from device (camera/gallery), image compression before upload, clou
 
 ---
 
-### 7. Error Handling & Crash Reporting 📋
-Global error handling middleware (backend), user-friendly error messages, network error handling, timeout handling, crash reporting (Firebase Crashlytics or similar).
+### 7. Error Handling & Crash Reporting ✅
+Global error handling middleware (backend), user-friendly error messages, network error handling, timeout handling, crash reporting (Firebase Crashlytics), structured logging, reusable error UI.
 
-**What is wrong:** Generic error messages. No error logging/analytics. Exceptions bubble up as raw 500s on backend. No crash reporting.
+**What was wrong:** Generic error messages. No error logging/analytics. Exceptions bubble up as raw 500s on backend. No crash reporting. No retry logic for transient failures. No offline detection.
+
+**What was done:**
+- **Backend:** Created `ErrorResponse` DTO and `ErrorCode` enum with 26 error codes mapped to HTTP statuses. Refactored `GlobalExceptionHandler` to return structured `{"error": "...", "code": "ERROR_CODE"}` responses with WARN logging for 4xx and ERROR logging for 5xx (no stack trace leakage). Added `logback-spring.xml` with dev (human-readable) and prod (JSON) profiles. Added `RequestLoggingFilter` with configurable HTTP request/response logging and Authorization header redaction. 3 property tests + 6 unit tests.
+- **Frontend:** Added `ErrorResponseDto`, `ApiException`, and `ErrorMapper` with user-friendly messages for all 26 error codes. Added `HttpTimeout` (15s/30s/20s) and retry with exponential backoff (1s/2s/4s, max 3 retries, no POST retry) to `ApiClient`. Added error response parsing for 4xx/5xx. Added `CrashlyticsReporter` expect/actual (Android: Firebase SDK, iOS: stub). Added `ConnectivityMonitor` expect/actual (Android: ConnectivityManager, iOS: NWPathMonitor). Added global `CoroutineExceptionHandler` and Android `Thread.UncaughtExceptionHandler`. Updated all 9 repositories with error mapping, offline detection, and Crashlytics logging. Updated all ViewModels with breadcrumb logging and `setUserId` after auth. Added `ErrorStateView` composable replacing inline error UI across 6 screens. 5 property/unit test files.
+
+**Spec:** `Occasi/.kiro/specs/error-handling-crash-reporting/`
 
 ---
 
