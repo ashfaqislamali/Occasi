@@ -6,10 +6,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.domain.repository.ArtistAuthRepository
+import org.occasi.project.platform.CrashlyticsReporter
 
 class ArtistLoginViewModel(
-    private val artistAuthRepository: ArtistAuthRepository
+    private val artistAuthRepository: ArtistAuthRepository,
+    private val artistTokenStore: ArtistTokenStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ArtistLoginUiState>(ArtistLoginUiState.Idle)
@@ -26,9 +29,13 @@ class ArtistLoginViewModel(
 
             artistAuthRepository.login(email, password)
                 .onSuccess {
+                    artistTokenStore.getArtistId()?.let { artistId ->
+                        CrashlyticsReporter.setUserId("artist_$artistId")
+                    }
                     _uiState.value = ArtistLoginUiState.Success
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Artist login failed")
                     _uiState.value = ArtistLoginUiState.Error(
                         error.message ?: "Login failed"
                     )

@@ -18,10 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +45,7 @@ import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
+import org.occasi.project.presentation.components.ErrorStateView
 import org.occasi.project.presentation.components.ShimmerFeaturedMehndiCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -177,40 +175,10 @@ fun HennaArtistsScreen(
                     }
                 }
                 is HennaArtistsUiState.Error -> {
-                    // Show error state with retry button
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = (uiState as HennaArtistsUiState.Error).message,
-                                fontSize = 14.sp,
-                                color = onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(
-                                onClick = { viewModel.retry() },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = primary
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "Retry",
-                                    color = Color.White
-                                )
-                            }
-                        }
-                    }
+                    ErrorStateView(
+                        message = (uiState as HennaArtistsUiState.Error).message,
+                        onRetry = { viewModel.retry() }
+                    )
                 }
             }
         }

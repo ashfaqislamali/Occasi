@@ -2,7 +2,11 @@ package org.occasi.project.data.remote
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpSend
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.plugin
 import io.ktor.client.request.bearerAuth
@@ -11,14 +15,18 @@ import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.data.local.TokenStore
 import org.occasi.project.data.remote.dto.ArtistRefreshTokenRequestDto
+import org.occasi.project.data.remote.dto.ErrorResponseDto
 import org.occasi.project.data.remote.dto.RefreshTokenRequestDto
 import org.occasi.project.data.remote.dto.TokenResponseDto
 
@@ -35,6 +43,12 @@ class ApiClient(
                 ignoreUnknownKeys = true
             })
         }
+
+        install(HttpTimeout) {
+            connectTimeoutMillis = 15_000
+            requestTimeoutMillis = 30_000
+            socketTimeoutMillis = 20_000
+        }
     }
 
     /**
@@ -45,35 +59,102 @@ class ApiClient(
         return artistTokenStore.getAccessToken() ?: tokenStore.getAccessToken()
     }
 
+    companion object {
+        /** Maximum number of retry attempts for transient failures. */
+        internal const val MAX_RETRIES = 3
+        /** Base delay in milliseconds for exponential backoff (1s, 2s, 4s). */
+        internal const val BASE_DELAY_MS = 1000L
+    }
+
     init {
         client.plugin(HttpSend).intercept { request ->
-            val url = request.url.toString()
-            if (!url.contains("/auth/")) {
-                getActiveAccessToken()?.let { token ->
-                    request.bearerAuth(token)
+            val isPost = request.method == HttpMethod.Post
+            var lastException: Throwable? = null
+            var lastCall: io.ktor.client.call.HttpClientCall? = null
+
+            val maxAttempts = if (isPost) 1 else MAX_RETRIES + 1 // 1 original + 3 retries
+
+            for (attempt in 0 until maxAttempts) {
+                // Apply exponential backoff before retries (not before the first attempt)
+                if (attempt > 0) {
+                    val delayMs = BASE_DELAY_MS * (1L shl (attempt - 1)) // 2^(attempt-1) * 1000
+                    delay(delayMs)
                 }
-            }
 
-            val originalCall = execute(request)
-
-            // On 401 for non-auth endpoints, attempt token refresh and retry once
-            if (originalCall.response.status == HttpStatusCode.Unauthorized
-                && !url.contains("/auth/")
-            ) {
-                // Try artist refresh first, then customer refresh
-                val refreshed = tryArtistRefresh() || tryCustomerRefresh()
-                if (refreshed) {
-                    getActiveAccessToken()?.let { token ->
-                        request.bearerAuth(token)
+                try {
+                    val url = request.url.toString()
+                    if (!url.contains("/auth/")) {
+                        getActiveAccessToken()?.let { token ->
+                            request.bearerAuth(token)
+                        }
                     }
-                    execute(request)
-                } else {
-                    originalCall
+
+                    val originalCall = execute(request)
+
+                    // On 401 for non-auth endpoints, attempt token refresh and retry once
+                    val call = if (originalCall.response.status == HttpStatusCode.Unauthorized
+                        && !url.contains("/auth/")
+                    ) {
+                        val refreshed = tryArtistRefresh() || tryCustomerRefresh()
+                        if (refreshed) {
+                            getActiveAccessToken()?.let { token ->
+                                request.bearerAuth(token)
+                            }
+                            execute(request)
+                        } else {
+                            originalCall
+                        }
+                    } else {
+                        originalCall
+                    }
+
+                    val statusCode = call.response.status.value
+
+                    // Check if the response status is retryable
+                    if (isRetryableStatus(statusCode) && attempt < maxAttempts - 1) {
+                        lastCall = call
+                        lastException = null
+                        continue
+                    }
+
+                    // Non-retryable 4xx (except 408, 429) — return immediately
+                    return@intercept call
+
+                } catch (e: Throwable) {
+                    if (isRetryableException(e) && attempt < maxAttempts - 1) {
+                        lastException = e
+                        continue
+                    }
+                    // Non-retryable exception or last attempt — propagate
+                    throw e
                 }
-            } else {
-                originalCall
             }
+
+            // All retries exhausted — propagate the last failure
+            if (lastException != null) {
+                throw lastException!!
+            }
+            lastCall ?: error("Retry loop completed without a result or exception")
         }
+    }
+
+    /**
+     * Determines if an HTTP status code is transient and should be retried.
+     * Retryable: 408 (Request Timeout), 429 (Too Many Requests), 503 (Service Unavailable).
+     */
+    private fun isRetryableStatus(statusCode: Int): Boolean {
+        return statusCode == 408 || statusCode == 429 || statusCode == 503
+    }
+
+    /**
+     * Determines if an exception is transient and should be retried.
+     * Retryable: timeout exceptions and connection reset errors.
+     */
+    private fun isRetryableException(e: Throwable): Boolean {
+        return e is ConnectTimeoutException ||
+                e is SocketTimeoutException ||
+                e is HttpRequestTimeoutException ||
+                e.message?.contains("Connection reset", ignoreCase = true) == true
     }
 
     private suspend fun tryArtistRefresh(): Boolean {
@@ -120,21 +201,61 @@ class ApiClient(
         }
     }
 
+    /** Json instance used for parsing error response bodies. */
+    private val errorJson = Json { ignoreUnknownKeys = true }
+
+    /**
+     * Checks the HTTP response status and throws [ApiException] for 4xx/5xx responses.
+     * Attempts to parse the response body as [ErrorResponseDto]; falls back to a generic
+     * error if parsing fails.
+     */
+    @PublishedApi
+    internal suspend fun checkResponse(response: HttpResponse) {
+        val statusCode = response.status.value
+        if (statusCode < 400) return
+
+        try {
+            val bodyText = response.bodyAsText()
+            val errorDto = errorJson.decodeFromString<ErrorResponseDto>(bodyText)
+            throw ApiException(
+                errorCode = errorDto.code,
+                errorMessage = errorDto.error,
+                httpStatus = statusCode
+            )
+        } catch (e: ApiException) {
+            // Re-throw ApiException created above — don't wrap it in the fallback
+            throw e
+        } catch (_: Exception) {
+            // JSON parsing failed — fall back to generic error
+            throw ApiException(
+                errorCode = "UNKNOWN",
+                errorMessage = response.status.description,
+                httpStatus = statusCode
+            )
+        }
+    }
+
     suspend inline fun <reified T> get(endpoint: String): T {
-        return client.get("$BASE_URL/$endpoint").body()
+        val response = client.get("$BASE_URL/$endpoint")
+        checkResponse(response)
+        return response.body()
     }
 
     suspend inline fun <reified T, reified R> post(endpoint: String, body: T): R {
-        return client.post("$BASE_URL/$endpoint") {
+        val response = client.post("$BASE_URL/$endpoint") {
             contentType(ContentType.Application.Json)
             setBody(body)
-        }.body()
+        }
+        checkResponse(response)
+        return response.body()
     }
 
     suspend inline fun <reified T, reified R> patch(endpoint: String, body: T): R {
-        return client.patch("$BASE_URL/$endpoint") {
+        val response = client.patch("$BASE_URL/$endpoint") {
             contentType(ContentType.Application.Json)
             setBody(body)
-        }.body()
+        }
+        checkResponse(response)
+        return response.body()
     }
 }

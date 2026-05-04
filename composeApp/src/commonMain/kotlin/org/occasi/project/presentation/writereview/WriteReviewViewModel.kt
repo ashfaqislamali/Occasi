@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.occasi.project.data.remote.CardReviewApiService
 import org.occasi.project.data.remote.dto.CreateReviewRequestDto
+import org.occasi.project.platform.CrashlyticsReporter
 
 class WriteReviewViewModel(
     cardId: Long,
@@ -80,6 +81,7 @@ class WriteReviewViewModel(
                 cardReviewApiService.createReview(current.cardId, request)
                 _state.update { it.copy(isSubmitting = false, submitSuccess = true) }
             } catch (e: Exception) {
+                CrashlyticsReporter.log("Submitting review failed")
                 _state.update {
                     it.copy(
                         isSubmitting = false,

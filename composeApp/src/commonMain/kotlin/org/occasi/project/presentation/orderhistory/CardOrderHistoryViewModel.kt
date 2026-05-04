@@ -10,6 +10,7 @@ import org.occasi.project.data.local.TokenStore
 import org.occasi.project.data.mapper.toCardOrders
 import org.occasi.project.data.remote.CardOrderApiService
 import org.occasi.project.domain.model.CardOrder
+import org.occasi.project.platform.CrashlyticsReporter
 
 data class CardOrderHistoryUiState(
     val orders: List<CardOrder> = emptyList(),
@@ -47,6 +48,7 @@ class CardOrderHistoryViewModel(
                     isLoading = false
                 )
             } catch (e: Exception) {
+                CrashlyticsReporter.log("Loading order history failed")
                 _state.value = _state.value.copy(
                     isLoading = false,
                     error = e.message ?: "Failed to load orders. Please try again."

@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import org.occasi.project.data.remote.dto.CancelBookingRequestDto
 import org.occasi.project.domain.usecase.CancelBookingUseCase
 import org.occasi.project.domain.usecase.GetBookingUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 
 class BookingDetailViewModel(
     private val bookingId: Long,
@@ -35,6 +36,7 @@ class BookingDetailViewModel(
                     _uiState.value = BookingDetailUiState.Success(booking)
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading booking details failed")
                     _uiState.value = BookingDetailUiState.Error(
                         error.message ?: "Failed to load booking details"
                     )
@@ -57,6 +59,7 @@ class BookingDetailViewModel(
                     loadBooking()
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Cancelling booking failed")
                     _cancelState.value = CancelState.Error(
                         error.message ?: "Failed to cancel booking"
                     )

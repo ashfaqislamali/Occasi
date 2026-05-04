@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
 import org.occasi.project.domain.usecase.GetHennaArtistByIdUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 
 class ArtistDetailViewModel(
     private val artistId: Long,
@@ -57,6 +58,7 @@ class ArtistDetailViewModel(
                     )
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading artist details failed")
                     _uiState.value = ArtistDetailUiState.Error(
                         error.message ?: "Failed to load artist details. Please try again."
                     )

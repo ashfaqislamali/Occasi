@@ -11,6 +11,7 @@ import org.occasi.project.data.remote.dto.UploadProgress
 import org.occasi.project.domain.repository.ImageUploadRepository
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.platform.CrashlyticsReporter
 import org.occasi.project.platform.ImageCompressor
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -192,6 +193,7 @@ class OnboardingViewModel(
                     Base64.decode(imageBase64)
                 } catch (_: Exception) {
                     updateUploadState(index, UploadStatus.FAILED, error = "Failed to read image")
+                    CrashlyticsReporter.log("Portfolio image upload failed: could not read image ${index + 1}")
                     _state.update {
                         it.copy(
                             isUploading = false,
@@ -244,6 +246,7 @@ class OnboardingViewModel(
                     }
 
                 if (uploadFailed) {
+                    CrashlyticsReporter.log("Portfolio image upload failed for image ${index + 1}")
                     _state.update {
                         it.copy(
                             isUploading = false,

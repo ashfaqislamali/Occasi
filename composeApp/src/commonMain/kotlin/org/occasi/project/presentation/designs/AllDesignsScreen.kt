@@ -16,12 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -41,6 +36,7 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.DesignGridCard
+import org.occasi.project.presentation.components.ErrorStateView
 import org.occasi.project.presentation.components.SearchBar
 import org.occasi.project.presentation.components.TagSidebar
 
@@ -187,37 +183,12 @@ fun AllDesignsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
-                        .background(Color.White),
-                    contentAlignment = Alignment.Center
+                        .background(Color.White)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = (uiState as HennaDesignsUiState.Error).message,
-                            fontSize = 14.sp,
-                            color = onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { viewModel.retry() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = primary
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Retry",
-                                color = Color.White
-                            )
-                        }
-                    }
+                    ErrorStateView(
+                        message = (uiState as HennaDesignsUiState.Error).message,
+                        onRetry = { viewModel.retry() }
+                    )
                 }
             }
         }

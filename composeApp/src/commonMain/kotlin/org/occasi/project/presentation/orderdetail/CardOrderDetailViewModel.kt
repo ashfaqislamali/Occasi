@@ -10,6 +10,7 @@ import org.occasi.project.data.mapper.toDomain
 import org.occasi.project.data.remote.CardOrderApiService
 import org.occasi.project.domain.model.CardOrder
 import org.occasi.project.domain.model.OrderStatus
+import org.occasi.project.platform.CrashlyticsReporter
 
 data class CardOrderDetailUiState(
     val order: CardOrder? = null,
@@ -42,6 +43,7 @@ class CardOrderDetailViewModel(
                     isLoading = false
                 )
             } catch (e: Exception) {
+                CrashlyticsReporter.log("Loading order details failed")
                 _state.value = _state.value.copy(
                     isLoading = false,
                     error = e.message ?: "Failed to load order details."
@@ -64,6 +66,7 @@ class CardOrderDetailViewModel(
                     cancelSuccess = true
                 )
             } catch (e: Exception) {
+                CrashlyticsReporter.log("Cancelling card order failed")
                 _state.value = _state.value.copy(
                     isCancelling = false,
                     cancelError = e.message ?: "Failed to cancel order."

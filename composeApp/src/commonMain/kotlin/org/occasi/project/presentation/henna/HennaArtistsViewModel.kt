@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.domain.usecase.GetHennaArtistsUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 
 class HennaArtistsViewModel(
     private val getHennaArtistsUseCase: GetHennaArtistsUseCase
@@ -34,6 +35,7 @@ class HennaArtistsViewModel(
                     _uiState.value = HennaArtistsUiState.Success(artists)
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading henna artists failed")
                     _uiState.value = HennaArtistsUiState.Error(
                         error.message ?: "Failed to load artists"
                     )

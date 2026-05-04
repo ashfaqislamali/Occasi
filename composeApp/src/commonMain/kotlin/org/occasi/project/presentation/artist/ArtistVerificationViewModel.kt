@@ -7,11 +7,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.data.remote.dto.ArtistRegisterRequestDto
 import org.occasi.project.domain.repository.ArtistAuthRepository
+import org.occasi.project.platform.CrashlyticsReporter
 
 class ArtistVerificationViewModel(
-    private val artistAuthRepository: ArtistAuthRepository
+    private val artistAuthRepository: ArtistAuthRepository,
+    private val artistTokenStore: ArtistTokenStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ArtistVerificationUiState())
@@ -26,6 +29,7 @@ class ArtistVerificationViewModel(
                     _uiState.update { it.copy(isLoading = false, emailOtpSent = true) }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Sending artist email OTP failed")
                     _uiState.update {
                         it.copy(isLoading = false, error = error.message ?: "Failed to send email OTP")
                     }
@@ -42,6 +46,7 @@ class ArtistVerificationViewModel(
                     _uiState.update { it.copy(isLoading = false, emailVerified = true) }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Verifying artist email OTP failed")
                     _uiState.update {
                         it.copy(isLoading = false, error = error.message ?: "Email OTP verification failed")
                     }
@@ -58,6 +63,7 @@ class ArtistVerificationViewModel(
                     _uiState.update { it.copy(isLoading = false, phoneOtpSent = true) }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Sending artist phone OTP failed")
                     _uiState.update {
                         it.copy(isLoading = false, error = error.message ?: "Failed to send phone OTP")
                     }
@@ -74,6 +80,7 @@ class ArtistVerificationViewModel(
                     _uiState.update { it.copy(isLoading = false, phoneVerified = true) }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Verifying artist phone OTP failed")
                     _uiState.update {
                         it.copy(isLoading = false, error = error.message ?: "Phone OTP verification failed")
                     }
@@ -87,9 +94,13 @@ class ArtistVerificationViewModel(
 
             artistAuthRepository.register(request)
                 .onSuccess {
+                    artistTokenStore.getArtistId()?.let { artistId ->
+                        CrashlyticsReporter.setUserId("artist_$artistId")
+                    }
                     _uiState.update { it.copy(isLoading = false, registrationSuccess = true) }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Artist registration failed")
                     _uiState.update {
                         it.copy(isLoading = false, error = error.message ?: "Registration failed")
                     }

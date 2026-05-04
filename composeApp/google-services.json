@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "116686458118",
+    "project_id": "occasi",
+    "storage_bucket": "occasi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:116686458118:android:d13ed72a06b6a7f6c5a287",
+        "android_client_info": {
+          "package_name": "org.occasi.project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASez7PCSKd-dIm98DXgcixO5ev-SC_Eps"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

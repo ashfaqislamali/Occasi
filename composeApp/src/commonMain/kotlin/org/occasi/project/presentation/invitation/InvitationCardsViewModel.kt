@@ -17,6 +17,7 @@ import org.occasi.project.common.sortItems
 import org.occasi.project.domain.model.InvitationCard
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
+import org.occasi.project.platform.CrashlyticsReporter
 import org.occasi.project.presentation.components.SortOption
 
 @OptIn(FlowPreview::class)
@@ -110,6 +111,7 @@ class InvitationCardsViewModel(
                     )
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading invitation cards failed")
                     _uiState.value = InvitationCardsUiState.Error(
                         error.message ?: "Failed to load invitation cards"
                     )

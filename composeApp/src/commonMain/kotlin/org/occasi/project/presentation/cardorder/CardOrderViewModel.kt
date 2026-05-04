@@ -13,6 +13,7 @@ import org.occasi.project.data.remote.dto.CreateCardOrderRequestDto
 import org.occasi.project.data.remote.dto.VerifyCardPaymentRequestDto
 import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.domain.repository.UserRepository
+import org.occasi.project.platform.CrashlyticsReporter
 
 class CardOrderViewModel(
     cardId: Long,
@@ -68,7 +69,9 @@ class CardOrderViewModel(
         viewModelScope.launch {
             authRepository.sendEmailOtp(email)
                 .onSuccess { _state.update { it.copy(emailOtpSending = false, emailOtpSent = true) } }
-                .onFailure { e -> _state.update { it.copy(emailOtpSending = false, emailVerifyError = e.message ?: "Failed") } }
+                .onFailure { e -> _state.update { it.copy(emailOtpSending = false, emailVerifyError = e.message ?: "Failed") }
+                    CrashlyticsReporter.log("Sending email OTP for card order failed")
+                }
         }
     }
 
@@ -82,7 +85,9 @@ class CardOrderViewModel(
                     tokenStore.saveUserEmail(email)
                     tokenStore.getUserId()?.let { id -> userRepository.updateProfile(id, null, email, null) }
                 }
-                .onFailure { e -> _state.update { it.copy(emailOtpVerifying = false, emailVerifyError = e.message ?: "Invalid OTP") } }
+                .onFailure { e -> _state.update { it.copy(emailOtpVerifying = false, emailVerifyError = e.message ?: "Invalid OTP") }
+                    CrashlyticsReporter.log("Verifying email OTP for card order failed")
+                }
         }
     }
 
@@ -95,7 +100,9 @@ class CardOrderViewModel(
         viewModelScope.launch {
             authRepository.sendOtp(phone)
                 .onSuccess { _state.update { it.copy(phoneOtpSending = false, phoneOtpSent = true) } }
-                .onFailure { e -> _state.update { it.copy(phoneOtpSending = false, phoneVerifyError = e.message ?: "Failed") } }
+                .onFailure { e -> _state.update { it.copy(phoneOtpSending = false, phoneVerifyError = e.message ?: "Failed") }
+                    CrashlyticsReporter.log("Sending phone OTP for card order failed")
+                }
         }
     }
 
@@ -109,7 +116,9 @@ class CardOrderViewModel(
                     tokenStore.saveUserPhone(phone)
                     tokenStore.getUserId()?.let { id -> userRepository.updateProfile(id, null, null, phone) }
                 }
-                .onFailure { e -> _state.update { it.copy(phoneOtpVerifying = false, phoneVerifyError = e.message ?: "Invalid OTP") } }
+                .onFailure { e -> _state.update { it.copy(phoneOtpVerifying = false, phoneVerifyError = e.message ?: "Invalid OTP") }
+                    CrashlyticsReporter.log("Verifying phone OTP for card order failed")
+                }
         }
     }
 
@@ -154,6 +163,7 @@ class CardOrderViewModel(
                 saveUserDetailsToProfile(current)
                 _state.update { it.copy(isLoading = false, orderSuccess = true, orderId = orderDto.id) }
             } catch (e: Exception) {
+                CrashlyticsReporter.log("Creating card order failed")
                 _state.update { it.copy(isLoading = false, error = e.message ?: "Failed to create order.") }
             }
         }
@@ -166,7 +176,7 @@ class CardOrderViewModel(
             try {
                 cardOrderApiService.verifyPayment(orderId, VerifyCardPaymentRequestDto(razorpayOrderId, razorpayPaymentId, razorpaySignature))
                 _state.update { it.copy(isLoading = false, orderSuccess = true) }
-            } catch (e: Exception) { _state.update { it.copy(isLoading = false, error = e.message ?: "Payment verification failed.") } }
+            } catch (e: Exception) { CrashlyticsReporter.log("Card payment verification failed"); _state.update { it.copy(isLoading = false, error = e.message ?: "Payment verification failed.") } }
         }
     }
 

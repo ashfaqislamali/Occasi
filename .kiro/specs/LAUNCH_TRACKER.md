@@ -20,13 +20,13 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 4 | Artist Onboarding & Dashboard | High | ✅ Complete | `artist-dashboard-panel/` |
 | 5 | Booking UI Improvements | High | ✅ Complete | `booking-ui-improvements/` |
 | 6 | Image Handling | High | ✅ Complete | `image-handling/` |
-| 7 | Error Handling & Crash Reporting | Medium | 📋 Planned | — |
+| 7 | Error Handling & Crash Reporting | Medium | 🔧 Spec Ready | `error-handling-crash-reporting/` |
 | 8 | Input Validations | Medium | 📋 Planned | — |
 | 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
 | 10 | Testing Coverage | Medium | 📋 Planned | — |
 | 11 | Production Readiness | Low | 📋 Planned | — |
 | 12 | Saved / Favourites | Medium | 📋 Planned | — |
-| 13 | Invitation Card Ordering | High | 📋 Planned | — |
+| 13 | Invitation Card Ordering | High | ✅ Complete | `invitation-cards-ordering/` |
 
 ---
 
@@ -114,6 +114,19 @@ Unit tests for all services, integration tests for controllers, UI tests for cri
 Database migration (Flyway), environment configuration (dev/staging/prod profiles), logging configuration, monitoring, CI/CD pipeline, Docker containerization, rate limiting, security headers, input sanitization.
 
 **What is wrong:** H2 file-based database (not production-grade). No environment profiles. No database migrations. No CI/CD. No Docker. No rate limiting. No monitoring.
+
+---
+
+### 13. Invitation Card Ordering ✅
+Full invitation card ordering system: model restructure, card ordering (sample + bulk), customer reviews, 3-step order flow, email/phone OTP verification, profile management.
+
+**What was wrong:** InvitationCard entity had deprecated fields (priceRange, width, height, paperType, printQuality, isCustomizable). No ordering capability. No reviews. No payment integration for cards. Card detail screen showed hardcoded data.
+
+**What was done:**
+- **Backend:** Restructured InvitationCard entity (finish, printType, availableSizes, averageRating, reviewCount). Created CardOrder entity with OrderStatus lifecycle and Razorpay integration. Created CardReview entity with overall + category ratings and eligibility checks. Added email OTP verification endpoints. Added user profile update endpoint. 17 property-based tests (Kotest).
+- **Frontend:** 3-step card order flow (Review Order → Your Details → Payment) with quantity selector, size picker, order summary. Card detail screen with descriptive specs table, customer reviews, order/sample buttons. WriteReviewScreen with star ratings. CardOrderHistoryScreen and CardOrderDetailScreen with status timeline. Email/phone OTP verification inline in order flow and edit profile. Profile fields read-only when already set. 4 frontend property tests.
+
+**Spec:** `Occasi/.kiro/specs/invitation-cards-ordering/`
 
 ---
 

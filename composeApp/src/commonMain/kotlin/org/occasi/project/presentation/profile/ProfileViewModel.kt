@@ -12,6 +12,7 @@ import org.occasi.project.domain.repository.UserRepository
 import org.occasi.project.domain.usecase.LogoutUseCase
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.platform.CrashlyticsReporter
 
 class ProfileViewModel(
     private val logoutUseCase: LogoutUseCase,
@@ -79,6 +80,7 @@ class ProfileViewModel(
                     )
                 }
                 .onFailure {
+                    CrashlyticsReporter.log("Sending phone OTP for profile failed")
                     _uiState.value = _uiState.value.copy(
                         phoneOtpSending = false,
                         phoneVerifyError = it.message ?: "Failed to send OTP"
@@ -102,6 +104,7 @@ class ProfileViewModel(
                     if (userId != null) userRepository.updateProfile(userId, null, null, phone)
                 }
                 .onFailure {
+                    CrashlyticsReporter.log("Verifying phone OTP for profile failed")
                     _uiState.value = _uiState.value.copy(
                         phoneOtpVerifying = false, phoneVerifyError = it.message ?: "Invalid OTP"
                     )
@@ -125,6 +128,7 @@ class ProfileViewModel(
                     )
                 }
                 .onFailure {
+                    CrashlyticsReporter.log("Sending email OTP for profile failed")
                     _uiState.value = _uiState.value.copy(
                         emailOtpSending = false, emailVerifyError = it.message ?: "Failed to send OTP"
                     )
@@ -147,6 +151,7 @@ class ProfileViewModel(
                     if (userId != null) userRepository.updateProfile(userId, null, email, null)
                 }
                 .onFailure {
+                    CrashlyticsReporter.log("Verifying email OTP for profile failed")
                     _uiState.value = _uiState.value.copy(
                         emailOtpVerifying = false, emailVerifyError = it.message ?: "Invalid OTP"
                     )

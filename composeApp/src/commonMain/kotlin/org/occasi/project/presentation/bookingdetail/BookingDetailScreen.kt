@@ -20,7 +20,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import org.occasi.project.domain.model.BookingDetail
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.presentation.components.BookingStatusIndicator
+import org.occasi.project.presentation.components.ErrorStateView
 import org.occasi.project.presentation.components.shimmerBrush
 
 private val primary = Color(0xFF962D37)
@@ -129,7 +129,7 @@ fun BookingDetailScreen(viewModel: BookingDetailViewModel) {
                 }
 
                 is BookingDetailUiState.Error -> {
-                    ErrorState(
+                    ErrorStateView(
                         message = state.message,
                         onRetry = { viewModel.retry() }
                     )
@@ -554,36 +554,3 @@ private fun ShimmerBookingDetail() {
     }
 }
 
-/**
- * Error state with message and retry button.
- * Requirements: 6.7
- */
-@Composable
-private fun ErrorState(message: String, onRetry: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = message,
-                fontSize = 14.sp,
-                color = onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = primary)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Retry", color = Color.White)
-            }
-        }
-    }
-}

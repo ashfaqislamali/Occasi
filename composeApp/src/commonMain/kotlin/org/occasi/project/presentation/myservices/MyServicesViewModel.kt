@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.occasi.project.domain.usecase.GetUserBookingsUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 
 class MyServicesViewModel(
     private val getUserBookingsUseCase: GetUserBookingsUseCase
@@ -36,6 +37,7 @@ class MyServicesViewModel(
                     }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading user bookings failed")
                     _uiState.value = MyServicesUiState.Error(
                         error.message ?: "Failed to load bookings"
                     )

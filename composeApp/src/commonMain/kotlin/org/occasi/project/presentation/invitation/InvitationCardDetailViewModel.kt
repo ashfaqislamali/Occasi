@@ -13,6 +13,7 @@ import org.occasi.project.data.remote.CardReviewApiService
 import org.occasi.project.domain.model.InvitationCard
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.usecase.GetInvitationCardByIdUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 
 class InvitationCardDetailViewModel(
     private val cardId: Long,
@@ -53,6 +54,7 @@ class InvitationCardDetailViewModel(
                     checkSampleOrderStatus()
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading card details failed")
                     _uiState.value = InvitationCardDetailUiState.Error(
                         error.message ?: "Failed to load card details. Please try again."
                     )
@@ -73,6 +75,7 @@ class InvitationCardDetailViewModel(
                     )
                 }
             } catch (_: Exception) {
+                CrashlyticsReporter.log("Loading card reviews failed")
                 val current = _uiState.value
                 if (current is InvitationCardDetailUiState.Success) {
                     _uiState.value = current.copy(reviewsLoading = false)
@@ -91,6 +94,7 @@ class InvitationCardDetailViewModel(
                     _uiState.value = current.copy(hasSampleOrder = hasSample)
                 }
             } catch (_: Exception) {
+                CrashlyticsReporter.log("Checking sample order status failed")
                 // If check fails, leave as false (allow ordering)
             }
         }

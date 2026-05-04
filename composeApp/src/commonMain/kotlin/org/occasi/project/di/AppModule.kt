@@ -125,14 +125,14 @@ val appModule = module {
 
     // Artist ViewModels — factory scope so fresh instance per navigation
     viewModel { OnboardingViewModel(get(), get()) }
-    viewModel { ArtistLoginViewModel(get()) }
-    viewModel { ArtistVerificationViewModel(get()) }
+    viewModel { ArtistLoginViewModel(get(), get()) }
+    viewModel { ArtistVerificationViewModel(get(), get()) }
     viewModel { ArtistDashboardViewModel(get(), get(), get()) }
     viewModel { ArtistProfileViewModel(get(), get()) }
 
     // Parameterized ViewModels
     viewModel { (bookingId: Long) -> BookingDetailViewModel(bookingId, get(), get()) }
-    viewModel { (phone: String) -> OtpViewModel(get(), get()) }
+    viewModel { (phone: String) -> OtpViewModel(get(), get(), get()) }
     viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
     viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }
     viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get(), get(), get(), get()) }

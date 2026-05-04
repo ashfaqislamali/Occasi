@@ -16,6 +16,7 @@ import org.occasi.project.domain.repository.ArtistAuthRepository
 import org.occasi.project.domain.repository.BookingRepository
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.platform.CrashlyticsReporter
 
 class ArtistDashboardViewModel(
     private val artistTokenStore: ArtistTokenStore,
@@ -70,6 +71,7 @@ class ArtistDashboardViewModel(
                     )
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading artist bookings failed")
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         error = error.message ?: "Failed to load bookings"

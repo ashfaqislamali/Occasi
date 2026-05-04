@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.domain.repository.HennaArtistRepository
+import org.occasi.project.platform.CrashlyticsReporter
 
 class ArtistProfileViewModel(
     private val artistTokenStore: ArtistTokenStore,
@@ -45,6 +46,7 @@ class ArtistProfileViewModel(
                     )
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading artist profile failed")
                     _uiState.value = ArtistProfileUiState.Error(
                         error.message ?: "Failed to load profile"
                     )

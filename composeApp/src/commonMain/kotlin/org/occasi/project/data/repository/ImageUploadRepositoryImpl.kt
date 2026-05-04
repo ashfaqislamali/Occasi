@@ -12,17 +12,29 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.ApiException
 import org.occasi.project.data.remote.BASE_URL
 import org.occasi.project.data.remote.dto.ImageUploadResponseDto
 import org.occasi.project.data.remote.dto.UploadProgress
 import org.occasi.project.domain.repository.ImageUploadRepository
+import org.occasi.project.platform.ConnectivityMonitor
+import org.occasi.project.platform.CrashlyticsReporter
 
 class ImageUploadRepositoryImpl(
-    private val apiClient: ApiClient
+    private val apiClient: ApiClient,
+    private val connectivityMonitor: ConnectivityMonitor
 ) : ImageUploadRepository {
 
     override fun uploadImage(imageBytes: ByteArray, fileName: String): Flow<UploadProgress> = callbackFlow {
+        if (!connectivityMonitor.isOnline.value) {
+            trySend(UploadProgress.Failed("No internet connection. Please check your network settings."))
+            close()
+            awaitClose()
+            return@callbackFlow
+        }
+
         try {
             val response = apiClient.client.post("$BASE_URL/api/images/upload") {
                 setBody(MultiPartFormDataContent(
@@ -49,8 +61,12 @@ class ImageUploadRepositoryImpl(
                 val errorBody: Map<String, String> = response.body()
                 trySend(UploadProgress.Failed(errorBody["error"] ?: "Upload failed"))
             }
+        } catch (e: ApiException) {
+            CrashlyticsReporter.logException(e)
+            trySend(UploadProgress.Failed(ErrorMapper.mapCode(e.errorCode)))
         } catch (e: Exception) {
-            trySend(UploadProgress.Failed(e.message ?: "Network error"))
+            CrashlyticsReporter.logException(e)
+            trySend(UploadProgress.Failed(ErrorMapper.mapException(e)))
         }
         close()
         awaitClose()

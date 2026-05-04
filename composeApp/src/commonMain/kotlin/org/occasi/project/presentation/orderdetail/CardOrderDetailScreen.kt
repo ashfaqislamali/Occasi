@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.sp
 import org.occasi.project.domain.model.CardOrder
 import org.occasi.project.domain.model.OrderStatus
 import org.occasi.project.navigation.AppNavigator
-import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.components.ErrorStateView
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -93,8 +93,8 @@ fun CardOrderDetailScreen(viewModel: CardOrderDetailViewModel) {
         ) {
             when {
                 state.isLoading -> LoadingContent()
-                state.error != null -> ErrorContent(
-                    error = state.error!!,
+                state.error != null -> ErrorStateView(
+                    message = state.error!!,
                     onRetry = { viewModel.loadOrder() }
                 )
                 state.order != null -> OrderDetailContent(
@@ -121,30 +121,6 @@ private fun LoadingContent() {
                 text = "Loading order details...",
                 fontSize = 14.sp,
                 color = onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun ErrorContent(error: String, onRetry: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Text(
-                text = error,
-                fontSize = 14.sp,
-                color = errorColor,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-            PrimaryButton(
-                text = "Retry",
-                onClick = onRetry
             )
         }
     }

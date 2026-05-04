@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
 import org.occasi.project.domain.usecase.GetHennaDesignByIdUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 
 class DesignDetailViewModel(
     private val designId: Long,
@@ -51,6 +52,7 @@ class DesignDetailViewModel(
                     )
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading design details failed")
                     _uiState.value = DesignDetailUiState.Error(
                         error.message ?: "Failed to load design details. Please try again."
                     )

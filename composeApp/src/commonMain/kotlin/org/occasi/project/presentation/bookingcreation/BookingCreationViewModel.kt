@@ -13,6 +13,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.occasi.project.data.remote.dto.CreateBookingRequestDto
 import org.occasi.project.domain.usecase.CreateBookingUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 
 class BookingCreationViewModel(
     designId: Long,
@@ -193,6 +194,7 @@ class BookingCreationViewModel(
                     }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Creating booking failed")
                     // Preserve all form data on failure for retry
                     _state.update {
                         it.copy(

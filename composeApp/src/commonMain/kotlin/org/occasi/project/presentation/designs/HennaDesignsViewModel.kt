@@ -18,6 +18,7 @@ import org.occasi.project.domain.model.Complexity
 import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.usecase.GetHennaDesignsUseCase
+import org.occasi.project.platform.CrashlyticsReporter
 import org.occasi.project.presentation.components.SortOption
 
 @OptIn(FlowPreview::class)
@@ -111,6 +112,7 @@ class HennaDesignsViewModel(
                     )
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Loading henna designs failed")
                     _uiState.value = HennaDesignsUiState.Error(
                         error.message ?: "Failed to load designs"
                     )

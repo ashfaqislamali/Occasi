@@ -18,6 +18,7 @@ import org.occasi.project.domain.usecase.CreateBookingUseCase
 import org.occasi.project.domain.usecase.VerifyPaymentUseCase
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.platform.CrashlyticsReporter
 
 class BookingViewModel(
     private val designId: Long,
@@ -144,6 +145,7 @@ class BookingViewModel(
                     }
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Creating booking failed")
                     val userMessage = when {
                         error.message?.contains("Illegal input") == true -> "Failed to create booking. Please try again."
                         error.message?.contains("401") == true -> "Please log in to create a booking."
@@ -188,6 +190,7 @@ class BookingViewModel(
                     AppNavigator.navigateTo(Screen.BookingConfirmation(booking.id))
                 }
                 .onFailure { error ->
+                    CrashlyticsReporter.log("Payment verification failed")
                     _uiState.update {
                         it.copy(isLoading = false, error = error.message ?: "Payment verification failed")
                     }
