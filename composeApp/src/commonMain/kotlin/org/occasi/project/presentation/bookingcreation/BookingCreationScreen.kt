@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -68,6 +69,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.util.FieldKeys
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -489,72 +492,53 @@ private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreat
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField(
+        ValidatedTextField(
             value = state.customerName,
-            onValueChange = { viewModel.updateCustomerName(it) },
-            label = { Text("Full Name") },
-            isError = state.nameError != null,
-            singleLine = true,
+            onValueChange = { viewModel.onNameChanged(it) },
+            label = "Full Name",
+            error = state.fieldErrors[FieldKeys.NAME],
+            keyboardType = KeyboardType.Text,
+            onFocusLost = { viewModel.onNameBlur() },
             modifier = Modifier.fillMaxWidth()
         )
-        if (state.nameError != null) {
-            Text(
-                text = state.nameError!!,
-                color = errorColor,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-            )
-        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        OutlinedTextField(
+        ValidatedTextField(
             value = state.customerPhone,
-            onValueChange = { viewModel.updateCustomerPhone(it) },
-            label = { Text("Phone Number") },
-            placeholder = { Text("10-digit number") },
-            isError = state.phoneError != null,
-            singleLine = true,
+            onValueChange = { viewModel.onPhoneChanged(it) },
+            label = "Phone Number",
+            error = state.fieldErrors[FieldKeys.PHONE],
+            keyboardType = KeyboardType.Number,
+            onFocusLost = { viewModel.onPhoneBlur() },
             modifier = Modifier.fillMaxWidth()
         )
-        if (state.phoneError != null) {
-            Text(
-                text = state.phoneError!!,
-                color = errorColor,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-            )
-        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        OutlinedTextField(
+        ValidatedTextField(
             value = state.customerEmail,
-            onValueChange = { viewModel.updateCustomerEmail(it) },
-            label = { Text("Email (optional)") },
-            singleLine = true,
+            onValueChange = { viewModel.onEmailChanged(it) },
+            label = "Email (optional)",
+            error = state.fieldErrors[FieldKeys.EMAIL],
+            keyboardType = KeyboardType.Email,
+            onFocusLost = { viewModel.onEmailBlur() },
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        OutlinedTextField(
+        ValidatedTextField(
             value = state.serviceAddress,
-            onValueChange = { viewModel.updateServiceAddress(it) },
-            label = { Text("Service Address") },
-            isError = state.addressError != null,
-            minLines = 2,
+            onValueChange = { viewModel.onAddressChanged(it) },
+            label = "Service Address",
+            error = state.fieldErrors[FieldKeys.ADDRESS],
+            keyboardType = KeyboardType.Text,
+            onFocusLost = { viewModel.onAddressBlur() },
+            singleLine = false,
             maxLines = 3,
             modifier = Modifier.fillMaxWidth()
         )
-        if (state.addressError != null) {
-            Text(
-                text = state.addressError!!,
-                color = errorColor,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-            )
-        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -571,6 +555,7 @@ private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreat
             PrimaryButton(
                 text = "Next",
                 onClick = { viewModel.validateAndAdvance() },
+                enabled = state.isFormValid,
                 modifier = Modifier.weight(1f)
             )
         }

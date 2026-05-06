@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
+import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.util.FieldKeys
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -56,14 +58,10 @@ private val okColor = Color(0xFF4CAF50)
 @Composable
 fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
     val s by viewModel.uiState.collectAsState()
-    var editableName by remember(s.name) { mutableStateOf(s.name) }
-    var editableEmail by remember(s.email) { mutableStateOf(s.email) }
-    var editablePhone by remember(s.mobileNumber) { mutableStateOf(s.mobileNumber) }
     var phoneOtp by remember { mutableStateOf("") }
     var emailOtp by remember { mutableStateOf("") }
 
     val phoneEditable = s.mobileNumber.isBlank() && !s.phoneVerified
-    val hasChanges = editableName.trim() != s.name
 
     Scaffold(
         containerColor = background,
@@ -89,11 +87,14 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                     // Name
                     Text("Name", fontSize = 12.sp, color = onSurfaceVariant, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(4.dp))
-                    OutlinedTextField(
-                        value = editableName, onValueChange = { editableName = it },
-                        modifier = Modifier.fillMaxWidth(), singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = primary, cursorColor = primary)
+                    ValidatedTextField(
+                        value = s.name,
+                        onValueChange = { viewModel.onNameChanged(it) },
+                        label = "Name",
+                        modifier = Modifier.fillMaxWidth(),
+                        error = s.fieldErrors[FieldKeys.NAME],
+                        keyboardType = KeyboardType.Text,
+                        onFocusLost = { viewModel.onNameBlur() }
                     )
 
                     Spacer(Modifier.height(20.dp))
@@ -104,19 +105,19 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                     if (phoneEditable) {
                         // Phone input + Send OTP button
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(
-                                value = editablePhone, onValueChange = { editablePhone = it },
-                                placeholder = { Text("10-digit number") },
-                                modifier = Modifier.weight(1f), singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                                shape = RoundedCornerShape(12.dp),
-                                enabled = !s.phoneOtpSent,
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = primary, cursorColor = primary)
+                            ValidatedTextField(
+                                value = s.mobileNumber,
+                                onValueChange = { viewModel.onPhoneChanged(it) },
+                                label = "10-digit number",
+                                modifier = Modifier.weight(1f),
+                                error = s.fieldErrors[FieldKeys.PHONE],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPhoneBlur() }
                             )
                             Spacer(Modifier.width(8.dp))
                             OutlinedButton(
-                                onClick = { viewModel.sendPhoneOtp(editablePhone.trim()) },
-                                enabled = editablePhone.trim().length == 10 && !s.phoneOtpSending && !s.phoneOtpSent,
+                                onClick = { viewModel.sendPhoneOtp(s.mobileNumber.trim()) },
+                                enabled = s.mobileNumber.trim().length == 10 && !s.phoneOtpSending && !s.phoneOtpSent,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 if (s.phoneOtpSending) {
@@ -191,19 +192,19 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                     val emailEditable2 = s.email.isBlank() && !s.emailVerified
                     if (emailEditable2) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(
-                                value = editableEmail, onValueChange = { editableEmail = it },
-                                placeholder = { Text("Enter your email") },
-                                modifier = Modifier.weight(1f), singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                                shape = RoundedCornerShape(12.dp),
-                                enabled = !s.emailOtpSent,
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = primary, cursorColor = primary)
+                            ValidatedTextField(
+                                value = s.email,
+                                onValueChange = { viewModel.onEmailChanged(it) },
+                                label = "Enter your email",
+                                modifier = Modifier.weight(1f),
+                                error = s.fieldErrors[FieldKeys.EMAIL],
+                                keyboardType = KeyboardType.Email,
+                                onFocusLost = { viewModel.onEmailBlur() }
                             )
                             Spacer(Modifier.width(8.dp))
                             OutlinedButton(
-                                onClick = { viewModel.sendEmailOtp(editableEmail.trim()) },
-                                enabled = editableEmail.trim().contains("@") && !s.emailOtpSending && !s.emailOtpSent,
+                                onClick = { viewModel.sendEmailOtp(s.email.trim()) },
+                                enabled = s.email.trim().contains("@") && !s.emailOtpSending && !s.emailOtpSent,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 if (s.emailOtpSending) {
@@ -270,10 +271,10 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
 
             Button(
                 onClick = {
-                    viewModel.updateName(editableName.trim())
+                    viewModel.updateProfile(s.name.trim(), s.email.trim(), s.mobileNumber.trim())
                     AppNavigator.goBack()
                 },
-                enabled = hasChanges,
+                enabled = s.isFormValid,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = primary, disabledContainerColor = primary.copy(alpha = 0.4f))

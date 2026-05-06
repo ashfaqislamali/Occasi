@@ -5,14 +5,18 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.occasi.project.data.local.TokenStore
 import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.domain.repository.UserRepository
 import org.occasi.project.domain.usecase.LogoutUseCase
+import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.platform.CrashlyticsReporter
+import org.occasi.project.presentation.util.DebouncedValidator
+import org.occasi.project.presentation.util.FieldKeys
 
 class ProfileViewModel(
     private val logoutUseCase: LogoutUseCase,
@@ -23,6 +27,8 @@ class ProfileViewModel(
 
     private val _uiState = MutableStateFlow(ProfileUiState(isLoading = true))
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    private val debouncedValidator = DebouncedValidator(viewModelScope)
 
     init { loadUserData() }
 
@@ -37,7 +43,139 @@ class ProfileViewModel(
         )
     }
 
+    // --- Validated field change handlers ---
+
+    fun onNameChanged(value: String) {
+        _uiState.update { it.copy(name = value, fieldErrors = it.fieldErrors - FieldKeys.NAME) }
+
+        if (_uiState.value.touchedFields.contains(FieldKeys.NAME)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.NAME,
+                value = value,
+                validator = ValidationEngine::validateName
+            ) { error ->
+                updateFieldError(FieldKeys.NAME, error)
+            }
+        }
+    }
+
+    fun onPhoneChanged(value: String) {
+        val filtered = value.filter { it.isDigit() }
+        _uiState.update { it.copy(mobileNumber = filtered, fieldErrors = it.fieldErrors - FieldKeys.PHONE) }
+
+        if (_uiState.value.touchedFields.contains(FieldKeys.PHONE)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.PHONE,
+                value = filtered,
+                validator = ValidationEngine::validatePhone
+            ) { error ->
+                updateFieldError(FieldKeys.PHONE, error)
+            }
+        }
+    }
+
+    fun onEmailChanged(value: String) {
+        _uiState.update { it.copy(email = value, fieldErrors = it.fieldErrors - FieldKeys.EMAIL) }
+
+        if (_uiState.value.touchedFields.contains(FieldKeys.EMAIL)) {
+            if (value.isNotEmpty()) {
+                debouncedValidator.validate(
+                    fieldKey = FieldKeys.EMAIL,
+                    value = value,
+                    validator = ValidationEngine::validateEmail
+                ) { error ->
+                    updateFieldError(FieldKeys.EMAIL, error)
+                }
+            } else {
+                // Email is optional — clear error when empty
+                debouncedValidator.cancel(FieldKeys.EMAIL)
+                updateFieldError(FieldKeys.EMAIL, null)
+            }
+        }
+    }
+
+    // --- Blur handlers ---
+
+    fun onNameBlur() {
+        _uiState.update { it.copy(touchedFields = it.touchedFields + FieldKeys.NAME) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.NAME,
+            value = _uiState.value.name,
+            validator = ValidationEngine::validateName
+        ) { error ->
+            updateFieldError(FieldKeys.NAME, error)
+        }
+    }
+
+    fun onPhoneBlur() {
+        _uiState.update { it.copy(touchedFields = it.touchedFields + FieldKeys.PHONE) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.PHONE,
+            value = _uiState.value.mobileNumber,
+            validator = ValidationEngine::validatePhone
+        ) { error ->
+            updateFieldError(FieldKeys.PHONE, error)
+        }
+    }
+
+    fun onEmailBlur() {
+        _uiState.update { it.copy(touchedFields = it.touchedFields + FieldKeys.EMAIL) }
+        val email = _uiState.value.email
+        if (email.isNotEmpty()) {
+            debouncedValidator.validateImmediate(
+                fieldKey = FieldKeys.EMAIL,
+                value = email,
+                validator = ValidationEngine::validateEmail
+            ) { error ->
+                updateFieldError(FieldKeys.EMAIL, error)
+            }
+        } else {
+            updateFieldError(FieldKeys.EMAIL, null)
+        }
+    }
+
+    // --- Validation helpers ---
+
+    private fun updateFieldError(fieldKey: String, error: String?) {
+        _uiState.update { currentState ->
+            val updatedErrors = if (error != null) {
+                currentState.fieldErrors + (fieldKey to error)
+            } else {
+                currentState.fieldErrors - fieldKey
+            }
+            currentState.copy(fieldErrors = updatedErrors)
+        }
+    }
+
+    /**
+     * Marks all profile fields as touched and validates them immediately.
+     * Called before saving profile.
+     */
+    private fun markAllFieldsTouchedAndValidate() {
+        _uiState.update {
+            it.copy(
+                touchedFields = it.touchedFields + setOf(
+                    FieldKeys.NAME,
+                    FieldKeys.PHONE,
+                    FieldKeys.EMAIL
+                )
+            )
+        }
+
+        val current = _uiState.value
+        updateFieldError(FieldKeys.NAME, ValidationEngine.validateName(current.name))
+        updateFieldError(FieldKeys.PHONE, ValidationEngine.validatePhone(current.mobileNumber))
+        if (current.email.isNotEmpty()) {
+            updateFieldError(FieldKeys.EMAIL, ValidationEngine.validateEmail(current.email))
+        } else {
+            updateFieldError(FieldKeys.EMAIL, null)
+        }
+    }
+
     fun updateProfile(name: String, email: String, phone: String) {
+        markAllFieldsTouchedAndValidate()
+        if (!_uiState.value.isFormValid) return
+
         val userId = tokenStore.getUserId() ?: return
         viewModelScope.launch {
             userRepository.updateProfile(userId, name, email.ifBlank { null }, phone.ifBlank { null })
@@ -45,15 +183,15 @@ class ProfileViewModel(
                     tokenStore.saveUserName(user.name)
                     if (user.email.isNotBlank()) tokenStore.saveUserEmail(user.email)
                     if (user.phone.isNotBlank()) tokenStore.saveUserPhone(user.phone)
-                    _uiState.value = _uiState.value.copy(
+                    _uiState.update { it.copy(
                         name = user.name,
                         email = user.email,
                         mobileNumber = user.phone
-                    )
+                    ) }
                 }
                 .onFailure {
                     tokenStore.saveUserName(name)
-                    _uiState.value = _uiState.value.copy(name = name)
+                    _uiState.update { it.copy(name = name) }
                 }
         }
     }

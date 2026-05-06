@@ -52,6 +52,8 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.util.FieldKeys
 import androidx.activity.compose.BackHandler
 
 private val primary = Color(0xFF962D37)
@@ -104,7 +106,7 @@ fun CardOrderScreen(viewModel: CardOrderViewModel) {
                             if (s.currentStep < 2) viewModel.nextStep()
                             else viewModel.submitOrder()
                         },
-                        enabled = !s.isLoading,
+                        enabled = !s.isLoading && (s.currentStep != 1 || s.isFormValid),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
                     )
                 }
@@ -214,6 +216,16 @@ private fun ReviewOrderStep(s: CardOrderUiState, vm: CardOrderViewModel) {
                     }
                 }
                 if (!s.isSample) {
+                    Spacer(Modifier.height(8.dp))
+                    ValidatedTextField(
+                        value = s.quantityText.ifEmpty { s.quantity.toString() },
+                        onValueChange = { vm.onQuantityChanged(it) },
+                        label = "Enter Quantity",
+                        error = s.fieldErrors[FieldKeys.QUANTITY],
+                        keyboardType = KeyboardType.Number,
+                        onFocusLost = { vm.onQuantityBlur() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text("Minimum order: ${s.minQty} cards", fontSize = 12.sp, color = muted,
                         modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -271,20 +283,26 @@ private fun ReviewOrderStep(s: CardOrderUiState, vm: CardOrderViewModel) {
 // --- Step 1: Your Details ---
 @Composable
 private fun DetailsStep(s: CardOrderUiState, vm: CardOrderViewModel) {
-    val disabledBg = Color(0xFFF5F5F5)
-    val disabledText = Color(0xFF9E9E9E)
-
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text("Review your details", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
 
         // Name — editable only if blank in profile
-        OutlinedTextField(value = s.customerName, onValueChange = { vm.setName(it) },
-            label = { Text("Full Name") }, readOnly = !s.nameEditable,
-            isError = s.fieldErrors.containsKey("name"),
-            supportingText = s.fieldErrors["name"]?.let { { Text(it, color = errColor) } },
-            modifier = Modifier.fillMaxWidth())
-        if (!s.nameEditable) Text("From your account", fontSize = 11.sp, color = Color.Gray, modifier = Modifier.padding(start = 4.dp))
+        if (s.nameEditable) {
+            ValidatedTextField(
+                value = s.customerName,
+                onValueChange = { vm.onNameChanged(it) },
+                label = "Full Name",
+                error = s.fieldErrors[FieldKeys.NAME],
+                keyboardType = KeyboardType.Text,
+                onFocusLost = { vm.onNameBlur() },
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            OutlinedTextField(value = s.customerName, onValueChange = {}, readOnly = true,
+                label = { Text("Full Name") }, modifier = Modifier.fillMaxWidth())
+            Text("From your account", fontSize = 11.sp, color = Color.Gray, modifier = Modifier.padding(start = 4.dp))
+        }
         Spacer(Modifier.height(8.dp))
 
         // Phone — read-only if already set, OTP verification if new
@@ -301,11 +319,15 @@ private fun DetailsStep(s: CardOrderUiState, vm: CardOrderViewModel) {
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = s.customerPhone, onValueChange = { vm.setPhone(it) },
-                    label = { Text("Phone Number") }, enabled = !s.phoneOtpSent,
-                    isError = s.fieldErrors.containsKey("phone"),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.weight(1f))
+                ValidatedTextField(
+                    value = s.customerPhone,
+                    onValueChange = { vm.onPhoneChanged(it) },
+                    label = "Phone Number",
+                    error = s.fieldErrors[FieldKeys.PHONE],
+                    keyboardType = KeyboardType.Number,
+                    onFocusLost = { vm.onPhoneBlur() },
+                    modifier = Modifier.weight(1f)
+                )
                 Spacer(Modifier.width(8.dp))
                 androidx.compose.material3.OutlinedButton(
                     onClick = { vm.sendPhoneOtp(s.customerPhone.trim()) },
@@ -320,7 +342,6 @@ private fun DetailsStep(s: CardOrderUiState, vm: CardOrderViewModel) {
                 Spacer(Modifier.height(8.dp))
                 PhoneOtpInput(s, vm)
             }
-            if (s.fieldErrors.containsKey("phone")) Text(s.fieldErrors["phone"]!!, fontSize = 11.sp, color = errColor, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
             if (s.phoneVerifyError != null) Text(s.phoneVerifyError, fontSize = 11.sp, color = errColor, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
         }
         Spacer(Modifier.height(8.dp))
@@ -364,11 +385,17 @@ private fun DetailsStep(s: CardOrderUiState, vm: CardOrderViewModel) {
         Spacer(Modifier.height(8.dp))
 
         // Delivery address — always editable
-        OutlinedTextField(value = s.deliveryAddress, onValueChange = { vm.setDeliveryAddress(it) },
-            label = { Text("Delivery Address") }, minLines = 2, maxLines = 4,
-            isError = s.fieldErrors.containsKey("address"),
-            supportingText = s.fieldErrors["address"]?.let { { Text(it, color = errColor) } },
-            modifier = Modifier.fillMaxWidth())
+        ValidatedTextField(
+            value = s.deliveryAddress,
+            onValueChange = { vm.onAddressChanged(it) },
+            label = "Delivery Address",
+            error = s.fieldErrors[FieldKeys.ADDRESS],
+            keyboardType = KeyboardType.Text,
+            onFocusLost = { vm.onAddressBlur() },
+            singleLine = false,
+            maxLines = 4,
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(Modifier.height(16.dp))
     }
 }

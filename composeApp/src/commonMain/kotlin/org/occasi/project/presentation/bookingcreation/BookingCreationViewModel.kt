@@ -13,7 +13,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.occasi.project.data.remote.dto.CreateBookingRequestDto
 import org.occasi.project.domain.usecase.CreateBookingUseCase
+import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.platform.CrashlyticsReporter
+import org.occasi.project.presentation.util.DebouncedValidator
+import org.occasi.project.presentation.util.FieldKeys
 
 class BookingCreationViewModel(
     designId: Long,
@@ -38,6 +41,8 @@ class BookingCreationViewModel(
         )
     )
     val state: StateFlow<BookingCreationState> = _state.asStateFlow()
+
+    private val debouncedValidator = DebouncedValidator(viewModelScope)
 
     // --- Field update functions ---
 
@@ -67,6 +72,167 @@ class BookingCreationViewModel(
 
     fun updatePaymentMethod(method: String) {
         _state.update { it.copy(paymentMethod = method) }
+    }
+
+    // --- Validated field change handlers ---
+
+    fun onNameChanged(value: String) {
+        _state.update { it.copy(customerName = value, nameError = null) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.NAME)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.NAME,
+                value = value,
+                validator = ValidationEngine::validateName
+            ) { error ->
+                updateFieldError(FieldKeys.NAME, error)
+            }
+        }
+    }
+
+    fun onPhoneChanged(value: String) {
+        val filtered = value.filter { it.isDigit() }
+        _state.update { it.copy(customerPhone = filtered, phoneError = null) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.PHONE)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.PHONE,
+                value = filtered,
+                validator = ValidationEngine::validatePhone
+            ) { error ->
+                updateFieldError(FieldKeys.PHONE, error)
+            }
+        }
+    }
+
+    fun onEmailChanged(value: String) {
+        _state.update { it.copy(customerEmail = value) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.EMAIL)) {
+            if (value.isEmpty()) {
+                // Email is optional — clear error when empty
+                updateFieldError(FieldKeys.EMAIL, null)
+                debouncedValidator.cancel(FieldKeys.EMAIL)
+            } else {
+                debouncedValidator.validate(
+                    fieldKey = FieldKeys.EMAIL,
+                    value = value,
+                    validator = ValidationEngine::validateEmail
+                ) { error ->
+                    updateFieldError(FieldKeys.EMAIL, error)
+                }
+            }
+        }
+    }
+
+    fun onAddressChanged(value: String) {
+        _state.update { it.copy(serviceAddress = value, addressError = null) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.ADDRESS)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.ADDRESS,
+                value = value,
+                validator = ValidationEngine::validateAddress
+            ) { error ->
+                updateFieldError(FieldKeys.ADDRESS, error)
+            }
+        }
+    }
+
+    // --- Blur handlers ---
+
+    fun onNameBlur() {
+        val currentState = _state.value
+        _state.update { it.copy(touchedFields = currentState.touchedFields + FieldKeys.NAME) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.NAME,
+            value = _state.value.customerName,
+            validator = ValidationEngine::validateName
+        ) { error ->
+            updateFieldError(FieldKeys.NAME, error)
+        }
+    }
+
+    fun onPhoneBlur() {
+        val currentState = _state.value
+        _state.update { it.copy(touchedFields = currentState.touchedFields + FieldKeys.PHONE) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.PHONE,
+            value = _state.value.customerPhone,
+            validator = ValidationEngine::validatePhone
+        ) { error ->
+            updateFieldError(FieldKeys.PHONE, error)
+        }
+    }
+
+    fun onEmailBlur() {
+        val currentState = _state.value
+        _state.update { it.copy(touchedFields = currentState.touchedFields + FieldKeys.EMAIL) }
+        val email = _state.value.customerEmail
+        if (email.isEmpty()) {
+            // Email is optional — no error when empty
+            updateFieldError(FieldKeys.EMAIL, null)
+        } else {
+            debouncedValidator.validateImmediate(
+                fieldKey = FieldKeys.EMAIL,
+                value = email,
+                validator = ValidationEngine::validateEmail
+            ) { error ->
+                updateFieldError(FieldKeys.EMAIL, error)
+            }
+        }
+    }
+
+    fun onAddressBlur() {
+        val currentState = _state.value
+        _state.update { it.copy(touchedFields = currentState.touchedFields + FieldKeys.ADDRESS) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.ADDRESS,
+            value = _state.value.serviceAddress,
+            validator = ValidationEngine::validateAddress
+        ) { error ->
+            updateFieldError(FieldKeys.ADDRESS, error)
+        }
+    }
+
+    // --- Validation helpers ---
+
+    private fun updateFieldError(fieldKey: String, error: String?) {
+        _state.update { currentState ->
+            val updatedErrors = if (error != null) {
+                currentState.fieldErrors + (fieldKey to error)
+            } else {
+                currentState.fieldErrors - fieldKey
+            }
+            currentState.copy(fieldErrors = updatedErrors)
+        }
+    }
+
+    /**
+     * Marks all user-detail fields as touched and validates them immediately.
+     * Called before advancing from USER_DETAILS step or on submit.
+     */
+    private fun markAllFieldsTouchedAndValidate() {
+        _state.update {
+            it.copy(
+                touchedFields = it.touchedFields + setOf(
+                    FieldKeys.NAME,
+                    FieldKeys.PHONE,
+                    FieldKeys.EMAIL,
+                    FieldKeys.ADDRESS
+                )
+            )
+        }
+
+        val current = _state.value
+        updateFieldError(FieldKeys.NAME, ValidationEngine.validateName(current.customerName))
+        updateFieldError(FieldKeys.PHONE, ValidationEngine.validatePhone(current.customerPhone))
+        updateFieldError(FieldKeys.ADDRESS, ValidationEngine.validateAddress(current.serviceAddress))
+        if (current.customerEmail.isNotEmpty()) {
+            updateFieldError(FieldKeys.EMAIL, ValidationEngine.validateEmail(current.customerEmail))
+        } else {
+            updateFieldError(FieldKeys.EMAIL, null)
+        }
     }
 
     // --- Step navigation ---
@@ -112,12 +278,10 @@ class BookingCreationViewModel(
             }
 
             BookingStep.USER_DETAILS -> {
-                val nameError = if (current.customerName.isBlank()) "Name is required" else null
-                val phoneError = if (!current.customerPhone.matches(Regex("^\\d{10}$")))
-                    "Enter valid 10-digit phone" else null
-                val addressError = if (current.serviceAddress.isBlank()) "Address is required" else null
+                // Mark all fields touched and validate
+                markAllFieldsTouchedAndValidate()
 
-                if (nameError == null && phoneError == null && addressError == null) {
+                if (_state.value.isFormValid) {
                     _state.update {
                         it.copy(
                             currentStep = BookingStep.PAYMENT_SUMMARY,
@@ -127,6 +291,11 @@ class BookingCreationViewModel(
                         )
                     }
                 } else {
+                    // Legacy error fields for backward compatibility
+                    val nameError = if (current.customerName.isBlank()) "Name is required" else null
+                    val phoneError = if (!current.customerPhone.matches(Regex("^\\d{10}$")))
+                        "Enter valid 10-digit phone" else null
+                    val addressError = if (current.serviceAddress.isBlank()) "Address is required" else null
                     _state.update {
                         it.copy(
                             nameError = nameError,

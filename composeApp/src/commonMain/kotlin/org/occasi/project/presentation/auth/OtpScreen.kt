@@ -12,12 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,9 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,14 +33,16 @@ import androidx.compose.ui.unit.sp
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.util.FieldKeys
 
 @Composable
 fun OtpScreen(
     phone: String,
     viewModel: OtpViewModel
 ) {
-    var otpCode by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
+    val formState by viewModel.formState.collectAsState()
 
     // Navigate to Home on successful verification
     LaunchedEffect(uiState) {
@@ -84,22 +80,16 @@ fun OtpScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            OutlinedTextField(
-                value = otpCode,
+            ValidatedTextField(
+                value = formState.otp,
                 onValueChange = { value ->
-                    if (value.length <= 6 && value.all { it.isDigit() }) {
-                        otpCode = value
+                    if (value.length <= 6) {
+                        viewModel.onOtpChanged(value)
                     }
                 },
-                placeholder = { Text("000000", color = Color.Gray) },
-                singleLine = true,
-                shape = RoundedCornerShape(10.dp),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
-                enabled = uiState !is OtpUiState.Loading,
+                label = "OTP Code",
+                error = formState.fieldErrors[FieldKeys.OTP],
+                keyboardType = KeyboardType.Number,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -115,9 +105,9 @@ fun OtpScreen(
                     disabledContentColor = Color.White.copy(alpha = 0.2f)
                 ),
                 onClick = {
-                    viewModel.verifyOtp(phone, otpCode)
+                    viewModel.verifyOtp(phone, formState.otp)
                 },
-                enabled = otpCode.length == 6 && uiState !is OtpUiState.Loading,
+                enabled = formState.isFormValid && uiState !is OtpUiState.Loading,
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(10.dp),
                 textStyle = MaterialTheme.typography.titleMedium.copy(
@@ -177,7 +167,7 @@ fun OtpScreen(
                         color = Color.White,
                         modifier = Modifier.clickable {
                             // Reset to idle to dismiss error
-                            otpCode = ""
+                            viewModel.onOtpChanged("")
                         }
                     )
                 }

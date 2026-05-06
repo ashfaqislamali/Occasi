@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import org.occasi.project.presentation.components.ValidatedTextField
 import org.occasi.project.theme.primary
 
 @Composable
@@ -40,6 +41,12 @@ fun PersonalInfoSection(
     onPhoneChange: (String) -> Unit,
     email: String,
     onEmailChange: (String) -> Unit,
+    nameError: String? = null,
+    phoneError: String? = null,
+    emailError: String? = null,
+    onNameBlur: (() -> Unit)? = null,
+    onPhoneBlur: (() -> Unit)? = null,
+    onEmailBlur: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -60,31 +67,36 @@ fun PersonalInfoSection(
             }
             Spacer(modifier = Modifier.height(16.dp))
 
-            CustomTextField(
-                label = "Full Name",
+            ValidatedTextField(
                 value = fullName,
                 onValueChange = onNameChange,
-                placeholder = "Enter your name"
+                label = "Full Name",
+                error = nameError,
+                keyboardType = KeyboardType.Text,
+                onFocusLost = onNameBlur,
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            CustomTextField(
-                label = "Phone Number",
+            ValidatedTextField(
                 value = phoneNumber,
                 onValueChange = onPhoneChange,
-                placeholder = "Enter phone number",
-                icon = Icons.Default.Phone,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                label = "Phone Number",
+                error = phoneError,
+                keyboardType = KeyboardType.Number,
+                onFocusLost = onPhoneBlur,
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            CustomTextField(
-                label = "Email Address",
+            ValidatedTextField(
                 value = email,
                 onValueChange = onEmailChange,
-                placeholder = "Enter email address",
-                icon = Icons.Default.Email,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                label = "Email Address",
+                error = emailError,
+                keyboardType = KeyboardType.Email,
+                onFocusLost = onEmailBlur,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

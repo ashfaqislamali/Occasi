@@ -15,23 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,20 +37,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.ic_google
-import occasi.composeapp.generated.resources.india_flag_icon
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.util.FieldKeys
 import org.occasi.project.theme.ManropeFontFamily
 
 @Composable
 fun AuthScreen(
     viewModel: AuthViewModel = koinViewModel()
 ) {
-    var phoneNumber by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
+    val formState by viewModel.formState.collectAsState()
 
     // Handle navigation on success
     LaunchedEffect(uiState) {
@@ -113,28 +108,13 @@ fun AuthScreen(
 
                 Spacer(modifier = Modifier.height(22.dp))
 
-                OutlinedTextField(
-                    value = phoneNumber,
-                    onValueChange = { phoneNumber = it },
-                    placeholder = { Text("88754 96854", color = Color.Gray) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
-                    leadingIcon = {
-                        Image(
-                            painter = painterResource(Res.drawable.india_flag_icon),
-                            contentDescription = "Phone Icon",
-                            modifier = Modifier
-                                .padding(vertical = 4.dp, horizontal = 2.dp)
-                                .height(50.dp)
-                                .width(50.dp)
-                        )
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
-                    ),
-                    enabled = uiState !is AuthUiState.Loading,
+                ValidatedTextField(
+                    value = formState.phone,
+                    onValueChange = { viewModel.onPhoneChanged(it) },
+                    label = "Phone Number",
+                    keyboardType = KeyboardType.Number,
+                    onFocusLost = { viewModel.onPhoneBlur() },
+                    error = formState.fieldErrors[FieldKeys.PHONE],
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -149,9 +129,9 @@ fun AuthScreen(
                         disabledContentColor = Color.White.copy(alpha = 0.2f)
                     ),
                     onClick = {
-                        viewModel.sendOtp(phoneNumber)
+                        viewModel.sendOtp()
                     },
-                    enabled = phoneNumber.isNotEmpty() && uiState !is AuthUiState.Loading,
+                    enabled = formState.isFormValid && uiState !is AuthUiState.Loading,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     shape = RoundedCornerShape(10.dp),
                     textStyle = MaterialTheme.typography.titleMedium.copy(

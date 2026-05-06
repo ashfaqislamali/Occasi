@@ -9,10 +9,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.occasi.project.data.remote.dto.UploadProgress
 import org.occasi.project.domain.repository.ImageUploadRepository
+import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.platform.CrashlyticsReporter
 import org.occasi.project.platform.ImageCompressor
+import org.occasi.project.presentation.util.DebouncedValidator
+import org.occasi.project.presentation.util.FieldKeys
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -23,6 +26,8 @@ class OnboardingViewModel(
 
     private val _state = MutableStateFlow(OnboardingState())
     val state: StateFlow<OnboardingState> = _state.asStateFlow()
+
+    private val debouncedValidator = DebouncedValidator(viewModelScope)
 
     fun resetState() {
         _state.value = OnboardingState()
@@ -72,6 +77,196 @@ class OnboardingViewModel(
             is OnboardingEvent.Continue -> {
                 onContinue()
             }
+        }
+    }
+
+    // --- Validated field change handlers ---
+
+    fun onNameChanged(value: String) {
+        _state.update { it.copy(fullName = value) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.NAME)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.NAME,
+                value = value,
+                validator = ValidationEngine::validateName
+            ) { error ->
+                updateFieldError(FieldKeys.NAME, error)
+            }
+        }
+    }
+
+    fun onPhoneChanged(value: String) {
+        val filtered = value.filter { it.isDigit() }
+        _state.update { it.copy(phoneNumber = filtered) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.PHONE)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.PHONE,
+                value = filtered,
+                validator = ValidationEngine::validatePhone
+            ) { error ->
+                updateFieldError(FieldKeys.PHONE, error)
+            }
+        }
+    }
+
+    fun onEmailChanged(value: String) {
+        _state.update { it.copy(email = value) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.EMAIL)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.EMAIL,
+                value = value,
+                validator = ValidationEngine::validateEmail
+            ) { error ->
+                updateFieldError(FieldKeys.EMAIL, error)
+            }
+        }
+    }
+
+    fun onPriceChanged(fieldKey: String, value: String) {
+        when (fieldKey) {
+            "${FieldKeys.PRICE}_simple" -> _state.update { it.copy(pricingSimple = value) }
+            "${FieldKeys.PRICE}_mid" -> _state.update { it.copy(pricingMid = value) }
+            "${FieldKeys.PRICE}_complex" -> _state.update { it.copy(pricingComplex = value) }
+            "${FieldKeys.PRICE}_bridal" -> _state.update { it.copy(pricingBridal = value) }
+        }
+
+        if (_state.value.touchedFields.contains(fieldKey)) {
+            if (value.isEmpty()) {
+                // Pricing fields are optional — clear error when empty
+                updateFieldError(fieldKey, null)
+                debouncedValidator.cancel(fieldKey)
+            } else {
+                debouncedValidator.validate(
+                    fieldKey = fieldKey,
+                    value = value,
+                    validator = ValidationEngine::validatePrice
+                ) { error ->
+                    updateFieldError(fieldKey, error)
+                }
+            }
+        }
+    }
+
+    // --- Blur handlers ---
+
+    fun onNameBlur() {
+        _state.update { it.copy(touchedFields = it.touchedFields + FieldKeys.NAME) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.NAME,
+            value = _state.value.fullName,
+            validator = ValidationEngine::validateName
+        ) { error ->
+            updateFieldError(FieldKeys.NAME, error)
+        }
+    }
+
+    fun onPhoneBlur() {
+        _state.update { it.copy(touchedFields = it.touchedFields + FieldKeys.PHONE) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.PHONE,
+            value = _state.value.phoneNumber,
+            validator = ValidationEngine::validatePhone
+        ) { error ->
+            updateFieldError(FieldKeys.PHONE, error)
+        }
+    }
+
+    fun onEmailBlur() {
+        _state.update { it.copy(touchedFields = it.touchedFields + FieldKeys.EMAIL) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.EMAIL,
+            value = _state.value.email,
+            validator = ValidationEngine::validateEmail
+        ) { error ->
+            updateFieldError(FieldKeys.EMAIL, error)
+        }
+    }
+
+    fun onPriceBlur(fieldKey: String) {
+        _state.update { it.copy(touchedFields = it.touchedFields + fieldKey) }
+        val value = when (fieldKey) {
+            "${FieldKeys.PRICE}_simple" -> _state.value.pricingSimple
+            "${FieldKeys.PRICE}_mid" -> _state.value.pricingMid
+            "${FieldKeys.PRICE}_complex" -> _state.value.pricingComplex
+            "${FieldKeys.PRICE}_bridal" -> _state.value.pricingBridal
+            else -> ""
+        }
+        if (value.isEmpty()) {
+            // Pricing fields are optional — no error when empty
+            updateFieldError(fieldKey, null)
+        } else {
+            debouncedValidator.validateImmediate(
+                fieldKey = fieldKey,
+                value = value,
+                validator = ValidationEngine::validatePrice
+            ) { error ->
+                updateFieldError(fieldKey, error)
+            }
+        }
+    }
+
+    // --- Validation helpers ---
+
+    private fun updateFieldError(fieldKey: String, error: String?) {
+        _state.update { currentState ->
+            val updatedErrors = if (error != null) {
+                currentState.fieldErrors + (fieldKey to error)
+            } else {
+                currentState.fieldErrors - fieldKey
+            }
+            currentState.copy(fieldErrors = updatedErrors)
+        }
+    }
+
+    /**
+     * Marks all fields as touched and validates them immediately.
+     * Called on submit to ensure all errors are shown.
+     */
+    private fun markAllFieldsTouchedAndValidate() {
+        val priceFields = setOf(
+            "${FieldKeys.PRICE}_simple",
+            "${FieldKeys.PRICE}_mid",
+            "${FieldKeys.PRICE}_complex",
+            "${FieldKeys.PRICE}_bridal"
+        )
+        _state.update {
+            it.copy(
+                touchedFields = it.touchedFields + setOf(
+                    FieldKeys.NAME,
+                    FieldKeys.PHONE,
+                    FieldKeys.EMAIL
+                ) + priceFields
+            )
+        }
+
+        val current = _state.value
+        updateFieldError(FieldKeys.NAME, ValidationEngine.validateName(current.fullName))
+        updateFieldError(FieldKeys.PHONE, ValidationEngine.validatePhone(current.phoneNumber))
+        updateFieldError(FieldKeys.EMAIL, ValidationEngine.validateEmail(current.email))
+
+        // Validate pricing fields only when non-empty
+        if (current.pricingSimple.isNotEmpty()) {
+            updateFieldError("${FieldKeys.PRICE}_simple", ValidationEngine.validatePrice(current.pricingSimple))
+        } else {
+            updateFieldError("${FieldKeys.PRICE}_simple", null)
+        }
+        if (current.pricingMid.isNotEmpty()) {
+            updateFieldError("${FieldKeys.PRICE}_mid", ValidationEngine.validatePrice(current.pricingMid))
+        } else {
+            updateFieldError("${FieldKeys.PRICE}_mid", null)
+        }
+        if (current.pricingComplex.isNotEmpty()) {
+            updateFieldError("${FieldKeys.PRICE}_complex", ValidationEngine.validatePrice(current.pricingComplex))
+        } else {
+            updateFieldError("${FieldKeys.PRICE}_complex", null)
+        }
+        if (current.pricingBridal.isNotEmpty()) {
+            updateFieldError("${FieldKeys.PRICE}_bridal", ValidationEngine.validatePrice(current.pricingBridal))
+        } else {
+            updateFieldError("${FieldKeys.PRICE}_bridal", null)
         }
     }
 
@@ -143,6 +338,9 @@ class OnboardingViewModel(
     }
 
     internal fun validateFields(): Boolean {
+        // Mark all fields touched and validate them
+        markAllFieldsTouchedAndValidate()
+
         val currentState = _state.value
 
         if (currentState.fullName.isBlank() || currentState.phoneNumber.isBlank() || currentState.email.isBlank()) {
@@ -160,6 +358,10 @@ class OnboardingViewModel(
         }
 
         if (!validatePricing()) {
+            return false
+        }
+
+        if (!currentState.isFormValid) {
             return false
         }
 

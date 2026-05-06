@@ -1,5 +1,7 @@
 package org.occasi.project.presentation.profile
 
+import org.occasi.project.domain.validation.ValidationEngine
+
 data class ProfileUiState(
     val name: String = "",
     val email: String = "",
@@ -19,5 +21,21 @@ data class ProfileUiState(
     val emailOtpVerifying: Boolean = false,
     val emailVerified: Boolean = false,
     val emailVerifyError: String? = null,
-    val pendingEmail: String? = null
-)
+    val pendingEmail: String? = null,
+    // Validation
+    val fieldErrors: Map<String, String> = emptyMap(),
+    val touchedFields: Set<String> = emptySet()
+) {
+    /**
+     * Form is valid when name and phone pass validation and are non-empty.
+     * Email is optional — only validated when non-empty.
+     */
+    val isFormValid: Boolean
+        get() {
+            if (name.isEmpty() || mobileNumber.isEmpty()) return false
+            if (ValidationEngine.validateName(name) != null) return false
+            if (ValidationEngine.validatePhone(mobileNumber) != null) return false
+            if (email.isNotEmpty() && ValidationEngine.validateEmail(email) != null) return false
+            return true
+        }
+}
