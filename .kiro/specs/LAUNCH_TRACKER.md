@@ -21,7 +21,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 5 | Booking UI Improvements | High | ✅ Complete | `booking-ui-improvements/` |
 | 6 | Image Handling | High | ✅ Complete | `image-handling/` |
 | 7 | Error Handling & Crash Reporting | Medium | ✅ Complete | `error-handling-crash-reporting/` |
-| 8 | Input Validations | Medium | 📋 Planned | — |
+| 8 | Input Validations | Medium | ✅ Complete | `input-validations/` |
 | 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
 | 10 | Testing Coverage | Medium | 📋 Planned | — |
 | 11 | Production Readiness | Low | 📋 Planned | — |
@@ -96,10 +96,16 @@ Global error handling middleware (backend), user-friendly error messages, networ
 
 ---
 
-### 8. Input Validations 📋
-Comprehensive input validation across all forms — phone number, email, price ranges, date/time, booking fields. Backend request validation with proper error responses.
+### 8. Input Validations ✅
+Comprehensive input validation across all forms — phone number, email, name, address, OTP, price, quantity. Backend request validation with Jakarta Bean Validation. Frontend real-time validation with debounce. Input sanitization against XSS.
 
-**What is wrong:** Minimal validation. No email format validation. No comprehensive field validation on booking or onboarding forms. Backend controllers accept any input.
+**What was wrong:** Minimal validation. No email format validation. No comprehensive field validation on booking or onboarding forms. Backend controllers accepted any input. No XSS protection.
+
+**What was done:**
+- **Backend:** Created `InputSanitizer` utility to strip HTML/script tags before persistence. Added Jakarta Bean Validation annotations (`@NotBlank`, `@Pattern`, `@Size`, `@Email`, `@Min`, `@Max`) to all request DTOs (Auth, ArtistAuth, Booking, CardOrder, CardReview). Added `@Valid` to all controller endpoints. Integrated sanitization in service layer (BookingService, ArtistAuthService, CardOrderService, CardReviewService). Property-based test for sanitizer (Kotest, 100 iterations). 120 backend tests passing.
+- **Frontend:** Created `ValidationEngine` object in `commonMain` with 7 pure validation functions (phone, email, name, address, OTP, price, quantity). Created `ValidatedTextField` composable with inline error display, `AnimatedVisibility` fade transitions, focus-lost detection, and `liveRegion` accessibility. Created `DebouncedValidator` with 300ms coroutine-based debounce and immediate mode. Created `FieldKeys` constants. Integrated validation into all 6 screens (Auth, OTP, Booking Creation, Artist Onboarding, Card Order, Profile Edit) with consistent pattern: `fieldErrors` map, `touchedFields` set, `isFormValid` derived property, submit-button gating. Property tests for all 9 correctness properties (700+ iterations total). Unit tests for debounce timing and cancellation. 410 frontend tests passing.
+
+**Spec:** `Occasi/.kiro/specs/input-validations/`
 
 ---
 
