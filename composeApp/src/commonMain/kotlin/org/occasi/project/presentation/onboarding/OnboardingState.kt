@@ -1,5 +1,7 @@
 package org.occasi.project.presentation.onboarding
 
+import org.occasi.project.domain.validation.ValidationEngine
+
 enum class UploadStatus {
     PENDING, UPLOADING, COMPLETED, FAILED
 }
@@ -30,8 +32,30 @@ data class OnboardingState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val passwordError: String? = null,
-    val registrationSuccess: Boolean = false
-)
+    val registrationSuccess: Boolean = false,
+    val fieldErrors: Map<String, String> = emptyMap(),
+    val touchedFields: Set<String> = emptySet()
+) {
+    /**
+     * Form is valid when all required fields (name, phone, email) pass validation
+     * and are non-empty, and all non-empty pricing fields pass price validation.
+     */
+    val isFormValid: Boolean
+        get() {
+            if (fullName.isEmpty() || phoneNumber.isEmpty() || email.isEmpty()) {
+                return false
+            }
+            if (ValidationEngine.validateName(fullName) != null) return false
+            if (ValidationEngine.validatePhone(phoneNumber) != null) return false
+            if (ValidationEngine.validateEmail(email) != null) return false
+            // Validate pricing fields only when non-empty
+            if (pricingSimple.isNotEmpty() && ValidationEngine.validatePrice(pricingSimple) != null) return false
+            if (pricingMid.isNotEmpty() && ValidationEngine.validatePrice(pricingMid) != null) return false
+            if (pricingComplex.isNotEmpty() && ValidationEngine.validatePrice(pricingComplex) != null) return false
+            if (pricingBridal.isNotEmpty() && ValidationEngine.validatePrice(pricingBridal) != null) return false
+            return true
+        }
+}
 
 sealed interface OnboardingEvent {
     data class UpdateFullName(val name: String) : OnboardingEvent

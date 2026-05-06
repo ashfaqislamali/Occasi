@@ -1,5 +1,7 @@
 package org.occasi.project.presentation.bookingcreation
 
+import org.occasi.project.domain.validation.ValidationEngine
+
 /**
  * Represents the three steps of the booking creation flow.
  */
@@ -39,9 +41,28 @@ data class BookingCreationState(
     val addressError: String? = null,
     // Step 3: Payment
     val paymentMethod: String = "ONLINE",  // "ONLINE" or "PAY_AFTER_SERVICE"
+    // Validation
+    val fieldErrors: Map<String, String> = emptyMap(),
+    val touchedFields: Set<String> = emptySet(),
     // General
     val isLoading: Boolean = false,
     val error: String? = null,
     val bookingSuccess: Boolean = false,
     val bookingId: Long? = null
-)
+) {
+    /**
+     * Form is valid when all required fields (name, phone, address) pass validation
+     * and are non-empty. Email is optional — only validated when non-empty.
+     */
+    val isFormValid: Boolean
+        get() {
+            if (customerName.isEmpty() || customerPhone.isEmpty() || serviceAddress.isEmpty()) {
+                return false
+            }
+            if (ValidationEngine.validateName(customerName) != null) return false
+            if (ValidationEngine.validatePhone(customerPhone) != null) return false
+            if (ValidationEngine.validateAddress(serviceAddress) != null) return false
+            if (customerEmail.isNotEmpty() && ValidationEngine.validateEmail(customerEmail) != null) return false
+            return true
+        }
+}

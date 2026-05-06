@@ -13,7 +13,10 @@ import org.occasi.project.data.remote.dto.CreateCardOrderRequestDto
 import org.occasi.project.data.remote.dto.VerifyCardPaymentRequestDto
 import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.domain.repository.UserRepository
+import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.platform.CrashlyticsReporter
+import org.occasi.project.presentation.util.DebouncedValidator
+import org.occasi.project.presentation.util.FieldKeys
 
 class CardOrderViewModel(
     cardId: Long,
@@ -49,16 +52,166 @@ class CardOrderViewModel(
     )
     val state: StateFlow<CardOrderUiState> = _state.asStateFlow()
 
+    private val debouncedValidator = DebouncedValidator(viewModelScope)
+
     // --- Step 0 ---
     fun incrementQuantity() { if (_state.value.isSample) return; _state.update { val q = it.quantity + 1; it.copy(quantity = q, totalPrice = q * it.unitPrice) } }
     fun decrementQuantity() { if (_state.value.isSample) return; _state.update { val q = maxOf(it.minQty, it.quantity - 1); it.copy(quantity = q, totalPrice = q * it.unitPrice) } }
     fun selectSize(size: String) { _state.update { it.copy(selectedSize = size) } }
 
-    // --- Step 1 ---
-    fun setName(name: String) { _state.update { it.copy(customerName = name, fieldErrors = it.fieldErrors - "name") } }
-    fun setPhone(phone: String) { _state.update { it.copy(customerPhone = phone, fieldErrors = it.fieldErrors - "phone") } }
+    // --- Step 1: Validated field change handlers ---
+    fun setName(name: String) { _state.update { it.copy(customerName = name, fieldErrors = it.fieldErrors - FieldKeys.NAME) } }
+    fun setPhone(phone: String) { _state.update { it.copy(customerPhone = phone, fieldErrors = it.fieldErrors - FieldKeys.PHONE) } }
     fun setEmail(email: String) { _state.update { it.copy(customerEmail = email, fieldErrors = it.fieldErrors - "email") } }
-    fun setDeliveryAddress(address: String) { _state.update { it.copy(deliveryAddress = address, fieldErrors = it.fieldErrors - "address") } }
+    fun setDeliveryAddress(address: String) { _state.update { it.copy(deliveryAddress = address, fieldErrors = it.fieldErrors - FieldKeys.ADDRESS) } }
+
+    fun onNameChanged(value: String) {
+        _state.update { it.copy(customerName = value, fieldErrors = it.fieldErrors - FieldKeys.NAME) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.NAME)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.NAME,
+                value = value,
+                validator = ValidationEngine::validateName
+            ) { error ->
+                updateFieldError(FieldKeys.NAME, error)
+            }
+        }
+    }
+
+    fun onPhoneChanged(value: String) {
+        val filtered = value.filter { it.isDigit() }
+        _state.update { it.copy(customerPhone = filtered, fieldErrors = it.fieldErrors - FieldKeys.PHONE) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.PHONE)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.PHONE,
+                value = filtered,
+                validator = ValidationEngine::validatePhone
+            ) { error ->
+                updateFieldError(FieldKeys.PHONE, error)
+            }
+        }
+    }
+
+    fun onAddressChanged(value: String) {
+        _state.update { it.copy(deliveryAddress = value, fieldErrors = it.fieldErrors - FieldKeys.ADDRESS) }
+
+        if (_state.value.touchedFields.contains(FieldKeys.ADDRESS)) {
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.ADDRESS,
+                value = value,
+                validator = ValidationEngine::validateAddress
+            ) { error ->
+                updateFieldError(FieldKeys.ADDRESS, error)
+            }
+        }
+    }
+
+    fun onQuantityChanged(value: String) {
+        _state.update { it.copy(quantityText = value, fieldErrors = it.fieldErrors - FieldKeys.QUANTITY) }
+        // Also update the numeric quantity and totalPrice if parseable
+        val parsed = value.trim().toIntOrNull()
+        if (parsed != null) {
+            _state.update { it.copy(quantity = parsed, totalPrice = parsed * it.unitPrice) }
+        }
+
+        if (_state.value.touchedFields.contains(FieldKeys.QUANTITY)) {
+            val minQty = _state.value.minQty
+            debouncedValidator.validate(
+                fieldKey = FieldKeys.QUANTITY,
+                value = value,
+                validator = { input -> ValidationEngine.validateQuantity(input, minQty, 10000) }
+            ) { error ->
+                updateFieldError(FieldKeys.QUANTITY, error)
+            }
+        }
+    }
+
+    // --- Blur handlers ---
+
+    fun onNameBlur() {
+        _state.update { it.copy(touchedFields = it.touchedFields + FieldKeys.NAME) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.NAME,
+            value = _state.value.customerName,
+            validator = ValidationEngine::validateName
+        ) { error ->
+            updateFieldError(FieldKeys.NAME, error)
+        }
+    }
+
+    fun onPhoneBlur() {
+        _state.update { it.copy(touchedFields = it.touchedFields + FieldKeys.PHONE) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.PHONE,
+            value = _state.value.customerPhone,
+            validator = ValidationEngine::validatePhone
+        ) { error ->
+            updateFieldError(FieldKeys.PHONE, error)
+        }
+    }
+
+    fun onAddressBlur() {
+        _state.update { it.copy(touchedFields = it.touchedFields + FieldKeys.ADDRESS) }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.ADDRESS,
+            value = _state.value.deliveryAddress,
+            validator = ValidationEngine::validateAddress
+        ) { error ->
+            updateFieldError(FieldKeys.ADDRESS, error)
+        }
+    }
+
+    fun onQuantityBlur() {
+        _state.update { it.copy(touchedFields = it.touchedFields + FieldKeys.QUANTITY) }
+        val minQty = _state.value.minQty
+        val qtyStr = _state.value.quantityText.ifEmpty { _state.value.quantity.toString() }
+        debouncedValidator.validateImmediate(
+            fieldKey = FieldKeys.QUANTITY,
+            value = qtyStr,
+            validator = { input -> ValidationEngine.validateQuantity(input, minQty, 10000) }
+        ) { error ->
+            updateFieldError(FieldKeys.QUANTITY, error)
+        }
+    }
+
+    // --- Validation helpers ---
+
+    private fun updateFieldError(fieldKey: String, error: String?) {
+        _state.update { currentState ->
+            val updatedErrors = if (error != null) {
+                currentState.fieldErrors + (fieldKey to error)
+            } else {
+                currentState.fieldErrors - fieldKey
+            }
+            currentState.copy(fieldErrors = updatedErrors)
+        }
+    }
+
+    /**
+     * Marks all user-detail fields as touched and validates them immediately.
+     * Called before advancing from details step or on submit.
+     */
+    private fun markAllFieldsTouchedAndValidate() {
+        _state.update {
+            it.copy(
+                touchedFields = it.touchedFields + setOf(
+                    FieldKeys.NAME,
+                    FieldKeys.PHONE,
+                    FieldKeys.ADDRESS,
+                    FieldKeys.QUANTITY
+                )
+            )
+        }
+
+        val current = _state.value
+        updateFieldError(FieldKeys.NAME, ValidationEngine.validateName(current.customerName))
+        updateFieldError(FieldKeys.PHONE, ValidationEngine.validatePhone(current.customerPhone))
+        updateFieldError(FieldKeys.ADDRESS, ValidationEngine.validateAddress(current.deliveryAddress))
+        val qtyStr = current.quantityText.ifEmpty { current.quantity.toString() }
+        updateFieldError(FieldKeys.QUANTITY, ValidationEngine.validateQuantity(qtyStr, current.minQty, 10000))
+    }
 
     // --- Email OTP ---
     fun sendEmailOtp(email: String) {
@@ -129,15 +282,18 @@ class CardOrderViewModel(
     fun nextStep() {
         val s = _state.value
         if (s.currentStep == 1) {
-            val errors = validateDetailsStep(s)
-            if (errors.isNotEmpty()) { _state.update { it.copy(fieldErrors = errors) }; return }
+            // Mark all fields touched and validate
+            markAllFieldsTouchedAndValidate()
+
+            if (!_state.value.isFormValid) return
+
             // Email must be verified if it was entered fresh
             if (s.emailEditable && s.customerEmail.isNotBlank() && !s.emailVerified) {
-                _state.update { it.copy(fieldErrors = mapOf("email" to "Please verify your email first")) }; return
+                _state.update { it.copy(fieldErrors = it.fieldErrors + ("email" to "Please verify your email first")) }; return
             }
             // Phone must be verified if it was entered fresh
             if (s.phoneEditable && s.customerPhone.isNotBlank() && !s.phoneVerified) {
-                _state.update { it.copy(fieldErrors = mapOf("phone" to "Please verify your phone first")) }; return
+                _state.update { it.copy(fieldErrors = it.fieldErrors + (FieldKeys.PHONE to "Please verify your phone first")) }; return
             }
         }
         if (s.currentStep < 2) _state.update { it.copy(currentStep = s.currentStep + 1, fieldErrors = emptyMap(), error = null) }
@@ -188,12 +344,4 @@ class CardOrderViewModel(
         }
     }
 
-    private fun validateDetailsStep(s: CardOrderUiState): Map<String, String> {
-        val errors = mutableMapOf<String, String>()
-        if (s.customerName.isBlank()) errors["name"] = "Name is required"
-        if (s.customerPhone.isBlank()) errors["phone"] = "Phone number is required"
-        else if (!s.customerPhone.matches(Regex("^\\d{10}$"))) errors["phone"] = "Phone must be 10 digits"
-        if (s.deliveryAddress.isBlank()) errors["address"] = "Delivery address is required"
-        return errors
-    }
 }

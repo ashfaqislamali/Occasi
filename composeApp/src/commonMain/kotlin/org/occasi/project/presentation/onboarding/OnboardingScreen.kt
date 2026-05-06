@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CurrencyRupee
@@ -28,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,9 +43,11 @@ import org.occasi.project.platform.rememberImagePicker
 import org.occasi.project.presentation.components.Base64Image
 import org.occasi.project.presentation.components.ImageUploadHint
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.components.ValidatedTextField
 import org.occasi.project.presentation.onboarding.components.CustomTextField
 import org.occasi.project.presentation.onboarding.components.PersonalInfoSection
 import org.occasi.project.presentation.onboarding.components.PortfolioImageGrid
+import org.occasi.project.presentation.util.FieldKeys
 import org.occasi.project.theme.primary
 
 @Composable
@@ -70,6 +70,14 @@ fun OnboardingScreen(viewModelKey: String = "onboarding") {
     OnboardingContent(
         state = state,
         onEvent = viewModel::onEvent,
+        onNameChanged = viewModel::onNameChanged,
+        onPhoneChanged = viewModel::onPhoneChanged,
+        onEmailChanged = viewModel::onEmailChanged,
+        onPriceChanged = viewModel::onPriceChanged,
+        onNameBlur = viewModel::onNameBlur,
+        onPhoneBlur = viewModel::onPhoneBlur,
+        onEmailBlur = viewModel::onEmailBlur,
+        onPriceBlur = viewModel::onPriceBlur,
         onPickPortfolioImage = pickPortfolioImage,
         onPickProfilePhoto = pickProfilePhoto
     )
@@ -79,16 +87,17 @@ fun OnboardingScreen(viewModelKey: String = "onboarding") {
 fun OnboardingContent(
     state: OnboardingState,
     onEvent: (OnboardingEvent) -> Unit,
+    onNameChanged: (String) -> Unit,
+    onPhoneChanged: (String) -> Unit,
+    onEmailChanged: (String) -> Unit,
+    onPriceChanged: (String, String) -> Unit,
+    onNameBlur: () -> Unit,
+    onPhoneBlur: () -> Unit,
+    onEmailBlur: () -> Unit,
+    onPriceBlur: (String) -> Unit,
     onPickPortfolioImage: () -> Unit,
     onPickProfilePhoto: () -> Unit
 ) {
-    val isFormValid = state.fullName.isNotBlank() &&
-            state.phoneNumber.isNotBlank() &&
-            state.email.isNotBlank() &&
-            state.portfolioImages.isNotEmpty() &&
-            state.password.length >= 8 &&
-            state.password == state.confirmPassword
-
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
         Column(modifier = Modifier.fillMaxSize()) {
             OnboardingHeader()
@@ -110,11 +119,17 @@ fun OnboardingContent(
                     Spacer(modifier = Modifier.height(16.dp))
                     PersonalInfoSection(
                         fullName = state.fullName,
-                        onNameChange = { onEvent(OnboardingEvent.UpdateFullName(it)) },
+                        onNameChange = onNameChanged,
                         phoneNumber = state.phoneNumber,
-                        onPhoneChange = { onEvent(OnboardingEvent.UpdatePhoneNumber(it)) },
+                        onPhoneChange = onPhoneChanged,
                         email = state.email,
-                        onEmailChange = { onEvent(OnboardingEvent.UpdateEmail(it)) }
+                        onEmailChange = onEmailChanged,
+                        nameError = state.fieldErrors[FieldKeys.NAME],
+                        phoneError = state.fieldErrors[FieldKeys.PHONE],
+                        emailError = state.fieldErrors[FieldKeys.EMAIL],
+                        onNameBlur = onNameBlur,
+                        onPhoneBlur = onPhoneBlur,
+                        onEmailBlur = onEmailBlur
                     )
                 }
 
@@ -144,13 +159,21 @@ fun OnboardingContent(
                     Spacer(modifier = Modifier.height(16.dp))
                     PricingSection(
                         pricingSimple = state.pricingSimple,
-                        onSimpleChange = { onEvent(OnboardingEvent.UpdatePricingSimple(it)) },
+                        onSimpleChange = { onPriceChanged("${FieldKeys.PRICE}_simple", it) },
                         pricingMid = state.pricingMid,
-                        onMidChange = { onEvent(OnboardingEvent.UpdatePricingMid(it)) },
+                        onMidChange = { onPriceChanged("${FieldKeys.PRICE}_mid", it) },
                         pricingComplex = state.pricingComplex,
-                        onComplexChange = { onEvent(OnboardingEvent.UpdatePricingComplex(it)) },
+                        onComplexChange = { onPriceChanged("${FieldKeys.PRICE}_complex", it) },
                         pricingBridal = state.pricingBridal,
-                        onBridalChange = { onEvent(OnboardingEvent.UpdatePricingBridal(it)) }
+                        onBridalChange = { onPriceChanged("${FieldKeys.PRICE}_bridal", it) },
+                        simpleError = state.fieldErrors["${FieldKeys.PRICE}_simple"],
+                        midError = state.fieldErrors["${FieldKeys.PRICE}_mid"],
+                        complexError = state.fieldErrors["${FieldKeys.PRICE}_complex"],
+                        bridalError = state.fieldErrors["${FieldKeys.PRICE}_bridal"],
+                        onSimpleBlur = { onPriceBlur("${FieldKeys.PRICE}_simple") },
+                        onMidBlur = { onPriceBlur("${FieldKeys.PRICE}_mid") },
+                        onComplexBlur = { onPriceBlur("${FieldKeys.PRICE}_complex") },
+                        onBridalBlur = { onPriceBlur("${FieldKeys.PRICE}_bridal") }
                     )
                 }
 
@@ -192,7 +215,7 @@ fun OnboardingContent(
                 text = "Continue",
                 onClick = { onEvent(OnboardingEvent.Continue) },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
-                enabled = isFormValid && !state.isLoading,
+                enabled = state.isFormValid && !state.isLoading,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primary
                 )
@@ -340,7 +363,15 @@ fun PricingSection(
     pricingComplex: String,
     onComplexChange: (String) -> Unit,
     pricingBridal: String,
-    onBridalChange: (String) -> Unit
+    onBridalChange: (String) -> Unit,
+    simpleError: String? = null,
+    midError: String? = null,
+    complexError: String? = null,
+    bridalError: String? = null,
+    onSimpleBlur: (() -> Unit)? = null,
+    onMidBlur: (() -> Unit)? = null,
+    onComplexBlur: (() -> Unit)? = null,
+    onBridalBlur: (() -> Unit)? = null
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -365,28 +396,45 @@ fun PricingSection(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            PricingTextField(label = "Simple", value = pricingSimple, onValueChange = onSimpleChange)
+            ValidatedTextField(
+                value = pricingSimple,
+                onValueChange = onSimpleChange,
+                label = "Simple (₹)",
+                error = simpleError,
+                keyboardType = KeyboardType.Number,
+                onFocusLost = onSimpleBlur,
+                modifier = Modifier.fillMaxWidth()
+            )
             Spacer(modifier = Modifier.height(12.dp))
-            PricingTextField(label = "Mid", value = pricingMid, onValueChange = onMidChange)
+            ValidatedTextField(
+                value = pricingMid,
+                onValueChange = onMidChange,
+                label = "Mid (₹)",
+                error = midError,
+                keyboardType = KeyboardType.Number,
+                onFocusLost = onMidBlur,
+                modifier = Modifier.fillMaxWidth()
+            )
             Spacer(modifier = Modifier.height(12.dp))
-            PricingTextField(label = "Complex", value = pricingComplex, onValueChange = onComplexChange)
+            ValidatedTextField(
+                value = pricingComplex,
+                onValueChange = onComplexChange,
+                label = "Complex (₹)",
+                error = complexError,
+                keyboardType = KeyboardType.Number,
+                onFocusLost = onComplexBlur,
+                modifier = Modifier.fillMaxWidth()
+            )
             Spacer(modifier = Modifier.height(12.dp))
-            PricingTextField(label = "Bridal", value = pricingBridal, onValueChange = onBridalChange)
+            ValidatedTextField(
+                value = pricingBridal,
+                onValueChange = onBridalChange,
+                label = "Bridal (₹)",
+                error = bridalError,
+                keyboardType = KeyboardType.Number,
+                onFocusLost = onBridalBlur,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
-}
-
-@Composable
-private fun PricingTextField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit
-) {
-    CustomTextField(
-        label = "$label (₹)",
-        value = value,
-        onValueChange = onValueChange,
-        placeholder = "₹ Enter price",
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-    )
 }

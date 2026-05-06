@@ -10,7 +10,9 @@ import kotlinx.coroutines.launch
 import org.occasi.project.data.local.TokenStore
 import org.occasi.project.domain.usecase.SendOtpUseCase
 import org.occasi.project.domain.usecase.VerifyOtpUseCase
+import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.platform.CrashlyticsReporter
+import org.occasi.project.presentation.util.FieldKeys
 
 sealed interface OtpUiState {
     data object Idle : OtpUiState
@@ -18,6 +20,15 @@ sealed interface OtpUiState {
     data object Verified : OtpUiState
     data class Error(val message: String) : OtpUiState
     data class CooldownActive(val secondsRemaining: Int) : OtpUiState
+}
+
+data class OtpFormState(
+    val otp: String = "",
+    val fieldErrors: Map<String, String> = emptyMap(),
+    val touchedFields: Set<String> = emptySet()
+) {
+    val isFormValid: Boolean
+        get() = otp.isNotEmpty() && ValidationEngine.validateOtp(otp) == null
 }
 
 class OtpViewModel(
@@ -28,6 +39,31 @@ class OtpViewModel(
 
     private val _uiState = MutableStateFlow<OtpUiState>(OtpUiState.Idle)
     val uiState: StateFlow<OtpUiState> = _uiState.asStateFlow()
+
+    private val _formState = MutableStateFlow(OtpFormState())
+    val formState: StateFlow<OtpFormState> = _formState.asStateFlow()
+
+    fun onOtpChanged(value: String) {
+        val filtered = value.filter { it.isDigit() }
+        _formState.value = _formState.value.copy(
+            otp = filtered,
+            touchedFields = _formState.value.touchedFields + FieldKeys.OTP
+        )
+
+        // Real-time validation (no debounce for short fixed-length field)
+        val error = ValidationEngine.validateOtp(filtered)
+        updateFieldError(FieldKeys.OTP, error)
+    }
+
+    private fun updateFieldError(fieldKey: String, error: String?) {
+        val currentState = _formState.value
+        val updatedErrors = if (error != null) {
+            currentState.fieldErrors + (fieldKey to error)
+        } else {
+            currentState.fieldErrors - fieldKey
+        }
+        _formState.value = currentState.copy(fieldErrors = updatedErrors)
+    }
 
     fun verifyOtp(phone: String, otp: String) {
         viewModelScope.launch {
