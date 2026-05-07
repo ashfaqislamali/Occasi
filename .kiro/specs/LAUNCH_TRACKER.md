@@ -22,12 +22,12 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 6 | Image Handling | High | ✅ Complete | `image-handling/` |
 | 7 | Error Handling & Crash Reporting | Medium | ✅ Complete | `error-handling-crash-reporting/` |
 | 8 | Input Validations | Medium | ✅ Complete | `input-validations/` |
-| 9 | API Documentation (Swagger) | Medium | 📋 Planned | — |
-| 10 | Testing Coverage | Medium | 📋 Planned | — |
+| 9 | API Documentation (Swagger) | Low | ⏭️ Deferred (post-launch) | — |
+| 10 | Testing Coverage | Low | ⏭️ Deferred (post-launch) | — |
 | 11 | Production Readiness | Low | 📋 Planned | — |
 | 12 | Saved / Favourites | Medium | 📋 Planned | — |
 | 13 | Invitation Card Ordering | High | ✅ Complete | `invitation-cards-ordering/` |
-| 14 | Data Caching & Offline Support | Medium | 📋 Planned | — |
+| 14 | Data Caching & Offline Support | Medium | 🔧 Spec Ready | `data-caching-offline/` |
 
 ---
 

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import org.occasi.project.data.local.TokenStore
 import org.occasi.project.data.mapper.toCardReviews
@@ -38,7 +39,9 @@ class InvitationCardDetailViewModel(
             getCardByIdUseCase(cardId)
                 .onSuccess { card ->
                     val allCards = invitationCardsRepository.getInvitationCards()
-                        .getOrDefault(emptyList())
+                        .firstOrNull()
+                        ?.getOrDefault(emptyList())
+                        ?: emptyList()
 
                     val similarCards = findSimilarCards(card, allCards)
 

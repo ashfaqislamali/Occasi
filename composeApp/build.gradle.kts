@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.firebaseCrashlytics)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -38,6 +39,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
             implementation(libs.firebase.crashlytics.ktx)
+            implementation(libs.sqldelight.android.driver)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -69,9 +71,13 @@ kotlin {
             
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
+
+            implementation(libs.sqldelight.runtime)
+            implementation(libs.sqldelight.coroutines)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(libs.sqldelight.native.driver)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -114,4 +120,12 @@ android {
 dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     implementation(platform(libs.firebase.bom))
+}
+
+sqldelight {
+    databases {
+        create("OccasiCache") {
+            packageName.set("org.occasi.project.cache")
+        }
+    }
 }

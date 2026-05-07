@@ -40,18 +40,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.occasi.project.presentation.components.SmartImage
 import coil3.compose.AsyncImage
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.ErrorStateView
+import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.ShimmerFeaturedMehndiCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HennaArtistsScreen(
     viewModel: HennaArtistsViewModel = koinViewModel(),
+    connectivityMonitor: ConnectivityMonitor = koinInject(),
     selectionMode: Boolean = false,
     designId: Long = 0,
     designName: String = "",
@@ -61,6 +65,7 @@ fun HennaArtistsScreen(
 ) {
     // Collect uiState as Compose state
     val uiState by viewModel.uiState.collectAsState()
+    val isOnline by connectivityMonitor.isOnline.collectAsState()
     
     val primary = Color(0xFF962D37)
     val onSurfaceVariant = Color(0xFF524343)
@@ -80,6 +85,9 @@ fun HennaArtistsScreen(
                 .padding(paddingValues)
                 .background(Color.White)
         ) {
+            // Offline banner - auto-dismisses when back online
+            OfflineBanner(isOffline = !isOnline)
+
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = "Top-rated in Mumbai",

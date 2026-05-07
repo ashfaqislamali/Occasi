@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
@@ -32,6 +34,7 @@ class ArtistDetailViewModel(
             getArtistByIdUseCase(artistId)
                 .onSuccess { artist ->
                     val allDesigns = hennaDesignRepository.getHennaDesigns()
+                        .first()
                         .getOrDefault(emptyList())
 
                     val offeredComplexities = artist.pricingTiers.keys
@@ -42,7 +45,9 @@ class ArtistDetailViewModel(
                     }
 
                     val allArtists = hennaArtistRepository.getHennaArtists()
-                        .getOrDefault(emptyList())
+                        .firstOrNull()
+                        ?.getOrDefault(emptyList())
+                        ?: emptyList()
 
                     val priceRange = (artist.startingPrice * 0.5).toInt()..(artist.startingPrice * 1.5).toInt()
                     val similarArtists = allArtists

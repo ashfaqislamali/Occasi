@@ -5,6 +5,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import kotlinx.serialization.json.Json
 import org.occasi.project.data.remote.ApiClient
 import org.occasi.project.data.remote.CardOrderApiService
 import org.occasi.project.data.remote.CardOrderApiServiceImpl
@@ -73,6 +74,14 @@ import org.occasi.project.presentation.profile.ProfileViewModel
 import org.occasi.project.presentation.splash.SplashViewModel
 
 val appModule = module {
+    // Serialization
+    single {
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
+    }
+
     // Network
     singleOf(::ApiClient)
 

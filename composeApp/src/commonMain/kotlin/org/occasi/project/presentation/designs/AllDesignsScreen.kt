@@ -31,12 +31,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.DesignGridCard
 import org.occasi.project.presentation.components.ErrorStateView
+import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.SearchBar
 import org.occasi.project.presentation.components.TagSidebar
 
@@ -50,12 +53,14 @@ import org.occasi.project.presentation.components.TagSidebar
 @Composable
 fun AllDesignsScreen(
     viewModel: HennaDesignsViewModel = koinViewModel(),
+    connectivityMonitor: ConnectivityMonitor = koinInject(),
     selectionMode: Boolean = false,
     artistId: Long = 0,
     artistName: String = "",
     artistStartingPrice: Int = 0
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isOnline by connectivityMonitor.isOnline.collectAsState()
     var likedDesigns by remember { mutableStateOf(setOf<Long>()) }
 
     val primary = Color(0xFF962D37)
@@ -96,6 +101,9 @@ fun AllDesignsScreen(
                         .background(Color.White)
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
+                        // Offline banner - auto-dismisses when back online
+                        OfflineBanner(isOffline = !isOnline)
+
                         // Search bar — full width at top
                         SearchBar(
                             query = state.searchQuery,

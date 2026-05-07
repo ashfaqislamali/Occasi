@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -18,13 +21,15 @@ import org.occasi.project.domain.model.Complexity
 import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.domain.repository.TagRepository
 import org.occasi.project.domain.usecase.GetHennaDesignsUseCase
+import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.platform.CrashlyticsReporter
 import org.occasi.project.presentation.components.SortOption
 
 @OptIn(FlowPreview::class)
 class HennaDesignsViewModel(
     private val getHennaDesignsUseCase: GetHennaDesignsUseCase,
-    private val tagRepository: TagRepository
+    private val tagRepository: TagRepository,
+    private val connectivityMonitor: ConnectivityMonitor
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HennaDesignsUiState>(HennaDesignsUiState.Loading)
@@ -40,6 +45,19 @@ class HennaDesignsViewModel(
     init {
         loadDesignsAndTags()
         observeFilterChanges()
+        observeConnectivityRestore()
+    }
+
+    private fun observeConnectivityRestore() {
+        viewModelScope.launch {
+            connectivityMonitor.isOnline
+                .drop(1) // Skip initial value
+                .distinctUntilChanged()
+                .filter { it } // Only react to true (online)
+                .collect {
+                    loadDesignsAndTags()
+                }
+        }
     }
 
     private fun observeFilterChanges() {
@@ -76,46 +94,47 @@ class HennaDesignsViewModel(
                 _uiState.value = HennaDesignsUiState.Loading
             }
 
-            val designsDeferred = async { getHennaDesignsUseCase() }
             val tagsDeferred = async { tagRepository.getTags(type = "design") }
 
-            val designsResult = designsDeferred.await()
-            val tagsResult = tagsDeferred.await()
+            getHennaDesignsUseCase()
+                .collect { designsResult ->
+                    val tagsResult = tagsDeferred.await()
 
-            designsResult
-                .onSuccess { designs ->
-                    cachedDesigns = designs
-                    val fetchedTags = tagsResult.getOrDefault(emptyList())
-                    cachedTags = if (fetchedTags.isEmpty() || fetchedTags.first() != "ALL") {
-                        listOf("ALL") + fetchedTags
-                    } else {
-                        fetchedTags
-                    }
-                    val tag = _selectedTag.value
-                    val query = _searchQuery.value
-                    val sort = _sortOption.value
-                    val filtered = filterItems(
-                        allItems = designs,
-                        selectedTag = tag,
-                        searchQuery = query,
-                        getItemTags = { it.tags },
-                        getItemName = { it.name }
-                    )
-                    val sorted = sortItems(filtered, sort, { it.price }, { it.likes })
-                    _uiState.value = HennaDesignsUiState.Success(
-                        designs = designs,
-                        tags = cachedTags,
-                        selectedTag = tag,
-                        searchQuery = query,
-                        sortOption = sort,
-                        filteredDesigns = sorted
-                    )
-                }
-                .onFailure { error ->
-                    CrashlyticsReporter.log("Loading henna designs failed")
-                    _uiState.value = HennaDesignsUiState.Error(
-                        error.message ?: "Failed to load designs"
-                    )
+                    designsResult
+                        .onSuccess { designs ->
+                            cachedDesigns = designs
+                            val fetchedTags = tagsResult.getOrDefault(emptyList())
+                            cachedTags = if (fetchedTags.isEmpty() || fetchedTags.first() != "ALL") {
+                                listOf("ALL") + fetchedTags
+                            } else {
+                                fetchedTags
+                            }
+                            val tag = _selectedTag.value
+                            val query = _searchQuery.value
+                            val sort = _sortOption.value
+                            val filtered = filterItems(
+                                allItems = designs,
+                                selectedTag = tag,
+                                searchQuery = query,
+                                getItemTags = { it.tags },
+                                getItemName = { it.name }
+                            )
+                            val sorted = sortItems(filtered, sort, { it.price }, { it.likes })
+                            _uiState.value = HennaDesignsUiState.Success(
+                                designs = designs,
+                                tags = cachedTags,
+                                selectedTag = tag,
+                                searchQuery = query,
+                                sortOption = sort,
+                                filteredDesigns = sorted
+                            )
+                        }
+                        .onFailure { error ->
+                            CrashlyticsReporter.log("Loading henna designs failed")
+                            _uiState.value = HennaDesignsUiState.Error(
+                                error.message ?: "Failed to load designs"
+                            )
+                        }
                 }
         }
     }

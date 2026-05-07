@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -17,13 +20,15 @@ import org.occasi.project.common.sortItems
 import org.occasi.project.domain.model.InvitationCard
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.domain.repository.TagRepository
+import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.platform.CrashlyticsReporter
 import org.occasi.project.presentation.components.SortOption
 
 @OptIn(FlowPreview::class)
 class InvitationCardsViewModel(
     private val repository: InvitationCardsRepository,
-    private val tagRepository: TagRepository
+    private val tagRepository: TagRepository,
+    private val connectivityMonitor: ConnectivityMonitor
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<InvitationCardsUiState>(InvitationCardsUiState.Loading)
@@ -39,6 +44,19 @@ class InvitationCardsViewModel(
     init {
         loadCardsAndTags()
         observeFilterChanges()
+        observeConnectivityRestore()
+    }
+
+    private fun observeConnectivityRestore() {
+        viewModelScope.launch {
+            connectivityMonitor.isOnline
+                .drop(1) // Skip initial value
+                .distinctUntilChanged()
+                .filter { it } // Only react to true (online)
+                .collect {
+                    loadCardsAndTags()
+                }
+        }
     }
 
     private fun observeFilterChanges() {
@@ -75,47 +93,47 @@ class InvitationCardsViewModel(
                 _uiState.value = InvitationCardsUiState.Loading
             }
 
-            val cardsDeferred = async { repository.getInvitationCards() }
             val tagsDeferred = async { tagRepository.getTags(type = "invitation") }
 
-            val cardsResult = cardsDeferred.await()
-            val tagsResult = tagsDeferred.await()
+            repository.getInvitationCards().collect { cardsResult ->
+                val tagsResult = tagsDeferred.await()
 
-            cardsResult
-                .onSuccess { cards ->
-                    cachedCards = cards
-                    val fetchedTags = tagsResult.getOrDefault(emptyList())
-                    cachedTags = if (fetchedTags.isEmpty() || fetchedTags.first() != "ALL") {
-                        listOf("ALL") + fetchedTags
-                    } else {
-                        fetchedTags
+                cardsResult
+                    .onSuccess { cards ->
+                        cachedCards = cards
+                        val fetchedTags = tagsResult.getOrDefault(emptyList())
+                        cachedTags = if (fetchedTags.isEmpty() || fetchedTags.first() != "ALL") {
+                            listOf("ALL") + fetchedTags
+                        } else {
+                            fetchedTags
+                        }
+                        val tag = _selectedTag.value
+                        val query = _searchQuery.value
+                        val sort = _sortOption.value
+                        val filtered = filterItems(
+                            allItems = cards,
+                            selectedTag = tag,
+                            searchQuery = query,
+                            getItemTags = { it.tags },
+                            getItemName = { it.name }
+                        )
+                        val sorted = sortItems(filtered, sort, { it.price }, { it.numberOfOrders })
+                        _uiState.value = InvitationCardsUiState.Success(
+                            cards = cards,
+                            tags = cachedTags,
+                            selectedTag = tag,
+                            searchQuery = query,
+                            sortOption = sort,
+                            filteredCards = sorted
+                        )
                     }
-                    val tag = _selectedTag.value
-                    val query = _searchQuery.value
-                    val sort = _sortOption.value
-                    val filtered = filterItems(
-                        allItems = cards,
-                        selectedTag = tag,
-                        searchQuery = query,
-                        getItemTags = { it.tags },
-                        getItemName = { it.name }
-                    )
-                    val sorted = sortItems(filtered, sort, { it.price }, { it.numberOfOrders })
-                    _uiState.value = InvitationCardsUiState.Success(
-                        cards = cards,
-                        tags = cachedTags,
-                        selectedTag = tag,
-                        searchQuery = query,
-                        sortOption = sort,
-                        filteredCards = sorted
-                    )
-                }
-                .onFailure { error ->
-                    CrashlyticsReporter.log("Loading invitation cards failed")
-                    _uiState.value = InvitationCardsUiState.Error(
-                        error.message ?: "Failed to load invitation cards"
-                    )
-                }
+                    .onFailure { error ->
+                        CrashlyticsReporter.log("Loading invitation cards failed")
+                        _uiState.value = InvitationCardsUiState.Error(
+                            error.message ?: "Failed to load invitation cards"
+                        )
+                    }
+            }
         }
     }
 

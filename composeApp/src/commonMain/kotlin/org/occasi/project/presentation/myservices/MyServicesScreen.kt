@@ -35,11 +35,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.domain.model.BookingDetail
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.presentation.components.BookingStatusIndicator
+import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.shimmerBrush
 
 private val primary = Color(0xFF962D37)
@@ -59,9 +62,11 @@ private val onSurfaceVariant = Color(0xFF524343)
  */
 @Composable
 fun MyServicesScreen(
-    viewModel: MyServicesViewModel = koinViewModel()
+    viewModel: MyServicesViewModel = koinViewModel(),
+    connectivityMonitor: ConnectivityMonitor = koinInject()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isOnline by connectivityMonitor.isOnline.collectAsState()
 
     Column(
         modifier = Modifier
@@ -76,6 +81,9 @@ fun MyServicesScreen(
             color = primary,
             modifier = Modifier.padding(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 12.dp)
         )
+
+        // Offline banner - auto-dismisses when back online
+        OfflineBanner(isOffline = !isOnline)
 
         when (uiState) {
             is MyServicesUiState.Loading -> {

@@ -1,5 +1,6 @@
 package org.occasi.project.data.repository
 
+import org.occasi.project.data.cache.LocalCacheManager
 import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.local.TokenStore
 import org.occasi.project.data.remote.ApiClient
@@ -22,7 +23,8 @@ import org.occasi.project.platform.CrashlyticsReporter
 class AuthRepositoryImpl(
     private val apiClient: ApiClient,
     private val tokenStore: TokenStore,
-    private val connectivityMonitor: ConnectivityMonitor
+    private val connectivityMonitor: ConnectivityMonitor,
+    private val cacheManager: LocalCacheManager
 ) : AuthRepository {
 
     override suspend fun sendOtp(phone: String): Result<Unit> {
@@ -193,14 +195,17 @@ class AuthRepositoryImpl(
                 LogoutRequestDto(refreshToken = currentRefreshToken)
             )
             tokenStore.clearTokens()
+            cacheManager.clearAll()
             Result.success(Unit)
         } catch (e: ApiException) {
             CrashlyticsReporter.logException(e)
             tokenStore.clearTokens()
+            cacheManager.clearAll()
             Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
         } catch (e: Exception) {
             CrashlyticsReporter.logException(e)
             tokenStore.clearTokens()
+            cacheManager.clearAll()
             Result.failure(Exception(ErrorMapper.mapException(e)))
         }
     }

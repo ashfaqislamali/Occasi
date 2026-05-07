@@ -1,0 +1,26 @@
+CREATE TABLE CacheEntry (
+    cache_key TEXT NOT NULL PRIMARY KEY,
+    json_data TEXT NOT NULL,
+    cached_at INTEGER NOT NULL,
+    ttl_millis INTEGER NOT NULL,
+    etag TEXT
+);
+
+insertOrReplace:
+INSERT OR REPLACE INTO CacheEntry (cache_key, json_data, cached_at, ttl_millis, etag)
+VALUES (?, ?, ?, ?, ?);
+
+selectByKey:
+SELECT * FROM CacheEntry WHERE cache_key = ?;
+
+deleteByKey:
+DELETE FROM CacheEntry WHERE cache_key = ?;
+
+deleteByPrefix:
+DELETE FROM CacheEntry WHERE cache_key LIKE ? || '%';
+
+deleteAll:
+DELETE FROM CacheEntry;
+
+updateTimestamp:
+UPDATE CacheEntry SET cached_at = ? WHERE cache_key = ?;

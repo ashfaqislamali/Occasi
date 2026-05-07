@@ -6,6 +6,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
@@ -38,7 +39,7 @@ class DesignDetailViewModel(
                     val complexityArtistsDeferred = async {
                         hennaArtistRepository.getArtistsByComplexity(design.complexity.name)
                     }
-                    val designsDeferred = async { hennaDesignRepository.getHennaDesigns() }
+                    val designsDeferred = async { hennaDesignRepository.getHennaDesigns().first() }
 
                     val artistsForComplexity = complexityArtistsDeferred.await().getOrDefault(emptyList())
                     val allDesigns = designsDeferred.await().getOrDefault(emptyList())

@@ -11,6 +11,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.plugin
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -239,6 +240,25 @@ class ApiClient(
         val response = client.get("$BASE_URL/$endpoint")
         checkResponse(response)
         return response.body()
+    }
+
+    suspend inline fun <reified T> getWithEtag(endpoint: String, etag: String?): T? {
+        val response = client.get("$BASE_URL/$endpoint") {
+            etag?.let { header("If-None-Match", it) }
+        }
+        if (response.status == HttpStatusCode.NotModified) return null
+        checkResponse(response)
+        return response.body()
+    }
+
+    suspend inline fun <reified T> getWithEtagResponse(endpoint: String, etag: String?): Pair<T?, String?> {
+        val response = client.get("$BASE_URL/$endpoint") {
+            etag?.let { header("If-None-Match", it) }
+        }
+        if (response.status == HttpStatusCode.NotModified) return null to etag
+        checkResponse(response)
+        val newEtag = response.headers["ETag"]
+        return response.body<T>() to newEtag
     }
 
     suspend inline fun <reified T, reified R> post(endpoint: String, body: T): R {

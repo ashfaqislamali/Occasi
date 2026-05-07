@@ -1,5 +1,6 @@
 package org.occasi.project.domain.repository
 
+import kotlinx.coroutines.flow.Flow
 import org.occasi.project.data.remote.dto.CreateBookingRequestDto
 import org.occasi.project.data.remote.dto.VerifyPaymentRequestDto
 import org.occasi.project.data.remote.dto.CancelBookingRequestDto
@@ -10,6 +11,6 @@ interface BookingRepository {
     suspend fun verifyPayment(bookingId: Long, request: VerifyPaymentRequestDto): Result<BookingDetail>
     suspend fun cancelBooking(bookingId: Long, request: CancelBookingRequestDto): Result<BookingDetail>
     suspend fun getBooking(bookingId: Long): Result<BookingDetail>
-    suspend fun getUserBookings(userId: Long): Result<List<BookingDetail>>
+    fun getUserBookings(userId: Long): Flow<Result<List<BookingDetail>>>
     suspend fun getArtistBookings(artistId: Long): Result<List<BookingDetail>>
 }
