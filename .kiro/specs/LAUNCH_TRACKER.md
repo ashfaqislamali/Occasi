@@ -27,7 +27,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 11 | Production Readiness | Low | 📋 Planned | — |
 | 12 | Saved / Favourites | Medium | 📋 Planned | — |
 | 13 | Invitation Card Ordering | High | ✅ Complete | `invitation-cards-ordering/` |
-| 14 | Data Caching & Offline Support | Medium | 🔧 Spec Ready | `data-caching-offline/` |
+| 14 | Data Caching & Offline Support | Medium | ✅ Complete | `data-caching-offline/` |
 
 ---
 
@@ -140,6 +140,19 @@ Full invitation card ordering system: model restructure, card ordering (sample +
 - **Frontend:** 3-step card order flow (Review Order → Your Details → Payment) with quantity selector, size picker, order summary. Card detail screen with descriptive specs table, customer reviews, order/sample buttons. WriteReviewScreen with star ratings. CardOrderHistoryScreen and CardOrderDetailScreen with status timeline. Email/phone OTP verification inline in order flow and edit profile. Profile fields read-only when already set. 4 frontend property tests.
 
 **Spec:** `Occasi/.kiro/specs/invitation-cards-ordering/`
+
+---
+
+### 14. Data Caching & Offline Support ✅
+Persistent local caching with SQLDelight, cache-first-then-network strategy, offline mode with banner, ETag/Last-Modified conditional requests, configurable TTL, cache invalidation on mutations.
+
+**What was wrong:** App used volatile in-memory caches lost on restart. No HTTP response caching. Error states shown when device is offline. Every screen load required a network request. No stale-while-revalidate pattern.
+
+**What was done:**
+- **Backend:** Added `CacheConfig` with `ConcurrentMapCacheManager` (7 cache names). Added `ETagConfig` with `ShallowEtagHeaderFilter` for list endpoints. Added `@Cacheable`/`@CacheEvict` annotations to all services (HennaArtist, HennaDesign, InvitationCard, Booking). Added `Last-Modified` header and `If-Modified-Since` handling to list controllers (304 Not Modified). 2 property tests (ETag, If-Modified-Since) + 8 unit tests.
+- **Frontend:** Added SQLDelight database (`CacheEntry` table) with `DatabaseDriverFactory` expect/actual (Android/iOS). Created `LocalCacheManager`, `CacheTtl` (1h lists, 24h details), and `CacheKeys` utilities. Added `getWithEtag`/`getWithEtagResponse` to `ApiClient`. Refactored all 4 repositories (HennaArtist, HennaDesign, InvitationCards, Booking) to `Flow<Result<T>>` with cache-first-then-network pattern. Added cache invalidation on booking create/cancel and `clearAll()` on logout. Created `OfflineBanner` composable integrated into 4 main screens. Added connectivity-restore auto-refresh in all ViewModels. Wired DI (DatabaseDriverFactory + LocalCacheManager in platform modules). 12 property tests (Properties 1-10) + 11 unit tests.
+
+**Spec:** `Occasi/.kiro/specs/data-caching-offline/`
 
 ---
 
