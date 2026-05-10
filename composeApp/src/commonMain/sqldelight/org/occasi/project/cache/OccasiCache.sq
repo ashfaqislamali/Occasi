@@ -24,3 +24,38 @@ DELETE FROM CacheEntry;
 
 updateTimestamp:
 UPDATE CacheEntry SET cached_at = ? WHERE cache_key = ?;
+
+-- Favourite table for offline favourites persistence
+CREATE TABLE Favourite (
+    item_id INTEGER NOT NULL,
+    item_type TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    synced INTEGER NOT NULL DEFAULT 0,
+    pending_action TEXT NOT NULL DEFAULT 'ADD',
+    PRIMARY KEY (item_id, item_type)
+);
+
+insertFavourite:
+INSERT OR REPLACE INTO Favourite (item_id, item_type, created_at, synced, pending_action)
+VALUES (?, ?, ?, ?, ?);
+
+deleteFavourite:
+DELETE FROM Favourite WHERE item_id = ? AND item_type = ?;
+
+selectAll:
+SELECT * FROM Favourite WHERE pending_action != 'REMOVE' ORDER BY created_at DESC;
+
+selectByType:
+SELECT * FROM Favourite WHERE item_type = ? AND pending_action != 'REMOVE' ORDER BY created_at DESC;
+
+selectUnsynced:
+SELECT * FROM Favourite WHERE synced = 0;
+
+isLiked:
+SELECT COUNT(*) FROM Favourite WHERE item_id = ? AND item_type = ? AND pending_action != 'REMOVE';
+
+updateSynced:
+UPDATE Favourite SET synced = 1 WHERE item_id = ? AND item_type = ?;
+
+deleteAllFavourites:
+DELETE FROM Favourite;

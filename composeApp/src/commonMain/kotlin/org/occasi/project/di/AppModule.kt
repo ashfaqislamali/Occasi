@@ -13,9 +13,11 @@ import org.occasi.project.data.remote.CardReviewApiService
 import org.occasi.project.data.remote.CardReviewApiServiceImpl
 import org.occasi.project.data.remote.InvitationCardsApiService
 import org.occasi.project.data.remote.InvitationCardsApiServiceImpl
+import org.occasi.project.data.local.FavouritesLocalDataSource
 import org.occasi.project.data.repository.ArtistAuthRepositoryImpl
 import org.occasi.project.data.repository.AuthRepositoryImpl
 import org.occasi.project.data.repository.BookingRepositoryImpl
+import org.occasi.project.data.repository.FavouritesRepositoryImpl
 import org.occasi.project.data.repository.HennaArtistRepositoryImpl
 import org.occasi.project.data.repository.ImageUploadRepositoryImpl
 import org.occasi.project.data.repository.HennaDesignRepositoryImpl
@@ -25,6 +27,7 @@ import org.occasi.project.data.repository.UserRepositoryImpl
 import org.occasi.project.domain.repository.ArtistAuthRepository
 import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.domain.repository.BookingRepository
+import org.occasi.project.domain.repository.FavouritesRepository
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.repository.HennaDesignRepository
 import org.occasi.project.domain.repository.ImageUploadRepository
@@ -63,6 +66,7 @@ import org.occasi.project.presentation.orderhistory.CardOrderHistoryViewModel
 import org.occasi.project.presentation.orderdetail.CardOrderDetailViewModel
 import org.occasi.project.presentation.designs.DesignDetailViewModel
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.henna.ArtistDetailViewModel
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
 import org.occasi.project.presentation.invitation.InvitationCardDetailViewModel
@@ -93,6 +97,9 @@ val appModule = module {
     single<CardOrderApiService> { CardOrderApiServiceImpl(get()) }
     single<CardReviewApiService> { CardReviewApiServiceImpl(get()) }
 
+    // Local Data Sources
+    single { FavouritesLocalDataSource(get()) }
+
     // Repositories
     singleOf(::UserRepositoryImpl) bind UserRepository::class
     singleOf(::AuthRepositoryImpl) bind AuthRepository::class
@@ -103,6 +110,7 @@ val appModule = module {
     singleOf(::TagRepositoryImpl) bind TagRepository::class
     singleOf(::BookingRepositoryImpl) bind BookingRepository::class
     singleOf(::ImageUploadRepositoryImpl) bind ImageUploadRepository::class
+    singleOf(::FavouritesRepositoryImpl) bind FavouritesRepository::class
 
     // UseCases
     singleOf(::CreateBookingUseCase)
@@ -132,6 +140,9 @@ val appModule = module {
     viewModelOf(::MyServicesViewModel)
     viewModelOf(::ProfileViewModel)
 
+    // Shared ViewModel — single instance so all screens observe the same favourite state
+    single { FavouritesViewModel(get(), get(), get()) }
+
     // Artist ViewModels — factory scope so fresh instance per navigation
     viewModel { OnboardingViewModel(get(), get()) }
     viewModel { ArtistLoginViewModel(get(), get()) }
@@ -141,7 +152,7 @@ val appModule = module {
 
     // Parameterized ViewModels
     viewModel { (bookingId: Long) -> BookingDetailViewModel(bookingId, get(), get()) }
-    viewModel { (phone: String) -> OtpViewModel(get(), get(), get()) }
+    viewModel { (phone: String) -> OtpViewModel(get(), get(), get(), get()) }
     viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
     viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }
     viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get(), get(), get(), get()) }

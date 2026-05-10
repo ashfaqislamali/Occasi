@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
  * using an in-memory map, enabling property-based testing in commonTest
  * without platform-specific SQLite drivers.
  */
-private data class FakeCacheEntry(
+private data class TtlFakeCacheEntry(
     val cache_key: String,
     val json_data: String,
     val cached_at: Long,
@@ -22,18 +22,18 @@ private data class FakeCacheEntry(
     val etag: String?
 )
 
-private class FakeLocalCacheManager {
-    private val store = mutableMapOf<String, FakeCacheEntry>()
+private class TtlFakeLocalCacheManager {
+    private val store = mutableMapOf<String, TtlFakeCacheEntry>()
     private var currentTimeMillis: Long = 0L
 
     fun setCurrentTime(timeMillis: Long) {
         currentTimeMillis = timeMillis
     }
 
-    fun get(key: String): FakeCacheEntry? = store[key]
+    fun get(key: String): TtlFakeCacheEntry? = store[key]
 
     fun put(key: String, jsonData: String, ttlMillis: Long, etag: String? = null) {
-        store[key] = FakeCacheEntry(
+        store[key] = TtlFakeCacheEntry(
             cache_key = key,
             json_data = jsonData,
             cached_at = currentTimeMillis,
@@ -48,7 +48,7 @@ private class FakeLocalCacheManager {
         }
     }
 
-    fun isExpired(entry: FakeCacheEntry): Boolean {
+    fun isExpired(entry: TtlFakeCacheEntry): Boolean {
         val age = currentTimeMillis - entry.cached_at
         return age > entry.ttl_millis
     }
@@ -118,7 +118,7 @@ class TtlResetPropertyTest {
     @Test
     fun `Property 10 - 304 response resets TTL timestamp`() {
         repeat(iterations) { iteration ->
-            val cacheManager = FakeLocalCacheManager()
+            val cacheManager = TtlFakeLocalCacheManager()
 
             val key = generateRandomKey()
             val jsonData = generateRandomJson()

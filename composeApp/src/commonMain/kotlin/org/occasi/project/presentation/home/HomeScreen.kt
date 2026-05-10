@@ -59,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.occasi.project.presentation.components.SmartImage
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.occasi.project.domain.model.ItemType
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.DesignCard
@@ -69,6 +71,7 @@ import org.occasi.project.presentation.components.ShimmerDesignCard
 import org.occasi.project.presentation.components.ShimmerInvitationCard
 import org.occasi.project.presentation.designs.HennaDesignsUiState
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.henna.HennaArtistsUiState
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
 import org.occasi.project.presentation.invitation.InvitationCardsUiState
@@ -82,13 +85,17 @@ fun HomeScreen(
     artistsViewModel: HennaArtistsViewModel = koinViewModel(),
     designsViewModel: HennaDesignsViewModel = koinViewModel(),
     invitationCardsViewModel: InvitationCardsViewModel = koinViewModel(),
-    profileViewModel: ProfileViewModel = koinViewModel()
+    profileViewModel: ProfileViewModel = koinViewModel(),
+    favouritesViewModel: FavouritesViewModel = koinInject()
 ) {
     // Collect uiState as Compose state
     val artistsUiState by artistsViewModel.uiState.collectAsState()
     val designsUiState by designsViewModel.uiState.collectAsState()
     val invitationCardsUiState by invitationCardsViewModel.uiState.collectAsState()
     val profileUiState by profileViewModel.uiState.collectAsState()
+
+    // Observe favourites state for recomposition when likes change
+    val favouritesState by favouritesViewModel.favourites.collectAsState()
 
     var showProfileDialog by remember { mutableStateOf(false) }
     
@@ -103,8 +110,6 @@ fun HomeScreen(
     var selectedCity by remember { mutableStateOf("Delhi") }
     val cities = listOf("Delhi", "Mumbai", "Bangalore", "Jaipur", "Hyderabad", "Pune", "Chennai", "Kolkata")
 
-    var likedArtists by remember { mutableStateOf(setOf<Long>()) }
-    var likedDesigns by remember { mutableStateOf(setOf<Long>()) }
     var likedInvitations by remember { mutableStateOf(setOf<Long>()) }
 
     LazyColumn(
@@ -312,13 +317,9 @@ fun HomeScreen(
                                 reviews = artist.reviewCount,
                                 startingPrice = artist.startingPrice,
                                 coverImage = artist.coverImage,
-                                isLiked = likedArtists.contains(artist.id),
+                                isLiked = (ItemType.ARTIST to artist.id) in favouritesState,
                                 onLikeClick = {
-                                    likedArtists = if (likedArtists.contains(artist.id)) {
-                                        likedArtists - artist.id
-                                    } else {
-                                        likedArtists + artist.id
-                                    }
+                                    favouritesViewModel.toggle(ItemType.ARTIST, artist.id)
                                 },
                                 primary = primary,
                                 onPrimary = onPrimary,
@@ -470,13 +471,9 @@ fun HomeScreen(
                                 pair.forEach { design ->
                                     DesignCard(
                                         design = design,
-                                        isLiked = likedDesigns.contains(design.id),
+                                        isLiked = (ItemType.DESIGN to design.id) in favouritesState,
                                         onLikeClick = {
-                                            likedDesigns = if (likedDesigns.contains(design.id)) {
-                                                likedDesigns - design.id
-                                            } else {
-                                                likedDesigns + design.id
-                                            }
+                                            favouritesViewModel.toggle(ItemType.DESIGN, design.id)
                                         }
                                     )
                                 }

@@ -14,6 +14,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
+import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -277,5 +278,14 @@ class ApiClient(
         }
         checkResponse(response)
         return response.body()
+    }
+
+    suspend inline fun <reified T> delete(endpoint: String, body: T) {
+        val response = client.request("$BASE_URL/$endpoint") {
+            method = HttpMethod.Delete
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        checkResponse(response)
     }
 }

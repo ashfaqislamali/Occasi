@@ -25,7 +25,7 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 9 | API Documentation (Swagger) | Low | ⏭️ Deferred (post-launch) | — |
 | 10 | Testing Coverage | Low | ⏭️ Deferred (post-launch) | — |
 | 11 | Production Readiness | Low | 📋 Planned | — |
-| 12 | Saved / Favourites | Medium | 📋 Planned | — |
+| 12 | Saved / Favourites | Medium | 🔧 Spec Ready | `saved-favourites/` |
 | 13 | Invitation Card Ordering | High | ✅ Complete | `invitation-cards-ordering/` |
 | 14 | Data Caching & Offline Support | Medium | ✅ Complete | `data-caching-offline/` |
 

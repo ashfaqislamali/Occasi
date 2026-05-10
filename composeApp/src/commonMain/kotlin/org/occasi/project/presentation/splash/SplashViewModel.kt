@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.domain.repository.ArtistAuthRepository
 import org.occasi.project.domain.usecase.CheckSessionUseCase
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 
 sealed interface SplashUiState {
     data object Loading : SplashUiState
@@ -20,7 +21,8 @@ sealed interface SplashUiState {
 class SplashViewModel(
     private val checkSessionUseCase: CheckSessionUseCase,
     private val artistTokenStore: ArtistTokenStore,
-    private val artistAuthRepository: ArtistAuthRepository
+    private val artistAuthRepository: ArtistAuthRepository,
+    private val favouritesViewModel: FavouritesViewModel
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SplashUiState>(SplashUiState.Loading)
@@ -48,6 +50,7 @@ class SplashViewModel(
             // 2. Check customer session (existing logic)
             val hasCustomerSession = checkSessionUseCase()
             _uiState.value = if (hasCustomerSession) {
+                favouritesViewModel.loadFavourites()
                 SplashUiState.NavigateToHome
             } else {
                 SplashUiState.NavigateToAuth

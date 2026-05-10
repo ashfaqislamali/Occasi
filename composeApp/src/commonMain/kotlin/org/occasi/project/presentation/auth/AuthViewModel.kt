@@ -12,6 +12,7 @@ import org.occasi.project.domain.usecase.LogoutUseCase
 import org.occasi.project.domain.usecase.SendOtpUseCase
 import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.platform.CrashlyticsReporter
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.util.DebouncedValidator
 import org.occasi.project.presentation.util.FieldKeys
 
@@ -28,7 +29,8 @@ class AuthViewModel(
     private val sendOtpUseCase: SendOtpUseCase,
     private val googleSignInUseCase: GoogleSignInUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val tokenStore: TokenStore
+    private val tokenStore: TokenStore,
+    private val favouritesViewModel: FavouritesViewModel
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
@@ -134,6 +136,7 @@ class AuthViewModel(
                     tokenStore.getUserId()?.let { userId ->
                         CrashlyticsReporter.setUserId(userId.toString())
                     }
+                    favouritesViewModel.loadFavourites()
                     _uiState.value = AuthUiState.Success
                 }
                 .onFailure { error ->

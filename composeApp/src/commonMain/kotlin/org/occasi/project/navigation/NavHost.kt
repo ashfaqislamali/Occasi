@@ -47,6 +47,8 @@ import org.occasi.project.presentation.orderhistory.CardOrderHistoryScreen
 import org.occasi.project.presentation.orderhistory.CardOrderHistoryViewModel
 import org.occasi.project.presentation.orderdetail.CardOrderDetailScreen
 import org.occasi.project.presentation.orderdetail.CardOrderDetailViewModel
+import org.occasi.project.presentation.favourites.FavouritesViewModel
+import org.occasi.project.presentation.favourites.SavedScreen
 import org.occasi.project.presentation.myservices.MyServicesScreen
 import org.occasi.project.presentation.profile.ProfileDetailScreen
 import org.occasi.project.presentation.profile.ProfileScreen
@@ -244,6 +246,10 @@ fun NavHost() {
                     parameters = { parametersOf(screen.orderId) }
                 )
                 CardOrderDetailScreen(viewModel = viewModel)
+            }
+            is Screen.Saved -> {
+                val viewModel: FavouritesViewModel = koinInject()
+                SavedScreen(viewModel = viewModel)
             }
         }
     }

@@ -10,7 +10,6 @@ import kotlinx.serialization.json.Json
 import org.occasi.project.data.cache.CacheKeys
 import org.occasi.project.data.cache.CacheTtl
 import org.occasi.project.data.remote.dto.HennaArtistDto
-import org.occasi.project.data.mapper.toDomain
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,7 +22,7 @@ import kotlin.test.assertTrue
 /**
  * Fake cache entry mirroring the SQLDelight-generated CacheEntry.
  */
-private data class FakeCacheEntry(
+private data class RepoCacheEntry(
     val cache_key: String,
     val json_data: String,
     val cached_at: Long,
@@ -34,14 +33,14 @@ private data class FakeCacheEntry(
 /**
  * Fake LocalCacheManager backed by an in-memory map.
  */
-private class FakeLocalCacheManager {
-    private val store = mutableMapOf<String, FakeCacheEntry>()
+private class RepoFakeCacheManager {
+    private val store = mutableMapOf<String, RepoCacheEntry>()
     var currentTimeMillis: Long = 0L
 
-    fun get(key: String): FakeCacheEntry? = store[key]
+    fun get(key: String): RepoCacheEntry? = store[key]
 
     fun put(key: String, jsonData: String, ttlMillis: Long, etag: String? = null) {
-        store[key] = FakeCacheEntry(
+        store[key] = RepoCacheEntry(
             cache_key = key,
             json_data = jsonData,
             cached_at = currentTimeMillis,
@@ -56,7 +55,7 @@ private class FakeLocalCacheManager {
         }
     }
 
-    fun isExpired(entry: FakeCacheEntry): Boolean {
+    fun isExpired(entry: RepoCacheEntry): Boolean {
         val age = currentTimeMillis - entry.cached_at
         return age > entry.ttl_millis
     }
@@ -65,14 +64,14 @@ private class FakeLocalCacheManager {
 /**
  * Fake ConnectivityMonitor with controllable isOnline StateFlow.
  */
-private class FakeConnectivityMonitor(initialOnline: Boolean = true) {
+private class RepoFakeConnectivityMonitor(initialOnline: Boolean = true) {
     val isOnline = MutableStateFlow(initialOnline)
 }
 
 /**
  * Fake ApiClient that can be configured to throw exceptions or return data.
  */
-private class FakeApiClient {
+private class RepoFakeApiClient {
     var shouldThrow: Boolean = false
     var exceptionToThrow: Exception = RuntimeException("Network error")
     var callCount: Int = 0
@@ -95,9 +94,9 @@ private class FakeApiClient {
  * This replicates the exact cache-first-then-network flow from the real implementation.
  */
 private fun fakeGetHennaArtists(
-    cacheManager: FakeLocalCacheManager,
-    connectivityMonitor: FakeConnectivityMonitor,
-    apiClient: FakeApiClient,
+    cacheManager: RepoFakeCacheManager,
+    connectivityMonitor: RepoFakeConnectivityMonitor,
+    apiClient: RepoFakeApiClient,
     json: Json,
     freshData: List<HennaArtistDto>? = null
 ): Flow<Result<List<HennaArtistDto>>> = flow {
@@ -216,9 +215,9 @@ class RepositoryCachingPropertyTest {
     @Test
     fun `Property 4 - Offline serves cached data regardless of TTL`() = runTest {
         repeat(iterations) { iteration ->
-            val cacheManager = FakeLocalCacheManager()
-            val connectivityMonitor = FakeConnectivityMonitor(initialOnline = false)
-            val apiClient = FakeApiClient()
+            val cacheManager = RepoFakeCacheManager()
+            val connectivityMonitor = RepoFakeConnectivityMonitor(initialOnline = false)
+            val apiClient = RepoFakeApiClient()
 
             // Generate random cached data
             val cachedDtos = generateRandomDtoList()
@@ -318,9 +317,9 @@ class RepositoryCachingPropertyTest {
         )
 
         repeat(iterations) { iteration ->
-            val cacheManager = FakeLocalCacheManager()
-            val connectivityMonitor = FakeConnectivityMonitor(initialOnline = true)
-            val apiClient = FakeApiClient()
+            val cacheManager = RepoFakeCacheManager()
+            val connectivityMonitor = RepoFakeConnectivityMonitor(initialOnline = true)
+            val apiClient = RepoFakeApiClient()
 
             // Generate random cached data
             val cachedDtos = generateRandomDtoList()

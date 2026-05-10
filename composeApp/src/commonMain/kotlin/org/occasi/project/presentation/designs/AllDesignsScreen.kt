@@ -23,9 +23,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.occasi.project.domain.model.ItemType
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.platform.ConnectivityMonitor
@@ -42,6 +40,7 @@ import org.occasi.project.presentation.components.ErrorStateView
 import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.SearchBar
 import org.occasi.project.presentation.components.TagSidebar
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 
 /**
  * All Designs Screen with tag sidebar + search bar + 2-column grid layout.
@@ -54,6 +53,7 @@ import org.occasi.project.presentation.components.TagSidebar
 fun AllDesignsScreen(
     viewModel: HennaDesignsViewModel = koinViewModel(),
     connectivityMonitor: ConnectivityMonitor = koinInject(),
+    favouritesViewModel: FavouritesViewModel = koinInject(),
     selectionMode: Boolean = false,
     artistId: Long = 0,
     artistName: String = "",
@@ -61,7 +61,8 @@ fun AllDesignsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isOnline by connectivityMonitor.isOnline.collectAsState()
-    var likedDesigns by remember { mutableStateOf(setOf<Long>()) }
+    // Observe favourites state for recomposition when likes change
+    val favouritesState by favouritesViewModel.favourites.collectAsState()
 
     val primary = Color(0xFF962D37)
     val onSurfaceVariant = Color(0xFF524343)
@@ -150,13 +151,9 @@ fun AllDesignsScreen(
                                     ) { design ->
                                         DesignGridCard(
                                             design = design,
-                                            isLiked = likedDesigns.contains(design.id),
+                                            isLiked = (ItemType.DESIGN to design.id) in favouritesState,
                                             onLikeClick = {
-                                                likedDesigns = if (likedDesigns.contains(design.id)) {
-                                                    likedDesigns - design.id
-                                                } else {
-                                                    likedDesigns + design.id
-                                                }
+                                                favouritesViewModel.toggle(ItemType.DESIGN, design.id)
                                             },
                                             onClick = {
                                                 if (selectionMode) {

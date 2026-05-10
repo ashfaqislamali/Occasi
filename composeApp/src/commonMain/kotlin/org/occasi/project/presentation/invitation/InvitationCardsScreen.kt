@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -23,9 +20,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.occasi.project.domain.model.ItemType
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.platform.ConnectivityMonitor
@@ -42,6 +37,7 @@ import org.occasi.project.presentation.components.InvitationGridCard
 import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.SearchBar
 import org.occasi.project.presentation.components.TagSidebar
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.theme.White
 
 /**
@@ -54,11 +50,14 @@ import org.occasi.project.theme.White
 @Composable
 fun InvitationCardsScreen(
     viewModel: InvitationCardsViewModel = koinViewModel(),
-    connectivityMonitor: ConnectivityMonitor = koinInject()
+    connectivityMonitor: ConnectivityMonitor = koinInject(),
+    favouritesViewModel: FavouritesViewModel = koinInject()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isOnline by connectivityMonitor.isOnline.collectAsState()
-    var likedCards by remember { mutableStateOf(setOf<Long>()) }
+
+    // Observe favourites state for recomposition when likes change
+    val favouritesState by favouritesViewModel.favourites.collectAsState()
 
     val primary = Color(0xFF962D37)
     val onSurfaceVariant = Color(0xFF524343)
@@ -147,13 +146,9 @@ fun InvitationCardsScreen(
                                     ) { card ->
                                         InvitationGridCard(
                                             card = card,
-                                            isLiked = likedCards.contains(card.id),
+                                            isLiked = (ItemType.CARD to card.id) in favouritesState,
                                             onLikeClick = {
-                                                likedCards = if (likedCards.contains(card.id)) {
-                                                    likedCards - card.id
-                                                } else {
-                                                    likedCards + card.id
-                                                }
+                                                favouritesViewModel.toggle(ItemType.CARD, card.id)
                                             },
                                             onClick = { AppNavigator.navigateTo(Screen.InvitationCardDetailScreen(cardId = card.id)) }
                                         )

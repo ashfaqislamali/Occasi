@@ -66,4 +66,5 @@ sealed class Screen {
     data class WriteReview(val cardId: Long, val orderId: Long) : Screen()
     data object CardOrderHistory : Screen()
     data class CardOrderDetail(val orderId: Long) : Screen()
+    data object Saved : Screen()
 }

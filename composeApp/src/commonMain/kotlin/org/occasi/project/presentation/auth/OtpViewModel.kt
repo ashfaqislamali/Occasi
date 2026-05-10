@@ -12,6 +12,7 @@ import org.occasi.project.domain.usecase.SendOtpUseCase
 import org.occasi.project.domain.usecase.VerifyOtpUseCase
 import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.platform.CrashlyticsReporter
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.util.FieldKeys
 
 sealed interface OtpUiState {
@@ -34,7 +35,8 @@ data class OtpFormState(
 class OtpViewModel(
     private val verifyOtpUseCase: VerifyOtpUseCase,
     private val sendOtpUseCase: SendOtpUseCase,
-    private val tokenStore: TokenStore
+    private val tokenStore: TokenStore,
+    private val favouritesViewModel: FavouritesViewModel
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<OtpUiState>(OtpUiState.Idle)
@@ -74,6 +76,7 @@ class OtpViewModel(
                     tokenStore.getUserId()?.let { userId ->
                         CrashlyticsReporter.setUserId(userId.toString())
                     }
+                    favouritesViewModel.loadFavourites()
                     _uiState.value = OtpUiState.Verified
                 }
                 .onFailure { error ->

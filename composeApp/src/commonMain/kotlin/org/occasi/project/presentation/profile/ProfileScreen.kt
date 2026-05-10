@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -34,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,10 +42,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -61,11 +62,12 @@ private val onSurfaceVariant = Color(0xFF524343)
  */
 @Composable
 fun ProfileScreen(
-    viewModel: ProfileViewModel = koinViewModel()
+    viewModel: ProfileViewModel = koinViewModel(),
+    favouritesViewModel: FavouritesViewModel = koinInject()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val favouritesCount by favouritesViewModel.count.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     // Refresh user data every time this screen appears
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -183,12 +185,9 @@ fun ProfileScreen(
 
                     ProfileMenuItem(
                         icon = Icons.Default.Favorite,
-                        label = "Saved/Favourites",
-                        onClick = {
-                            scope.launch {
-                                snackbarHostState.showSnackbar("Coming Soon")
-                            }
-                        }
+                        label = "Saved",
+                        badge = if (favouritesCount > 0) favouritesCount else null,
+                        onClick = { AppNavigator.navigateTo(Screen.Saved) }
                     )
 
                     HorizontalDivider(
@@ -213,6 +212,7 @@ private fun ProfileMenuItem(
     icon: ImageVector,
     label: String,
     tint: Color = onSurfaceVariant,
+    badge: Int? = null,
     onClick: () -> Unit
 ) {
     Row(
@@ -235,6 +235,19 @@ private fun ProfileMenuItem(
             color = Color(0xFF1C1B1F),
             modifier = Modifier.weight(1f)
         )
+        if (badge != null) {
+            Badge(
+                containerColor = primary,
+                contentColor = Color.White
+            ) {
+                Text(
+                    text = badge.toString(),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+        }
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
             contentDescription = null,
