@@ -24,10 +24,11 @@ This file tracks all gaps identified during the launch readiness analysis, their
 | 8 | Input Validations | Medium | ✅ Complete | `input-validations/` |
 | 9 | API Documentation (Swagger) | Low | ⏭️ Deferred (post-launch) | — |
 | 10 | Testing Coverage | Low | ⏭️ Deferred (post-launch) | — |
-| 11 | Production Readiness | Low | 📋 Planned | — |
-| 12 | Saved / Favourites | Medium | 🔧 Spec Ready | `saved-favourites/` |
+| 11 | Production Readiness | Critical | ⏳ In Progress | — |
+| 12 | Saved / Favourites | Medium | ✅ Complete | `saved-favourites/` |
 | 13 | Invitation Card Ordering | High | ✅ Complete | `invitation-cards-ordering/` |
 | 14 | Data Caching & Offline Support | Medium | ✅ Complete | `data-caching-offline/` |
+| 15 | OTP Delivery (SMS + Email) | Critical | 📋 Planned | — |
 
 ---
 
@@ -169,3 +170,16 @@ Persistent local caching with SQLDelight, cache-first-then-network strategy, off
 9. **API Docs** — Developer experience and maintainability.
 10. **Testing** — Quality assurance before launch.
 11. **Production Readiness** — Final deployment preparation.
+
+---
+
+### 15. OTP Delivery (SMS + Email) 📋
+Replace the fake `LoggingOtpProvider` and `LoggingEmailOtpProvider` (which only print OTPs to server logs) with real delivery integrations.
+
+**What is wrong:** Both OTP providers are stubs — they log the OTP to the console instead of sending it. In production, no user will ever receive an OTP, making the entire auth flow and email verification for card orders completely broken.
+
+**What needs to be done:**
+- **SMS OTP:** Integrate AWS SNS (or Twilio) to send real SMS messages
+- **Email OTP:** Integrate AWS SES (or SendGrid) to send real emails
+- Add provider config (credentials, sender address) to prod environment profile
+- Keep `LoggingOtpProvider` active for dev profile only
