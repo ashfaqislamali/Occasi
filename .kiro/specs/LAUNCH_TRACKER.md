@@ -124,10 +124,29 @@ Unit tests for all services, integration tests for controllers, UI tests for cri
 
 ---
 
-### 11. Production Readiness 📋
+### 11. Production Readiness ⏳
 Database migration (Flyway), environment configuration (dev/staging/prod profiles), logging configuration, monitoring, CI/CD pipeline, Docker containerization, rate limiting, security headers, input sanitization.
 
-**What is wrong:** H2 file-based database (not production-grade). No environment profiles. No database migrations. No CI/CD. No Docker. No rate limiting. No monitoring.
+**What was wrong:** H2 file-based database (not production-grade). No environment profiles. No database migrations. No CI/CD. No Docker. No rate limiting. No monitoring.
+
+**Current progress:**
+- ✅ EC2 instance (t3.micro, ap-south-1) — running, SSH access confirmed
+- ✅ RDS PostgreSQL (db.t4g.micro, ap-south-1) — status: Available
+- ✅ EC2 ↔ RDS security group connectivity established
+- ✅ Java 17 (Corretto) installed on EC2
+- ✅ JAR built and uploaded to EC2 (`/home/ec2-user/occasi.jar`)
+- ✅ Flyway disabled, Hibernate ddl-auto=update managing schema
+- ✅ All 13 database tables created by Hibernate
+- ✅ .env file configured (DB, JWT, placeholders for Google/Razorpay/S3)
+- ✅ systemd service created and enabled (auto-restart on boot)
+- ✅ Port 8080 open — app reachable from internet
+- ✅ App running successfully on `http://13.201.66.163:8080`
+- 📋 Google OAuth Client ID (Web type) — not yet created
+- 📋 Razorpay keys — not yet obtained
+- 📋 AWS S3 bucket + IAM credentials — not yet set up
+- 📋 OTP delivery (SMS/Email via SNS/SES) — not yet set up
+- 📋 Domain name + HTTPS (optional for launch) — not planned yet
+- 📋 CI/CD pipeline — deferred post-launch
 
 ---
 
