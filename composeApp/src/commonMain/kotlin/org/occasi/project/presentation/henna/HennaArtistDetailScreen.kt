@@ -66,6 +66,7 @@ import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.DetailSectionTitle
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.henna.components.ArtistPortfolioSection
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
@@ -178,6 +179,9 @@ private fun ArtistDetailContent(
                     .height(maxImageHeight)
                     .align(Alignment.TopCenter)
                     .zIndex(0f)
+                    .clickable {
+                        AppNavigator.navigateTo(Screen.ImageViewer(artist.coverImage))
+                    }
             )
         } else {
             Image(
@@ -217,7 +221,12 @@ private fun ArtistDetailContent(
                             catalogDesigns = catalogDesigns
                         )
                         PricingTiersSection(artist = artist)
-                        ArtistPortfolioSection(portfolioImages = portfolioImages)
+                        ArtistPortfolioSection(
+                            portfolioImages = portfolioImages,
+                            onImageClick = { imageUrl ->
+                                AppNavigator.navigateTo(Screen.ImageViewer(imageUrl))
+                            }
+                        )
                         GallerySection(artist = artist, catalogDesigns = catalogDesigns)
                         ReviewSection(
                             reviews = listOf(
@@ -310,7 +319,7 @@ fun BookButton(
 ) {
     Spacer(18)
     PrimaryButton(
-        text = if (catalogDesigns.isNotEmpty()) "Book Appointment" else "No designs available for this artist's offered complexities",
+        text = if (catalogDesigns.isNotEmpty()) UiStrings.Henna.BOOK_APPOINTMENT else UiStrings.Henna.NO_DESIGNS_FOR_COMPLEXITIES,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = Color.White,
@@ -341,7 +350,7 @@ fun BookButton(
 fun PricingTiersSection(artist: HennaArtist) {
     if (artist.pricingTiers.isNotEmpty()) {
         Spacer(12)
-        DetailSectionTitle("Pricing")
+        DetailSectionTitle(UiStrings.Henna.PRICING)
         Spacer(8)
         val tierOrder = listOf(Complexity.SIMPLE, Complexity.MID, Complexity.COMPLEX, Complexity.BRIDAL)
         Column(
@@ -382,7 +391,7 @@ fun PricingTiersSection(artist: HennaArtist) {
 
 @Composable
 fun GallerySection(artist: HennaArtist, catalogDesigns: List<HennaDesign>) {
-    DetailSectionTitle("Work done by ${artist.name}")
+    DetailSectionTitle(UiStrings.Henna.workDoneBy(artist.name))
     Text(
         "(Shared by our customers)",
         color = Color.Gray,
@@ -393,7 +402,7 @@ fun GallerySection(artist: HennaArtist, catalogDesigns: List<HennaDesign>) {
 
     if (catalogDesigns.isEmpty()) {
         Text(
-            text = "No designs available for this artist's offered complexities",
+            text = UiStrings.Henna.NO_DESIGNS_FOR_COMPLEXITIES,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray,
             modifier = Modifier.padding(vertical = 16.dp)
@@ -463,7 +472,7 @@ fun GallerySection(artist: HennaArtist, catalogDesigns: List<HennaDesign>) {
 @Composable
 fun ReviewSection(reviews: List<Review>) {
     Spacer(18)
-    DetailSectionTitle("Customer Reviews")
+    DetailSectionTitle(UiStrings.Henna.CUSTOMER_REVIEWS)
     Spacer(12)
     reviews.forEachIndexed { _, review ->
         Row(
@@ -524,7 +533,7 @@ fun ReviewSection(reviews: List<Review>) {
 
     Spacer(12)
 
-    ViewAllArrow("View All Reviews", textColor = Color.Black, iconTint = Color.Black)
+    ViewAllArrow(UiStrings.Henna.VIEW_ALL_REVIEWS, textColor = Color.Black, iconTint = Color.Black)
 }
 
 
@@ -554,12 +563,12 @@ fun ViewAllArrow(text: String, textColor: Color, iconTint: Color) {
 
 @Composable
 fun SimilarArtistsSection(similarArtists: List<HennaArtist>) {
-    DetailSectionTitle("Browse Other Artists in similar prices")
+    DetailSectionTitle(UiStrings.Henna.BROWSE_OTHER_ARTISTS)
     Spacer(12)
 
     if (similarArtists.isEmpty()) {
         Text(
-            text = "No similar artists found",
+            text = UiStrings.Henna.NO_SIMILAR_ARTISTS,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )

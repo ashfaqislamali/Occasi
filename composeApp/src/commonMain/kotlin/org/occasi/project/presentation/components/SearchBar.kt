@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import org.occasi.project.presentation.strings.UiStrings
 
 /**
  * Reusable search bar with search icon, placeholder, and clear button.
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.dp
 fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    placeholder: String = "Search...",
+    placeholder: String = UiStrings.Components.SEARCH_PLACEHOLDER,
     modifier: Modifier = Modifier
 ) {
     val primary = Color(0xFF962D37)
@@ -39,7 +40,7 @@ fun SearchBar(
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Search",
+                contentDescription = UiStrings.Components.SEARCH_CONTENT_DESCRIPTION,
                 modifier = Modifier.size(20.dp)
             )
         },
@@ -48,7 +49,7 @@ fun SearchBar(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Default.Clear,
-                        contentDescription = "Clear search",
+                        contentDescription = UiStrings.Components.CLEAR_SEARCH_CONTENT_DESCRIPTION,
                         modifier = Modifier.size(20.dp)
                     )
                 }

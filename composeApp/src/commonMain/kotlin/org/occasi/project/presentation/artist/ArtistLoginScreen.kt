@@ -38,12 +38,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.strings.UiStrings
 
 @Composable
 fun ArtistLoginScreen(
     viewModel: ArtistLoginViewModel,
     onNavigateToArtistDashboard: () -> Unit,
-    onNavigateToOnboarding: () -> Unit
+    onNavigateToOnboarding: () -> Unit,
+    onNavigateToForgotPassword: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -66,7 +68,7 @@ fun ArtistLoginScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Artist Login",
+                text = UiStrings.ArtistLogin.TITLE,
                 fontSize = 28.sp,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
@@ -76,7 +78,7 @@ fun ArtistLoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Sign in to manage your bookings\nand portfolio",
+                text = UiStrings.ArtistLogin.SUBTITLE,
                 fontSize = 14.sp,
                 color = Color.White.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
@@ -89,7 +91,7 @@ fun ArtistLoginScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                placeholder = { Text("Email", color = Color.Gray) },
+                placeholder = { Text(UiStrings.ArtistLogin.EMAIL_PLACEHOLDER, color = Color.Gray) },
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -107,7 +109,7 @@ fun ArtistLoginScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                placeholder = { Text("Password", color = Color.Gray) },
+                placeholder = { Text(UiStrings.ArtistLogin.PASSWORD_PLACEHOLDER, color = Color.Gray) },
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
                 visualTransformation = PasswordVisualTransformation(),
@@ -124,7 +126,7 @@ fun ArtistLoginScreen(
 
             // Login button
             PrimaryButton(
-                text = if (uiState is ArtistLoginUiState.Loading) "" else "Login",
+                text = if (uiState is ArtistLoginUiState.Loading) "" else UiStrings.ArtistLogin.LOGIN_BUTTON,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.onPrimary,
                     contentColor = Color.White,
@@ -153,9 +155,23 @@ fun ArtistLoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Forgot Password link
+            Text(
+                text = UiStrings.ArtistLogin.FORGOT_PASSWORD,
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable {
+                    onNavigateToForgotPassword()
+                }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             // Register as Artist link
             Text(
-                text = "New Artist? Register here",
+                text = UiStrings.ArtistLogin.REGISTER_LINK,
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -174,7 +190,7 @@ fun ArtistLoginScreen(
                     .padding(16.dp),
                 action = {
                     Text(
-                        text = "Dismiss",
+                        text = UiStrings.Login.DISMISS,
                         color = Color.White,
                         modifier = Modifier.clickable {
                             viewModel.resetState()

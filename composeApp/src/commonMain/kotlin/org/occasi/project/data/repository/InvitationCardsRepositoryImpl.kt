@@ -4,18 +4,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.occasi.project.data.cache.CacheKeys
 import org.occasi.project.data.cache.CacheTtl
 import org.occasi.project.data.cache.LocalCacheManager
+import org.occasi.project.data.constants.AppMessages
 import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.mapper.toDomain
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.ApiEndpoints
 import org.occasi.project.data.remote.ApiException
 import org.occasi.project.data.remote.dto.InvitationCardDto
+import org.occasi.project.data.remote.safeApiFlow
 import org.occasi.project.domain.model.InvitationCard
 import org.occasi.project.domain.repository.InvitationCardsRepository
 import org.occasi.project.platform.ConnectivityMonitor
@@ -28,48 +30,26 @@ class InvitationCardsRepositoryImpl(
     private val json: Json
 ) : InvitationCardsRepository {
 
-    override fun getInvitationCards(): Flow<Result<List<InvitationCard>>> = flow {
-        val cacheEntry = cacheManager.get(CacheKeys.INVITATION_CARDS_LIST)
-        if (cacheEntry != null) {
-            val cached = json.decodeFromString<List<InvitationCardDto>>(cacheEntry.json_data)
-            emit(Result.success(cached.toDomain()))
-
-            if (!connectivityMonitor.isOnline.value) return@flow
-
-            try {
-                val freshDtos: List<InvitationCardDto>? = apiClient.getWithEtag(
-                    endpoint = "invitation-cards",
-                    etag = cacheEntry.etag
-                )
-                if (freshDtos != null) {
-                    val freshJson = json.encodeToString(freshDtos)
-                    cacheManager.put(CacheKeys.INVITATION_CARDS_LIST, freshJson, CacheTtl.LIST_TTL_MS)
-                    emit(Result.success(freshDtos.toDomain()))
-                } else {
-                    cacheManager.resetTtl(CacheKeys.INVITATION_CARDS_LIST)
-                }
-            } catch (_: Exception) {
-                // Silently swallow — cached data already served
-            }
-        } else {
-            if (!connectivityMonitor.isOnline.value) {
-                emit(Result.failure(Exception("No internet connection. Please check your network settings.")))
-                return@flow
-            }
-            try {
-                val dtos: List<InvitationCardDto> = apiClient.get("invitation-cards")
-                val jsonStr = json.encodeToString(dtos)
-                cacheManager.put(CacheKeys.INVITATION_CARDS_LIST, jsonStr, CacheTtl.LIST_TTL_MS)
-                emit(Result.success(dtos.toDomain()))
-            } catch (e: ApiException) {
-                CrashlyticsReporter.logException(e)
-                emit(Result.failure(Exception(ErrorMapper.mapCode(e.errorCode))))
-            } catch (e: Exception) {
-                CrashlyticsReporter.logException(e)
-                emit(Result.failure(Exception(ErrorMapper.mapException(e))))
+    override fun getInvitationCards(): Flow<Result<List<InvitationCard>>> = safeApiFlow(
+        cacheKey = CacheKeys.INVITATION_CARDS_LIST,
+        ttlMillis = CacheTtl.LIST_TTL_MS,
+        connectivityMonitor = connectivityMonitor,
+        cacheManager = cacheManager,
+        json = json,
+        deserialize = { jsonStr -> json.decodeFromString<List<InvitationCardDto>>(jsonStr).toDomain() },
+        serialize = { cards -> json.encodeToString(cards) },
+        networkCall = { etag ->
+            if (etag != null) {
+                apiClient.getWithEtag<List<InvitationCardDto>>(
+                    endpoint = ApiEndpoints.InvitationCards.BASE,
+                    etag = etag
+                )?.toDomain()
+            } else {
+                val dtos: List<InvitationCardDto> = apiClient.get(ApiEndpoints.InvitationCards.BASE)
+                dtos.toDomain()
             }
         }
-    }
+    )
 
     override suspend fun getInvitationCardById(id: Long): Result<InvitationCard> {
         val cacheKey = CacheKeys.invitationCardDetail(id)
@@ -87,7 +67,7 @@ class InvitationCardsRepositoryImpl(
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val freshDto: InvitationCardDto? = apiClient.getWithEtag(
-                        endpoint = "invitation-cards/$id",
+                        endpoint = ApiEndpoints.InvitationCards.byId(id),
                         etag = cacheEntry.etag
                     )
                     if (freshDto != null) {
@@ -106,11 +86,11 @@ class InvitationCardsRepositoryImpl(
 
         // Cache miss
         if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            return Result.failure(Exception(AppMessages.Connectivity.NO_INTERNET))
         }
 
         return try {
-            val dto: InvitationCardDto = apiClient.get("invitation-cards/$id")
+            val dto: InvitationCardDto = apiClient.get(ApiEndpoints.InvitationCards.byId(id))
             val jsonStr = json.encodeToString(dto)
             cacheManager.put(cacheKey, jsonStr, CacheTtl.DETAIL_TTL_MS)
             Result.success(dto.toDomain())

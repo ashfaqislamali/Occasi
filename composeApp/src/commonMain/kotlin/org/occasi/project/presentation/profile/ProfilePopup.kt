@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val onSurfaceVariant = Color(0xFF524343)
@@ -83,7 +84,7 @@ fun ProfilePopup(
                 colors = ButtonDefaults.buttonColors(containerColor = primary)
             ) {
                 Text(
-                    text = "Logout",
+                    text = UiStrings.Profile.LOGOUT,
                     color = Color.White,
                     fontWeight = FontWeight.SemiBold
                 )

@@ -6,6 +6,10 @@ enum class UploadStatus {
     PENDING, UPLOADING, COMPLETED, FAILED
 }
 
+enum class RegistrationPhase {
+    IDLE, REGISTERING, UPLOADING_PORTFOLIO, ASSOCIATING_PORTFOLIO, COMPLETE
+}
+
 data class ImageUploadState(
     val imageUri: String,
     val progress: Int = 0,
@@ -27,14 +31,26 @@ data class OnboardingState(
     val pricingComplex: String = "",
     val pricingBridal: String = "",
     val portfolioImages: List<String> = emptyList(),
+    val fieldErrors: Map<String, String> = emptyMap(),
+    val touchedFields: Set<String> = emptySet(),
+    val passwordError: String? = null,
+
+    // Step navigation
+    val currentStep: Int = 1,
+
+    // Step 3: OTP state
+    val emailOtpSent: Boolean = false,
+    val emailVerified: Boolean = false,
+    val phoneOtpSent: Boolean = false,
+    val phoneVerified: Boolean = false,
+    val otpCooldownSeconds: Int = 0,
+
+    // Step 3: Registration + upload state
+    val registrationPhase: RegistrationPhase = RegistrationPhase.IDLE,
     val uploadStates: List<ImageUploadState> = emptyList(),
     val isUploading: Boolean = false,
     val isLoading: Boolean = false,
-    val error: String? = null,
-    val passwordError: String? = null,
-    val registrationSuccess: Boolean = false,
-    val fieldErrors: Map<String, String> = emptyMap(),
-    val touchedFields: Set<String> = emptySet()
+    val error: String? = null
 ) {
     /**
      * Form is valid when all required fields (name, phone, email) pass validation

@@ -50,6 +50,7 @@ import org.occasi.project.domain.model.CardOrder
 import org.occasi.project.domain.model.OrderStatus
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.presentation.components.ErrorStateView
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -67,7 +68,7 @@ fun CardOrderDetailScreen(viewModel: CardOrderDetailViewModel) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Order Details",
+                        text = UiStrings.OrderDetail.TITLE,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = primary
@@ -77,7 +78,7 @@ fun CardOrderDetailScreen(viewModel: CardOrderDetailViewModel) {
                     IconButton(onClick = { AppNavigator.goBack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = UiStrings.Components.BACK_CONTENT_DESCRIPTION,
                             tint = primary
                         )
                     }
@@ -118,7 +119,7 @@ private fun LoadingContent() {
             CircularProgressIndicator(color = primary)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Loading order details...",
+                text = UiStrings.MyServices.LOADING_ORDER_DETAILS,
                 fontSize = 14.sp,
                 color = onSurfaceVariant
             )
@@ -227,7 +228,7 @@ private fun OrderDetailContent(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Order Information",
+                    text = UiStrings.OrderDetail.ORDER_INFORMATION,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1C1B1F)
@@ -244,7 +245,7 @@ private fun OrderDetailContent(
                     color = Color(0xFFEEE8E8)
                 )
                 Text(
-                    text = "Delivery Address",
+                    text = UiStrings.OrderDetail.DELIVERY_ADDRESS,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFF1C1B1F)
@@ -270,7 +271,7 @@ private fun OrderDetailContent(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Order Status",
+                    text = UiStrings.OrderDetail.ORDER_STATUS,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1C1B1F)
@@ -318,7 +319,7 @@ private fun OrderDetailContent(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Cancel Order",
+                    text = UiStrings.OrderDetail.CANCEL_ORDER,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -430,7 +431,7 @@ private fun StatusTimeline(currentStatus: OrderStatus) {
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "Cancelled",
+                    text = UiStrings.OrderDetail.CANCELLED,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFC62828)

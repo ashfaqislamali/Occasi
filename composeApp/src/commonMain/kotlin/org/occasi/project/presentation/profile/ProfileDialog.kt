@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val onSurfaceVariant = Color(0xFF524343)
@@ -94,7 +95,7 @@ fun ProfileDialog(
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
-                            text = "Logout",
+                            text = UiStrings.Profile.LOGOUT,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold
                         )

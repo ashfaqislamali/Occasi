@@ -44,6 +44,7 @@ import org.occasi.project.domain.model.OrderStatus
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -60,7 +61,7 @@ fun CardOrderHistoryScreen(viewModel: CardOrderHistoryViewModel) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "My Card Orders",
+                        text = UiStrings.OrderHistory.TITLE,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = primary
@@ -70,7 +71,7 @@ fun CardOrderHistoryScreen(viewModel: CardOrderHistoryViewModel) {
                     IconButton(onClick = { AppNavigator.goBack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = UiStrings.Components.BACK_CONTENT_DESCRIPTION,
                             tint = primary
                         )
                     }
@@ -107,7 +108,7 @@ private fun LoadingContent() {
             CircularProgressIndicator(color = primary)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Loading your orders...",
+                text = UiStrings.MyServices.LOADING_ORDERS,
                 fontSize = 14.sp,
                 color = onSurfaceVariant
             )
@@ -154,14 +155,14 @@ private fun EmptyContent() {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "No orders yet",
+                text = UiStrings.OrderHistory.NO_ORDERS_YET,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Your card orders will appear here",
+                text = UiStrings.OrderHistory.ORDERS_WILL_APPEAR,
                 fontSize = 13.sp,
                 color = onSurfaceVariant
             )

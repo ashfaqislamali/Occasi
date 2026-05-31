@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.occasi.project.presentation.strings.UiStrings
 
 /**
  * Reusable error state composable displayed when a screen fails to load data.
@@ -40,7 +41,7 @@ fun ErrorStateView(
     ) {
         Icon(
             imageVector = Icons.Outlined.ErrorOutline,
-            contentDescription = "Error",
+            contentDescription = UiStrings.Components.ERROR_CONTENT_DESCRIPTION,
             modifier = Modifier.size(48.dp),
             tint = MaterialTheme.colorScheme.error
         )
@@ -54,7 +55,7 @@ fun ErrorStateView(
         if (onRetry != null) {
             Spacer(modifier = Modifier.height(24.dp))
             Button(onClick = onRetry) {
-                Text("Retry")
+                Text(UiStrings.Components.RETRY)
             }
         }
     }

@@ -64,6 +64,7 @@ import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.DetailSectionTitle
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
@@ -255,7 +256,7 @@ private fun InvitationCardDetailContent(
 
                     // Order This Card button
                     PrimaryButton(
-                        text = "Order This Card",
+                        text = UiStrings.CardOrder.ORDER_THIS_CARD,
                         onClick = {
                             AppNavigator.navigateTo(
                                 Screen.CardOrder(
@@ -304,7 +305,7 @@ private fun InvitationCardDetailContent(
                         )
                     ) {
                         Text(
-                            text = if (hasSampleOrder) "Sample Ordered" else "Order Sample",
+                            text = if (hasSampleOrder) UiStrings.CardOrder.SAMPLE_ORDERED_BADGE else UiStrings.CardOrder.ORDER_SAMPLE,
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -323,7 +324,7 @@ private fun InvitationCardDetailContent(
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            "Same-day delivery for samples",
+                            UiStrings.Invitation.SAME_DAY_DELIVERY,
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFF4CAF50)
                         )
@@ -344,7 +345,7 @@ private fun InvitationCardDetailContent(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "Delivery in 7-10 days",
+                            UiStrings.Invitation.DELIVERY_7_10_DAYS,
                             style = MaterialTheme.typography.bodyMedium,
                             color = Black
                         )
@@ -365,7 +366,7 @@ private fun InvitationCardDetailContent(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "Free shipping",
+                            UiStrings.Invitation.FREE_SHIPPING,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = Black
@@ -375,7 +376,7 @@ private fun InvitationCardDetailContent(
                     Spacer(Modifier.height(24.dp))
 
                     // Card Specifications — descriptive table
-                    DetailSectionTitle("Card Specifications")
+                    DetailSectionTitle(UiStrings.Invitation.CARD_SPECIFICATIONS)
                     Spacer(Modifier.height(8.dp))
                     CardSpecsTable(card)
                     Spacer(Modifier.height(24.dp))
@@ -421,7 +422,7 @@ private fun ReviewsSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        DetailSectionTitle("Customer Reviews")
+        DetailSectionTitle(UiStrings.Invitation.CUSTOMER_REVIEWS)
         // Write a Review button
         OutlinedButton(
             onClick = {
@@ -440,7 +441,7 @@ private fun ReviewsSection(
                 modifier = Modifier.size(16.dp)
             )
             Spacer(Modifier.width(4.dp))
-            Text("Write a Review", style = MaterialTheme.typography.bodySmall)
+            Text(UiStrings.Invitation.WRITE_A_REVIEW, style = MaterialTheme.typography.bodySmall)
         }
     }
 
@@ -461,7 +462,7 @@ private fun ReviewsSection(
         }
     } else if (reviews.isEmpty()) {
         Text(
-            text = "No reviews yet. Be the first to review!",
+            text = UiStrings.Invitation.NO_REVIEWS_YET,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )
@@ -582,9 +583,9 @@ private fun ReviewPhotosGallery(reviews: List<CardReview>) {
     val allPhotos = reviews.flatMap { it.photoUrls }
     if (allPhotos.isEmpty()) return
 
-    DetailSectionTitle("Customer Photos")
+    DetailSectionTitle(UiStrings.Invitation.CUSTOMER_PHOTOS)
     Text(
-        "(Shared by our customers)",
+        UiStrings.Invitation.SHARED_BY_CUSTOMERS,
         color = Color.Gray,
         style = MaterialTheme.typography.labelSmall
     )
@@ -719,7 +720,7 @@ private fun CardSpecsTable(card: InvitationCard) {
 fun SimilarCardsSection(similarCards: List<InvitationCard>) {
     if (similarCards.isEmpty()) {
         Text(
-            text = "No similar cards found",
+            text = UiStrings.Invitation.NO_SIMILAR_CARDS,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )

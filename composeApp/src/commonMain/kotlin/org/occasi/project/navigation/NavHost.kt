@@ -8,6 +8,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -27,7 +29,10 @@ import org.occasi.project.presentation.henna.HennaArtistsScreen
 import org.occasi.project.presentation.home.HomeScreen
 import org.occasi.project.presentation.invitation.InvitationCardDetailScreen
 import org.occasi.project.presentation.invitation.InvitationCardsScreen
-import org.occasi.project.presentation.onboarding.OnboardingScreen
+import org.occasi.project.presentation.onboarding.OnboardingStep1Screen
+import org.occasi.project.presentation.onboarding.OnboardingStep2Screen
+import org.occasi.project.presentation.onboarding.OnboardingStep3Screen
+import org.occasi.project.presentation.onboarding.OnboardingViewModel
 import org.occasi.project.presentation.artist.ArtistDashboardScreen
 import org.occasi.project.presentation.artist.ArtistDashboardViewModel
 import org.occasi.project.data.local.ArtistTokenStore
@@ -35,8 +40,8 @@ import org.occasi.project.presentation.artist.ArtistLoginScreen
 import org.occasi.project.presentation.artist.ArtistLoginViewModel
 import org.occasi.project.presentation.artist.ArtistProfileScreen
 import org.occasi.project.presentation.artist.ArtistProfileViewModel
-import org.occasi.project.presentation.artist.ArtistVerificationScreen
-import org.occasi.project.presentation.artist.ArtistVerificationViewModel
+import org.occasi.project.presentation.artist.ForgotPasswordScreen
+import org.occasi.project.presentation.artist.ForgotPasswordViewModel
 import org.occasi.project.presentation.bookingdetail.BookingDetailScreen
 import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
 import org.occasi.project.presentation.cardorder.CardOrderScreen
@@ -49,6 +54,7 @@ import org.occasi.project.presentation.orderdetail.CardOrderDetailScreen
 import org.occasi.project.presentation.orderdetail.CardOrderDetailViewModel
 import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.favourites.SavedScreen
+import org.occasi.project.presentation.imageviewer.ImageViewerScreen
 import org.occasi.project.presentation.myservices.MyServicesScreen
 import org.occasi.project.presentation.profile.ProfileDetailScreen
 import org.occasi.project.presentation.profile.ProfileScreen
@@ -119,7 +125,14 @@ fun NavHost() {
                 cardId = screen.cardId
             )
             is Screen.Onboarding -> {
-                OnboardingScreen(viewModelKey = "onboarding-${screen.sessionId}")
+                val viewModel: OnboardingViewModel = koinViewModel(key = "onboarding-${screen.sessionId}")
+                val state by viewModel.state.collectAsState()
+                when (state.currentStep) {
+                    1 -> OnboardingStep1Screen(viewModel = viewModel)
+                    2 -> OnboardingStep2Screen(viewModel = viewModel)
+                    3 -> OnboardingStep3Screen(viewModel = viewModel)
+                    else -> OnboardingStep1Screen(viewModel = viewModel)
+                }
             }
             is Screen.AllDesigns -> AllDesignsScreen()
             is Screen.ChooseDesign -> AllDesignsScreen(
@@ -160,6 +173,9 @@ fun NavHost() {
                     },
                     onNavigateToOnboarding = {
                         AppNavigator.navigateTo(Screen.Onboarding())
+                    },
+                    onNavigateToForgotPassword = {
+                        AppNavigator.navigateTo(Screen.ForgotPassword)
                     }
                 )
             }
@@ -177,6 +193,9 @@ fun NavHost() {
                     },
                     onSwitchToUserAccount = {
                         // ViewModel already calls AppNavigator.reset() + navigateTo(Auth)
+                    },
+                    onNavigateToImageViewer = { imageUrl ->
+                        AppNavigator.navigateTo(Screen.ImageViewer(imageUrl))
                     }
                 )
             }
@@ -194,29 +213,6 @@ fun NavHost() {
                     },
                     onLogout = {
                         dashboardViewModel.switchToUserAccount()
-                    }
-                )
-            }
-            is Screen.ArtistVerification -> {
-                val viewModel: ArtistVerificationViewModel = koinViewModel(
-                    key = "verification-${screen.email}"
-                )
-                ArtistVerificationScreen(
-                    fullName = screen.fullName,
-                    phone = screen.phone,
-                    email = screen.email,
-                    password = screen.password,
-                    portfolioImageUrls = screen.portfolioImageUrls,
-                    profilePhoto = screen.profilePhoto,
-                    city = screen.city,
-                    pricingSimple = screen.pricingSimple,
-                    pricingMid = screen.pricingMid,
-                    pricingComplex = screen.pricingComplex,
-                    pricingBridal = screen.pricingBridal,
-                    viewModel = viewModel,
-                    onNavigateToArtistDashboard = {
-                        AppNavigator.reset()
-                        AppNavigator.navigateTo(Screen.ArtistDashboard)
                     }
                 )
             }
@@ -250,6 +246,20 @@ fun NavHost() {
             is Screen.Saved -> {
                 val viewModel: FavouritesViewModel = koinInject()
                 SavedScreen(viewModel = viewModel)
+            }
+            is Screen.ImageViewer -> {
+                ImageViewerScreen(imageUrl = screen.imageUrl)
+            }
+            is Screen.ForgotPassword -> {
+                val viewModel: ForgotPasswordViewModel = koinViewModel(
+                    key = "forgot-password-${System.nanoTime()}"
+                )
+                ForgotPasswordScreen(
+                    viewModel = viewModel,
+                    onNavigateToLogin = {
+                        AppNavigator.goBack()
+                    }
+                )
             }
         }
     }

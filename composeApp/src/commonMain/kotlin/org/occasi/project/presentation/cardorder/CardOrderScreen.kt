@@ -53,6 +53,7 @@ import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
 import androidx.activity.compose.BackHandler
 
@@ -78,9 +79,9 @@ fun CardOrderScreen(viewModel: CardOrderViewModel) {
             if (!s.orderSuccess) {
                 AppTopBar(
                     title = when (s.currentStep) {
-                        0 -> "Review Order"
-                        1 -> "Your Details"
-                        else -> "Payment"
+                        0 -> UiStrings.CardOrder.REVIEW_ORDER
+                        1 -> UiStrings.CardOrder.YOUR_DETAILS
+                        else -> UiStrings.CardOrder.PAYMENT
                     },
                     onBack = {
                         if (s.currentStep > 0) viewModel.previousStep()
@@ -98,9 +99,9 @@ fun CardOrderScreen(viewModel: CardOrderViewModel) {
                     }
                     PrimaryButton(
                         text = when (s.currentStep) {
-                            0 -> "Continue"
-                            1 -> "Proceed to Payment"
-                            else -> if (s.isSample) "Place Sample Order" else "Place Order — ₹${s.totalPrice}"
+                            0 -> UiStrings.CardOrder.CONTINUE
+                            1 -> UiStrings.CardOrder.PROCEED_TO_PAYMENT
+                            else -> if (s.isSample) UiStrings.CardOrder.PLACE_SAMPLE_ORDER else UiStrings.CardOrder.placeOrderWithPrice(s.totalPrice)
                         },
                         onClick = {
                             if (s.currentStep < 2) viewModel.nextStep()
@@ -284,7 +285,7 @@ private fun ReviewOrderStep(s: CardOrderUiState, vm: CardOrderViewModel) {
 @Composable
 private fun DetailsStep(s: CardOrderUiState, vm: CardOrderViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Text("Review your details", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(UiStrings.CardOrder.REVIEW_YOUR_DETAILS, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
 
         // Name — editable only if blank in profile
@@ -448,19 +449,19 @@ private fun EmailOtpInput(s: CardOrderUiState, vm: CardOrderViewModel) {
 @Composable
 private fun PaymentStep(s: CardOrderUiState, vm: CardOrderViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Text("Payment Method", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(UiStrings.CardOrder.PAYMENT_METHOD, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = s.paymentMethod == CardPaymentMethod.ONLINE,
                 onClick = { vm.selectPaymentMethod(CardPaymentMethod.ONLINE) })
-            Text("Pay Online")
+            Text(UiStrings.CardOrder.PAY_ONLINE)
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = s.paymentMethod == CardPaymentMethod.PAY_AFTER_DELIVERY,
                 onClick = { vm.selectPaymentMethod(CardPaymentMethod.PAY_AFTER_DELIVERY) })
-            Text("Pay After Delivery")
+            Text(UiStrings.CardOrder.PAY_AFTER_DELIVERY)
         }
 
         Spacer(Modifier.height(24.dp))
@@ -482,7 +483,7 @@ private fun PaymentStep(s: CardOrderUiState, vm: CardOrderViewModel) {
                 if (s.customerEmail.isNotBlank()) SummaryRow("Email", s.customerEmail)
                 SummaryRow("Address", s.deliveryAddress)
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Color(0xFFEEE8E8))
-                SummaryRow("Payment", if (s.paymentMethod == CardPaymentMethod.ONLINE) "Pay Online" else "Pay After Delivery")
+                SummaryRow("Payment", if (s.paymentMethod == CardPaymentMethod.ONLINE) UiStrings.CardOrder.PAY_ONLINE else UiStrings.CardOrder.PAY_AFTER_DELIVERY)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Total", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text("₹${s.totalPrice}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = primary)
@@ -509,7 +510,7 @@ private fun LoadingOverlay() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = primary)
             Spacer(Modifier.height(16.dp))
-            Text("Creating your order...", fontSize = 14.sp, color = muted)
+            Text(UiStrings.MyServices.CREATING_ORDER, fontSize = 14.sp, color = muted)
         }
     }
 }
@@ -520,19 +521,19 @@ private fun SuccessContent(orderId: Long?, isSample: Boolean) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
             Icon(Icons.Default.CheckCircle, null, tint = okColor, modifier = Modifier.size(64.dp))
             Spacer(Modifier.height(16.dp))
-            Text(if (isSample) "Sample Ordered!" else "Order Placed!",
+            Text(if (isSample) UiStrings.CardOrder.SAMPLE_ORDERED else UiStrings.CardOrder.ORDER_PLACED,
                 fontSize = 20.sp, fontWeight = FontWeight.Bold)
             if (orderId != null) {
                 Spacer(Modifier.height(8.dp))
                 Text("Order ID: #$orderId", fontSize = 14.sp, color = muted)
             }
             Spacer(Modifier.height(24.dp))
-            PrimaryButton(text = "View Order", onClick = {
+            PrimaryButton(text = UiStrings.CardOrder.VIEW_ORDER, onClick = {
                 if (orderId != null) { AppNavigator.goBack(); AppNavigator.navigateTo(Screen.CardOrderDetail(orderId)) }
                 else AppNavigator.goBack()
             })
             Spacer(Modifier.height(12.dp))
-            PrimaryButton(text = "Done", onClick = { AppNavigator.goBack() })
+            PrimaryButton(text = UiStrings.CardOrder.DONE, onClick = { AppNavigator.goBack() })
         }
     }
 }

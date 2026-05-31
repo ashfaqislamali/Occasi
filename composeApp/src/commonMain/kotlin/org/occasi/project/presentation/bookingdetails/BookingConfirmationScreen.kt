@@ -42,6 +42,7 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.White
 
 @Composable
@@ -62,7 +63,7 @@ fun BookingConfirmationScreen(
                 isLoading = false
             }
             .onFailure {
-                error = it.message ?: "Failed to load booking"
+                error = it.message ?: UiStrings.Booking.FAILED_TO_LOAD_BOOKING
                 isLoading = false
             }
     }
@@ -71,13 +72,13 @@ fun BookingConfirmationScreen(
         containerColor = White,
         topBar = {
             AppTopBar(
-                title = "Booking Confirmation",
+                title = UiStrings.Booking.BOOKING_CONFIRMATION,
                 onBack = { AppNavigator.navigateTo(Screen.Home) }
             )
         },
         bottomBar = {
             PrimaryButton(
-                text = "Back to Home",
+                text = UiStrings.Booking.BACK_TO_HOME,
                 onClick = { AppNavigator.navigateTo(Screen.Home) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -139,7 +140,7 @@ private fun BookingConfirmationContent(booking: BookingDetail) {
         ) {
             Icon(
                 imageVector = Icons.Default.Check,
-                contentDescription = "Booking confirmed",
+                contentDescription = UiStrings.Components.BOOKING_CONFIRMED_CONTENT_DESCRIPTION,
                 tint = Color.White,
                 modifier = Modifier.size(36.dp)
             )
@@ -148,7 +149,7 @@ private fun BookingConfirmationContent(booking: BookingDetail) {
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Booking Confirmed!",
+            text = UiStrings.Booking.BOOKING_CONFIRMED,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
@@ -156,7 +157,7 @@ private fun BookingConfirmationContent(booking: BookingDetail) {
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Booking ID: #${booking.id}",
+            text = UiStrings.Booking.bookingId(booking.id),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )
@@ -170,18 +171,18 @@ private fun BookingConfirmationContent(booking: BookingDetail) {
             elevation = CardDefaults.cardElevation(1.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                DetailRow(label = "Design", value = booking.designName)
-                DetailRow(label = "Artist", value = booking.artistName)
+                DetailRow(label = UiStrings.Booking.DESIGN_LABEL, value = booking.designName)
+                DetailRow(label = UiStrings.Booking.ARTIST_LABEL, value = booking.artistName)
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                DetailRow(label = "Date & Time", value = booking.scheduledDateTime)
-                DetailRow(label = "Address", value = booking.serviceAddress)
+                DetailRow(label = UiStrings.Booking.DATE_AND_TIME, value = booking.scheduledDateTime)
+                DetailRow(label = UiStrings.Booking.ADDRESS, value = booking.serviceAddress)
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 DetailRow(
-                    label = "Payment",
-                    value = if (booking.paymentMethod == "PAY_AFTER_SERVICE") "Pay After Service" else "Online"
+                    label = UiStrings.Booking.PAYMENT_LABEL,
+                    value = if (booking.paymentMethod == "PAY_AFTER_SERVICE") UiStrings.Booking.PAY_AFTER_SERVICE else UiStrings.Booking.PAY_ONLINE
                 )
-                DetailRow(label = "Amount", value = booking.price.formatAsPrice())
-                DetailRow(label = "Status", value = booking.bookingStatus)
+                DetailRow(label = UiStrings.Booking.AMOUNT_LABEL, value = booking.price.formatAsPrice())
+                DetailRow(label = UiStrings.Booking.STATUS_LABEL, value = booking.bookingStatus)
             }
         }
 

@@ -3,11 +3,12 @@ package org.occasi.project.presentation.components
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.occasi.project.presentation.strings.UiStrings
 
 @Composable
 fun ImageUploadHint() {
     Text(
-        text = "Supported: JPEG, PNG, WebP • Max 5 MB per image",
+        text = UiStrings.Components.IMAGE_UPLOAD_HINT,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

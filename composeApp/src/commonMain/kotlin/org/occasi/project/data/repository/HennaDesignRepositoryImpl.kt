@@ -4,18 +4,21 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.occasi.project.data.cache.CacheKeys
 import org.occasi.project.data.cache.CacheTtl
 import org.occasi.project.data.cache.LocalCacheManager
+import org.occasi.project.data.constants.AppMessages
 import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.mapper.toDomain
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.ApiEndpoints
 import org.occasi.project.data.remote.ApiException
 import org.occasi.project.data.remote.dto.HennaDesignDto
+import org.occasi.project.data.remote.safeApiFlow
 import org.occasi.project.domain.model.HennaDesign
 import org.occasi.project.domain.repository.HennaDesignRepository
 import org.occasi.project.platform.ConnectivityMonitor
@@ -28,48 +31,25 @@ class HennaDesignRepositoryImpl(
     private val json: Json
 ) : HennaDesignRepository {
 
-    override fun getHennaDesigns(): Flow<Result<List<HennaDesign>>> = flow {
-        val cacheEntry = cacheManager.get(CacheKeys.HENNA_DESIGNS_LIST)
-        if (cacheEntry != null) {
-            val cached = json.decodeFromString<List<HennaDesignDto>>(cacheEntry.json_data)
-            emit(Result.success(cached.toDomain()))
-
-            if (!connectivityMonitor.isOnline.value) return@flow
-
-            try {
-                val freshDtos: List<HennaDesignDto>? = apiClient.getWithEtag(
-                    endpoint = "designs",
-                    etag = cacheEntry.etag
+    override fun getHennaDesigns(): Flow<Result<List<HennaDesign>>> = safeApiFlow(
+        cacheKey = CacheKeys.HENNA_DESIGNS_LIST,
+        ttlMillis = CacheTtl.LIST_TTL_MS,
+        connectivityMonitor = connectivityMonitor,
+        cacheManager = cacheManager,
+        json = json,
+        deserialize = { jsonStr -> json.decodeFromString<List<HennaDesignDto>>(jsonStr) },
+        serialize = { dtos -> json.encodeToString(dtos) },
+        networkCall = { etag ->
+            if (etag != null) {
+                apiClient.getWithEtag(
+                    endpoint = ApiEndpoints.HennaDesigns.BASE,
+                    etag = etag
                 )
-                if (freshDtos != null) {
-                    val freshJson = json.encodeToString(freshDtos)
-                    cacheManager.put(CacheKeys.HENNA_DESIGNS_LIST, freshJson, CacheTtl.LIST_TTL_MS)
-                    emit(Result.success(freshDtos.toDomain()))
-                } else {
-                    cacheManager.resetTtl(CacheKeys.HENNA_DESIGNS_LIST)
-                }
-            } catch (_: Exception) {
-                // Silently swallow — cached data already served
-            }
-        } else {
-            if (!connectivityMonitor.isOnline.value) {
-                emit(Result.failure(Exception("No internet connection. Please check your network settings.")))
-                return@flow
-            }
-            try {
-                val dtos: List<HennaDesignDto> = apiClient.get("designs")
-                val jsonStr = json.encodeToString(dtos)
-                cacheManager.put(CacheKeys.HENNA_DESIGNS_LIST, jsonStr, CacheTtl.LIST_TTL_MS)
-                emit(Result.success(dtos.toDomain()))
-            } catch (e: ApiException) {
-                CrashlyticsReporter.logException(e)
-                emit(Result.failure(Exception(ErrorMapper.mapCode(e.errorCode))))
-            } catch (e: Exception) {
-                CrashlyticsReporter.logException(e)
-                emit(Result.failure(Exception(ErrorMapper.mapException(e))))
+            } else {
+                apiClient.get(ApiEndpoints.HennaDesigns.BASE)
             }
         }
-    }
+    ).map { result -> result.map { dtos -> dtos.toDomain() } }
 
     override suspend fun getHennaDesignById(id: Long): Result<HennaDesign> {
         val cacheKey = CacheKeys.hennaDesignDetail(id)
@@ -87,7 +67,7 @@ class HennaDesignRepositoryImpl(
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val freshDto: HennaDesignDto? = apiClient.getWithEtag(
-                        endpoint = "designs/$id",
+                        endpoint = ApiEndpoints.HennaDesigns.byId(id),
                         etag = cacheEntry.etag
                     )
                     if (freshDto != null) {
@@ -106,11 +86,11 @@ class HennaDesignRepositoryImpl(
 
         // Cache miss
         if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            return Result.failure(Exception(AppMessages.Connectivity.NO_INTERNET))
         }
 
         return try {
-            val dto: HennaDesignDto = apiClient.get("designs/$id")
+            val dto: HennaDesignDto = apiClient.get(ApiEndpoints.HennaDesigns.byId(id))
             val jsonStr = json.encodeToString(dto)
             cacheManager.put(cacheKey, jsonStr, CacheTtl.DETAIL_TTL_MS)
             Result.success(dto.toDomain())

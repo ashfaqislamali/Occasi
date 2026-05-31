@@ -55,6 +55,7 @@ import org.occasi.project.data.remote.dto.FavouriteItemDto
 import org.occasi.project.domain.model.ItemType
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -92,7 +93,7 @@ fun SavedScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Saved",
+                        text = UiStrings.Favourites.TITLE,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = primary
@@ -102,7 +103,7 @@ fun SavedScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = UiStrings.Favourites.BACK_CONTENT_DESCRIPTION,
                             tint = primary
                         )
                     }
@@ -156,14 +157,14 @@ private fun EmptyState() {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "No saved items yet",
+                text = UiStrings.Favourites.NO_SAVED_ITEMS,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Browse and save items you love",
+                text = UiStrings.Favourites.BROWSE_AND_SAVE,
                 fontSize = 13.sp,
                 color = onSurfaceVariant
             )
@@ -182,9 +183,9 @@ private fun SavedItemsList(
     val grouped = remember(items) {
         val sectionOrder = listOf("ARTIST", "DESIGN", "CARD")
         val sectionHeaders = mapOf(
-            "ARTIST" to "Henna Artists",
-            "DESIGN" to "Henna Designs",
-            "CARD" to "Invitation Cards"
+            "ARTIST" to UiStrings.Favourites.HENNA_ARTISTS,
+            "DESIGN" to UiStrings.Favourites.HENNA_DESIGNS,
+            "CARD" to UiStrings.Favourites.INVITATION_CARDS
         )
         val groupedByType = items.groupBy { it.itemType }
 
@@ -317,7 +318,7 @@ private fun SavedItemCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Favorite,
-                    contentDescription = "Unlike",
+                    contentDescription = UiStrings.Favourites.UNLIKE_CONTENT_DESCRIPTION,
                     tint = primary,
                     modifier = Modifier.size(20.dp)
                 )

@@ -56,7 +56,7 @@ import org.occasi.project.presentation.auth.OtpViewModel
 import org.occasi.project.presentation.artist.ArtistDashboardViewModel
 import org.occasi.project.presentation.artist.ArtistLoginViewModel
 import org.occasi.project.presentation.artist.ArtistProfileViewModel
-import org.occasi.project.presentation.artist.ArtistVerificationViewModel
+import org.occasi.project.presentation.artist.ForgotPasswordViewModel
 import org.occasi.project.presentation.bookingcreation.BookingCreationViewModel
 import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
 import org.occasi.project.presentation.bookingdetails.BookingViewModel
@@ -144,11 +144,11 @@ val appModule = module {
     single { FavouritesViewModel(get(), get(), get()) }
 
     // Artist ViewModels — factory scope so fresh instance per navigation
-    viewModel { OnboardingViewModel(get(), get()) }
+    viewModel { OnboardingViewModel(get(), get(), get()) }
     viewModel { ArtistLoginViewModel(get(), get()) }
-    viewModel { ArtistVerificationViewModel(get(), get()) }
-    viewModel { ArtistDashboardViewModel(get(), get(), get()) }
+    viewModel { ArtistDashboardViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { ArtistProfileViewModel(get(), get()) }
+    viewModel { ForgotPasswordViewModel(get()) }
 
     // Parameterized ViewModels
     viewModel { (bookingId: Long) -> BookingDetailViewModel(bookingId, get(), get()) }

@@ -1,9 +1,11 @@
 package org.occasi.project.data.repository
 
 import org.occasi.project.data.cache.LocalCacheManager
+import org.occasi.project.data.constants.AppMessages
 import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.local.TokenStore
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.ApiEndpoints
 import org.occasi.project.data.remote.ApiException
 import org.occasi.project.data.remote.dto.AuthResponseDto
 import org.occasi.project.data.remote.dto.AuthTokens
@@ -16,6 +18,7 @@ import org.occasi.project.data.remote.dto.SendOtpRequestDto
 import org.occasi.project.data.remote.dto.TokenResponseDto
 import org.occasi.project.data.remote.dto.VerifyEmailOtpRequestDto
 import org.occasi.project.data.remote.dto.VerifyOtpRequestDto
+import org.occasi.project.data.remote.safeApiCall
 import org.occasi.project.domain.repository.AuthRepository
 import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.platform.CrashlyticsReporter
@@ -27,34 +30,17 @@ class AuthRepositoryImpl(
     private val cacheManager: LocalCacheManager
 ) : AuthRepository {
 
-    override suspend fun sendOtp(phone: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
-        }
-
-        return try {
-            apiClient.post<SendOtpRequestDto, MessageResponseDto>(
-                "auth/send-otp",
-                SendOtpRequestDto(phone = phone)
-            )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
+    override suspend fun sendOtp(phone: String): Result<Unit> = safeApiCall(connectivityMonitor) {
+        apiClient.post<SendOtpRequestDto, MessageResponseDto>(
+            ApiEndpoints.Auth.SEND_OTP,
+            SendOtpRequestDto(phone = phone)
+        )
     }
 
-    override suspend fun verifyOtp(phone: String, otp: String): Result<AuthTokens> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
-        }
-
-        return try {
+    override suspend fun verifyOtp(phone: String, otp: String): Result<AuthTokens> =
+        safeApiCall(connectivityMonitor) {
             val response = apiClient.post<VerifyOtpRequestDto, AuthResponseDto>(
-                "auth/verify-otp",
+                ApiEndpoints.Auth.VERIFY_OTP,
                 VerifyOtpRequestDto(phone = phone, otp = otp)
             )
             tokenStore.saveAccessToken(response.accessToken)
@@ -63,84 +49,37 @@ class AuthRepositoryImpl(
             tokenStore.saveUserName(response.user.name)
             tokenStore.saveUserEmail(response.user.email)
             tokenStore.saveUserPhone(response.user.mobileNumber)
-            Result.success(AuthTokens(response.accessToken, response.refreshToken))
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun verifyPhoneOnly(phone: String, otp: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            AuthTokens(response.accessToken, response.refreshToken)
         }
 
-        return try {
+    override suspend fun verifyPhoneOnly(phone: String, otp: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
             apiClient.post<VerifyOtpRequestDto, MessageResponseDto>(
-                "auth/verify-phone",
+                ApiEndpoints.Auth.VERIFY_PHONE,
                 VerifyOtpRequestDto(phone = phone, otp = otp)
             )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun sendEmailOtp(email: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
         }
 
-        return try {
+    override suspend fun sendEmailOtp(email: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
             apiClient.post<SendEmailOtpRequestDto, MessageResponseDto>(
-                "auth/send-email-otp",
+                ApiEndpoints.Auth.SEND_EMAIL_OTP,
                 SendEmailOtpRequestDto(email = email)
             )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun verifyEmailOnly(email: String, otp: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
         }
 
-        return try {
+    override suspend fun verifyEmailOnly(email: String, otp: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
             apiClient.post<VerifyEmailOtpRequestDto, MessageResponseDto>(
-                "auth/verify-email",
+                ApiEndpoints.Auth.VERIFY_EMAIL,
                 VerifyEmailOtpRequestDto(email = email, otp = otp)
             )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun googleSignIn(idToken: String): Result<AuthTokens> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
         }
 
-        return try {
+    override suspend fun googleSignIn(idToken: String): Result<AuthTokens> =
+        safeApiCall(connectivityMonitor) {
             val response = apiClient.post<GoogleSignInRequestDto, AuthResponseDto>(
-                "auth/google",
+                ApiEndpoints.Auth.GOOGLE,
                 GoogleSignInRequestDto(idToken = idToken)
             )
             tokenStore.saveAccessToken(response.accessToken)
@@ -149,26 +88,19 @@ class AuthRepositoryImpl(
             tokenStore.saveUserName(response.user.name)
             tokenStore.saveUserEmail(response.user.email)
             tokenStore.saveUserPhone(response.user.mobileNumber)
-            Result.success(AuthTokens(response.accessToken, response.refreshToken))
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
+            AuthTokens(response.accessToken, response.refreshToken)
         }
-    }
 
     override suspend fun refreshToken(): Result<String> {
         if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            return Result.failure(Exception(AppMessages.Connectivity.NO_INTERNET))
         }
 
         return try {
             val currentRefreshToken = tokenStore.getRefreshToken()
-                ?: return Result.failure(IllegalStateException("No refresh token available"))
+                ?: return Result.failure(IllegalStateException(AppMessages.Auth.NO_REFRESH_TOKEN))
             val response = apiClient.post<RefreshTokenRequestDto, TokenResponseDto>(
-                "auth/refresh",
+                ApiEndpoints.Auth.REFRESH,
                 RefreshTokenRequestDto(refreshToken = currentRefreshToken)
             )
             tokenStore.saveAccessToken(response.accessToken)
@@ -184,14 +116,14 @@ class AuthRepositoryImpl(
 
     override suspend fun logout(): Result<Unit> {
         if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            return Result.failure(Exception(AppMessages.Connectivity.NO_INTERNET))
         }
 
         return try {
             val currentRefreshToken = tokenStore.getRefreshToken()
-                ?: return Result.failure(IllegalStateException("No refresh token available"))
+                ?: return Result.failure(IllegalStateException(AppMessages.Auth.NO_REFRESH_TOKEN))
             apiClient.post<LogoutRequestDto, MessageResponseDto>(
-                "auth/logout",
+                ApiEndpoints.Auth.LOGOUT,
                 LogoutRequestDto(refreshToken = currentRefreshToken)
             )
             tokenStore.clearTokens()

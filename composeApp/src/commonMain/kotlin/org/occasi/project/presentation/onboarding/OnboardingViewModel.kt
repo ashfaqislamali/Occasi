@@ -2,12 +2,16 @@ package org.occasi.project.presentation.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.occasi.project.data.remote.dto.ArtistRegisterRequestDto
 import org.occasi.project.data.remote.dto.UploadProgress
+import org.occasi.project.domain.repository.ArtistAuthRepository
 import org.occasi.project.domain.repository.ImageUploadRepository
 import org.occasi.project.domain.validation.ValidationEngine
 import org.occasi.project.navigation.AppNavigator
@@ -21,7 +25,8 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 class OnboardingViewModel(
     private val imageUploadRepository: ImageUploadRepository? = null,
-    private val imageCompressor: ImageCompressor? = null
+    private val imageCompressor: ImageCompressor? = null,
+    private val artistAuthRepository: ArtistAuthRepository? = null
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(OnboardingState())
@@ -29,8 +34,11 @@ class OnboardingViewModel(
 
     private val debouncedValidator = DebouncedValidator(viewModelScope)
 
+    private var cooldownJob: Job? = null
+
     fun resetState() {
         _state.value = OnboardingState()
+        cooldownJob?.cancel()
     }
 
     fun onEvent(event: OnboardingEvent) {
@@ -75,9 +83,312 @@ class OnboardingViewModel(
                 _state.update { it.copy(portfolioImages = it.portfolioImages - event.imageUri) }
             }
             is OnboardingEvent.Continue -> {
-                onContinue()
+                // No-op in the new 3-step flow; step navigation is explicit
             }
         }
+    }
+
+    // --- Step navigation ---
+
+    /**
+     * Validates info fields and moves to step 2 if valid.
+     * Returns true if navigation succeeded.
+     */
+    fun proceedToStep2(): Boolean {
+        markInfoFieldsTouchedAndValidate()
+
+        val currentState = _state.value
+
+        if (currentState.fullName.isBlank() || currentState.phoneNumber.isBlank() || currentState.email.isBlank()) {
+            _state.update { it.copy(error = "Please fill in all required fields") }
+            return false
+        }
+
+        if (!validatePassword()) {
+            return false
+        }
+
+        if (!validatePricing()) {
+            return false
+        }
+
+        if (!currentState.isFormValid) {
+            return false
+        }
+
+        _state.update { it.copy(error = null, currentStep = 2) }
+        return true
+    }
+
+    /**
+     * Validates at least 1 image is selected and moves to step 3.
+     * Returns true if navigation succeeded.
+     */
+    fun proceedToStep3(): Boolean {
+        val currentState = _state.value
+
+        if (currentState.portfolioImages.isEmpty()) {
+            _state.update { it.copy(error = "Please add at least one portfolio image") }
+            return false
+        }
+
+        _state.update { it.copy(error = null, currentStep = 3) }
+        return true
+    }
+
+    /**
+     * Navigates back to the specified step.
+     */
+    fun goBackToStep(step: Int) {
+        if (step in 1..3) {
+            _state.update { it.copy(currentStep = step, error = null) }
+        }
+    }
+
+    // --- OTP methods ---
+
+    fun sendEmailOtp() {
+        val repo = artistAuthRepository ?: return
+        val email = _state.value.email
+        if (email.isBlank()) return
+        if (_state.value.otpCooldownSeconds > 0) return
+
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            val result = repo.sendEmailOtp(email)
+            result.fold(
+                onSuccess = {
+                    _state.update { it.copy(isLoading = false, emailOtpSent = true) }
+                    startCooldownTimer()
+                },
+                onFailure = { e ->
+                    _state.update { it.copy(isLoading = false, error = e.message) }
+                }
+            )
+        }
+    }
+
+    fun verifyEmailOtp(otp: String) {
+        val repo = artistAuthRepository ?: return
+        val email = _state.value.email
+        if (email.isBlank() || otp.isBlank()) return
+
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            val result = repo.verifyEmailOtp(email, otp)
+            result.fold(
+                onSuccess = {
+                    _state.update { it.copy(isLoading = false, emailVerified = true) }
+                },
+                onFailure = { e ->
+                    _state.update { it.copy(isLoading = false, error = e.message) }
+                }
+            )
+        }
+    }
+
+    fun sendPhoneOtp() {
+        val repo = artistAuthRepository ?: return
+        val phone = _state.value.phoneNumber
+        if (phone.isBlank()) return
+        if (_state.value.otpCooldownSeconds > 0) return
+
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            val result = repo.sendPhoneOtp(phone)
+            result.fold(
+                onSuccess = {
+                    _state.update { it.copy(isLoading = false, phoneOtpSent = true) }
+                    startCooldownTimer()
+                },
+                onFailure = { e ->
+                    _state.update { it.copy(isLoading = false, error = e.message) }
+                }
+            )
+        }
+    }
+
+    fun verifyPhoneOtp(otp: String) {
+        val repo = artistAuthRepository ?: return
+        val phone = _state.value.phoneNumber
+        if (phone.isBlank() || otp.isBlank()) return
+
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            val result = repo.verifyPhoneOtp(phone, otp)
+            result.fold(
+                onSuccess = {
+                    _state.update { it.copy(isLoading = false, phoneVerified = true) }
+                },
+                onFailure = { e ->
+                    _state.update { it.copy(isLoading = false, error = e.message) }
+                }
+            )
+        }
+    }
+
+    private fun startCooldownTimer() {
+        cooldownJob?.cancel()
+        cooldownJob = viewModelScope.launch {
+            _state.update { it.copy(otpCooldownSeconds = 60) }
+            for (seconds in 59 downTo 0) {
+                delay(1000L)
+                _state.update { it.copy(otpCooldownSeconds = seconds) }
+            }
+        }
+    }
+
+    // --- Registration orchestration ---
+
+    /**
+     * Orchestrates the full registration flow:
+     * 1. Register the artist account
+     * 2. Upload portfolio images (authenticated)
+     * 3. Associate portfolio URLs with the artist
+     * 4. Navigate to the dashboard
+     */
+    @OptIn(ExperimentalEncodingApi::class)
+    fun register() {
+        val repo = artistAuthRepository ?: return
+        val uploadRepo = imageUploadRepository ?: return
+        val compressor = imageCompressor ?: return
+        val currentState = _state.value
+
+        // Prevent duplicate submissions
+        if (currentState.registrationPhase != RegistrationPhase.IDLE) return
+
+        viewModelScope.launch {
+            // Phase 1: Register
+            _state.update { it.copy(registrationPhase = RegistrationPhase.REGISTERING, isLoading = true, error = null) }
+
+            val pricingTiers = buildPricingTiers(currentState)
+
+            val registerRequest = ArtistRegisterRequestDto(
+                name = currentState.fullName,
+                email = currentState.email,
+                mobileNumber = currentState.phoneNumber,
+                password = currentState.password,
+                cityName = currentState.city.ifBlank { null },
+                coverImage = currentState.profilePhoto,
+                pricingTiers = pricingTiers
+            )
+
+            val registerResult = repo.register(registerRequest)
+            if (registerResult.isFailure) {
+                _state.update {
+                    it.copy(
+                        registrationPhase = RegistrationPhase.IDLE,
+                        isLoading = false,
+                        error = registerResult.exceptionOrNull()?.message ?: "Registration failed"
+                    )
+                }
+                return@launch
+            }
+
+            // Phase 2: Upload portfolio images
+            if (currentState.portfolioImages.isNotEmpty()) {
+                _state.update { it.copy(registrationPhase = RegistrationPhase.UPLOADING_PORTFOLIO) }
+
+                val initialUploadStates = currentState.portfolioImages.map { uri ->
+                    ImageUploadState(imageUri = uri)
+                }
+                _state.update { it.copy(uploadStates = initialUploadStates) }
+
+                val uploadedUrls = mutableListOf<String>()
+
+                for ((index, imageBase64) in currentState.portfolioImages.withIndex()) {
+                    val rawBytes = try {
+                        Base64.decode(imageBase64)
+                    } catch (_: Exception) {
+                        updateUploadState(index, UploadStatus.FAILED, error = "Failed to read image")
+                        CrashlyticsReporter.log("Portfolio image upload failed: could not read image ${index + 1}")
+                        _state.update {
+                            it.copy(
+                                registrationPhase = RegistrationPhase.IDLE,
+                                isLoading = false,
+                                error = "Failed to read image ${index + 1}"
+                            )
+                        }
+                        return@launch
+                    }
+
+                    val compressed = compressor.compress(rawBytes)
+                    if (compressed == null) {
+                        updateUploadState(index, UploadStatus.FAILED, error = "Unsupported image format")
+                        _state.update {
+                            it.copy(
+                                registrationPhase = RegistrationPhase.IDLE,
+                                isLoading = false,
+                                error = "Image ${index + 1}: unsupported format"
+                            )
+                        }
+                        return@launch
+                    }
+
+                    updateUploadState(index, UploadStatus.UPLOADING)
+                    var uploadFailed = false
+
+                    uploadRepo.uploadImage(compressed, "portfolio_${index}.jpg")
+                        .collect { progress ->
+                            when (progress) {
+                                is UploadProgress.InProgress -> {
+                                    updateUploadProgress(index, progress.percentage)
+                                }
+                                is UploadProgress.Completed -> {
+                                    updateUploadState(index, UploadStatus.COMPLETED, resultUrl = progress.imageUrl)
+                                    uploadedUrls.add(progress.imageUrl)
+                                }
+                                is UploadProgress.Failed -> {
+                                    updateUploadState(index, UploadStatus.FAILED, error = progress.error)
+                                    uploadFailed = true
+                                }
+                            }
+                        }
+
+                    if (uploadFailed) {
+                        CrashlyticsReporter.log("Portfolio image upload failed for image ${index + 1}")
+                        _state.update {
+                            it.copy(
+                                registrationPhase = RegistrationPhase.IDLE,
+                                isLoading = false,
+                                error = "Failed to upload image ${index + 1}. Please retry."
+                            )
+                        }
+                        return@launch
+                    }
+                }
+
+                // Phase 3: Associate portfolio
+                if (uploadedUrls.isNotEmpty()) {
+                    _state.update { it.copy(registrationPhase = RegistrationPhase.ASSOCIATING_PORTFOLIO) }
+
+                    val associateResult = repo.associatePortfolio(uploadedUrls)
+                    if (associateResult.isFailure) {
+                        _state.update {
+                            it.copy(
+                                registrationPhase = RegistrationPhase.IDLE,
+                                isLoading = false,
+                                error = associateResult.exceptionOrNull()?.message ?: "Failed to save portfolio"
+                            )
+                        }
+                        return@launch
+                    }
+                }
+            }
+
+            // Phase 4: Complete — navigate to dashboard
+            _state.update { it.copy(registrationPhase = RegistrationPhase.COMPLETE, isLoading = false) }
+            AppNavigator.navigateTo(Screen.ArtistDashboard)
+        }
+    }
+
+    private fun buildPricingTiers(state: OnboardingState): Map<String, Int>? {
+        val tiers = mutableMapOf<String, Int>()
+        state.pricingSimple.toIntOrNull()?.let { tiers["SIMPLE"] = it }
+        state.pricingMid.toIntOrNull()?.let { tiers["MID"] = it }
+        state.pricingComplex.toIntOrNull()?.let { tiers["COMPLEX"] = it }
+        state.pricingBridal.toIntOrNull()?.let { tiers["BRIDAL"] = it }
+        return tiers.ifEmpty { null }
     }
 
     // --- Validated field change handlers ---
@@ -222,10 +533,10 @@ class OnboardingViewModel(
     }
 
     /**
-     * Marks all fields as touched and validates them immediately.
-     * Called on submit to ensure all errors are shown.
+     * Marks info fields as touched and validates them immediately.
+     * Called on proceedToStep2 to show all info validation errors.
      */
-    private fun markAllFieldsTouchedAndValidate() {
+    private fun markInfoFieldsTouchedAndValidate() {
         val priceFields = setOf(
             "${FieldKeys.PRICE}_simple",
             "${FieldKeys.PRICE}_mid",
@@ -304,42 +615,8 @@ class OnboardingViewModel(
         return true
     }
 
-    private fun onContinue() {
-        // If upload dependencies are available, use the upload flow
-        if (imageUploadRepository != null && imageCompressor != null) {
-            submitWithUploads()
-        } else {
-            submitWithoutUploads()
-        }
-    }
-
-    private fun submitWithoutUploads() {
-        val currentState = _state.value
-
-        if (!validateFields()) return
-
-        _state.update { it.copy(error = null) }
-
-        AppNavigator.navigateTo(
-            Screen.ArtistVerification(
-                fullName = currentState.fullName,
-                phone = currentState.phoneNumber,
-                email = currentState.email,
-                password = currentState.password,
-                portfolioImageUrls = currentState.portfolioImages,
-                profilePhoto = currentState.profilePhoto,
-                city = currentState.city,
-                pricingSimple = currentState.pricingSimple,
-                pricingMid = currentState.pricingMid,
-                pricingComplex = currentState.pricingComplex,
-                pricingBridal = currentState.pricingBridal
-            )
-        )
-    }
-
     internal fun validateFields(): Boolean {
-        // Mark all fields touched and validate them
-        markAllFieldsTouchedAndValidate()
+        markInfoFieldsTouchedAndValidate()
 
         val currentState = _state.value
 
@@ -366,119 +643,6 @@ class OnboardingViewModel(
         }
 
         return true
-    }
-
-    @OptIn(ExperimentalEncodingApi::class)
-    fun submitWithUploads() {
-        val repo = imageUploadRepository ?: return
-        val compressor = imageCompressor ?: return
-
-        // Prevent duplicate submissions
-        if (_state.value.isUploading) return
-
-        if (!validateFields()) return
-
-        viewModelScope.launch {
-            _state.update { it.copy(isUploading = true, error = null) }
-
-            // Initialize upload states for each portfolio image
-            val initialUploadStates = _state.value.portfolioImages.map { uri ->
-                ImageUploadState(imageUri = uri)
-            }
-            _state.update { it.copy(uploadStates = initialUploadStates) }
-
-            val uploadedUrls = mutableListOf<String>()
-
-            for ((index, imageBase64) in _state.value.portfolioImages.withIndex()) {
-                // Decode base64 to bytes
-                val rawBytes = try {
-                    Base64.decode(imageBase64)
-                } catch (_: Exception) {
-                    updateUploadState(index, UploadStatus.FAILED, error = "Failed to read image")
-                    CrashlyticsReporter.log("Portfolio image upload failed: could not read image ${index + 1}")
-                    _state.update {
-                        it.copy(
-                            isUploading = false,
-                            error = "Failed to read image ${index + 1}"
-                        )
-                    }
-                    return@launch
-                }
-
-                // Compress the image
-                val compressed = compressor.compress(rawBytes)
-                if (compressed == null) {
-                    updateUploadState(index, UploadStatus.FAILED, error = "Unsupported image format")
-                    _state.update {
-                        it.copy(
-                            isUploading = false,
-                            error = "Image ${index + 1}: unsupported format"
-                        )
-                    }
-                    return@launch
-                }
-
-                // Upload with progress tracking
-                updateUploadState(index, UploadStatus.UPLOADING)
-                var uploadFailed = false
-
-                repo.uploadImage(compressed, "portfolio_${index}.jpg")
-                    .collect { progress ->
-                        when (progress) {
-                            is UploadProgress.InProgress -> {
-                                updateUploadProgress(index, progress.percentage)
-                            }
-                            is UploadProgress.Completed -> {
-                                updateUploadState(
-                                    index,
-                                    UploadStatus.COMPLETED,
-                                    resultUrl = progress.imageUrl
-                                )
-                                uploadedUrls.add(progress.imageUrl)
-                            }
-                            is UploadProgress.Failed -> {
-                                updateUploadState(
-                                    index,
-                                    UploadStatus.FAILED,
-                                    error = progress.error
-                                )
-                                uploadFailed = true
-                            }
-                        }
-                    }
-
-                if (uploadFailed) {
-                    CrashlyticsReporter.log("Portfolio image upload failed for image ${index + 1}")
-                    _state.update {
-                        it.copy(
-                            isUploading = false,
-                            error = "Failed to upload image ${index + 1}. Please retry."
-                        )
-                    }
-                    return@launch
-                }
-            }
-
-            // All uploads succeeded — proceed with registration
-            _state.update { it.copy(isUploading = false) }
-
-            val currentState = _state.value
-            AppNavigator.navigateTo(
-                Screen.ArtistVerification(
-                    fullName = currentState.fullName,
-                    phone = currentState.phoneNumber,
-                    email = currentState.email,
-                    password = currentState.password,
-                    portfolioImageUrls = uploadedUrls,
-                    profilePhoto = currentState.profilePhoto,
-                    city = currentState.city,
-                    pricingSimple = currentState.pricingSimple,
-                    pricingMid = currentState.pricingMid,
-                    pricingComplex = currentState.pricingComplex,
-                    pricingBridal = currentState.pricingBridal
-                )
-            )
-        }
     }
 
     private fun updateUploadState(

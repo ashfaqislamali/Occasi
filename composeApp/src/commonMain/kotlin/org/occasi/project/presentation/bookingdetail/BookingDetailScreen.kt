@@ -53,6 +53,7 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.presentation.components.BookingStatusIndicator
 import org.occasi.project.presentation.components.ErrorStateView
 import org.occasi.project.presentation.components.shimmerBrush
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -84,7 +85,7 @@ fun BookingDetailScreen(viewModel: BookingDetailViewModel) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Booking Details",
+                        text = UiStrings.Booking.BOOKING_DETAILS,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = primary
@@ -94,7 +95,7 @@ fun BookingDetailScreen(viewModel: BookingDetailViewModel) {
                     IconButton(onClick = { AppNavigator.goBack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = UiStrings.Components.BACK_CONTENT_DESCRIPTION,
                             tint = primary
                         )
                     }
@@ -177,7 +178,7 @@ private fun BookingDetailContent(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "by ${booking.artistName}",
+                    text = UiStrings.byArtist(booking.artistName),
                     fontSize = 15.sp,
                     color = onSurfaceVariant
                 )
@@ -196,7 +197,7 @@ private fun BookingDetailContent(
             Column(modifier = Modifier.padding(16.dp)) {
                 DetailRow(
                     icon = Icons.Default.DateRange,
-                    label = "Scheduled",
+                    label = UiStrings.Booking.SCHEDULED,
                     value = booking.scheduledDateTime
                 )
 
@@ -207,7 +208,7 @@ private fun BookingDetailContent(
 
                 DetailRow(
                     icon = Icons.Default.LocationOn,
-                    label = "Address",
+                    label = UiStrings.Booking.ADDRESS,
                     value = booking.serviceAddress
                 )
             }
@@ -224,7 +225,7 @@ private fun BookingDetailContent(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Payment Details",
+                    text = UiStrings.Booking.PAYMENT_DETAILS,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1C1B1F)
@@ -232,11 +233,11 @@ private fun BookingDetailContent(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                PaymentRow(label = "Price", value = "₹${booking.price}")
+                PaymentRow(label = UiStrings.Booking.PRICE_LABEL, value = "₹${booking.price}")
                 Spacer(modifier = Modifier.height(8.dp))
-                PaymentRow(label = "Payment Status", value = booking.paymentStatus)
+                PaymentRow(label = UiStrings.Booking.PAYMENT_STATUS, value = booking.paymentStatus)
                 Spacer(modifier = Modifier.height(8.dp))
-                PaymentRow(label = "Payment Method", value = booking.paymentMethod)
+                PaymentRow(label = UiStrings.Booking.PAYMENT_METHOD, value = booking.paymentMethod)
             }
         }
 
@@ -260,7 +261,7 @@ private fun BookingDetailContent(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Cancellation Details",
+                            text = UiStrings.Booking.CANCELLATION_DETAILS,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFF44336)
@@ -271,7 +272,7 @@ private fun BookingDetailContent(
 
                     if (!booking.cancellationReason.isNullOrBlank()) {
                         Text(
-                            text = "Reason: ${booking.cancellationReason}",
+                            text = UiStrings.Booking.reasonLabel(booking.cancellationReason),
                             fontSize = 14.sp,
                             color = onSurfaceVariant
                         )
@@ -280,7 +281,7 @@ private fun BookingDetailContent(
 
                     if (booking.refundAmount != null) {
                         Text(
-                            text = "Refund Amount: ₹${booking.refundAmount}",
+                            text = UiStrings.Booking.refundAmount(booking.refundAmount),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             color = onSurfaceVariant
@@ -325,7 +326,7 @@ private fun BookingDetailContent(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Text(
-                    text = "Cancel Booking",
+                    text = UiStrings.Booking.CANCEL_BOOKING,
                     color = Color.White,
                     fontWeight = FontWeight.Medium
                 )
@@ -387,7 +388,7 @@ private fun CancelConfirmationDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Cancel Booking",
+                text = UiStrings.Dialogs.CANCEL_BOOKING_TITLE,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF1C1B1F)
             )
@@ -395,13 +396,13 @@ private fun CancelConfirmationDialog(
         text = {
             Column {
                 Text(
-                    text = "Are you sure you want to cancel this booking?",
+                    text = UiStrings.Dialogs.CANCEL_BOOKING_MESSAGE,
                     fontSize = 14.sp,
                     color = onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Refund estimate: Based on cancellation policy, you may receive up to ₹${booking.price} refund depending on how far in advance you cancel.",
+                    text = UiStrings.Booking.refundEstimate(booking.price),
                     fontSize = 13.sp,
                     color = onSurfaceVariant.copy(alpha = 0.8f)
                 )
@@ -409,15 +410,15 @@ private fun CancelConfirmationDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm("Customer requested cancellation") },
+                onClick = { onConfirm(UiStrings.Dialogs.CANCELLATION_REASON) },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF44336))
             ) {
-                Text("Confirm Cancel", color = Color.White)
+                Text(UiStrings.Dialogs.CONFIRM_CANCEL, color = Color.White)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Keep Booking", color = primary)
+                Text(UiStrings.Dialogs.KEEP_BOOKING, color = primary)
             }
         },
         containerColor = Color.White,

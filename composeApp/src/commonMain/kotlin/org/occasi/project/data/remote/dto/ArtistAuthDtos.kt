@@ -16,8 +16,26 @@ data class ArtistRegisterRequestDto(
     val cityName: String? = null,
     val location: String? = null,
     val coverImage: String? = null,
-    val portfolioImageUrls: List<String> = emptyList(),
     val pricingTiers: Map<String, Int>? = null
+)
+
+@Serializable
+data class AssociatePortfolioRequestDto(val imageUrls: List<String>)
+
+@Serializable
+data class UpdatePricingRequestDto(val pricingTiers: Map<String, Int>)
+
+@Serializable
+data class UpdateCoverImageRequestDto(val coverImageUrl: String)
+
+@Serializable
+data class ForgotPasswordRequestDto(val email: String)
+
+@Serializable
+data class ResetPasswordRequestDto(
+    val email: String,
+    val otp: String,
+    val newPassword: String
 )
 
 @Serializable

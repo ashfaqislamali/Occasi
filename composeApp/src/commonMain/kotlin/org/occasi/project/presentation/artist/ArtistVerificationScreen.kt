@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.occasi.project.data.remote.dto.ArtistRegisterRequestDto
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.strings.UiStrings
 
 @Composable
 fun ArtistVerificationScreen(
@@ -87,7 +88,7 @@ fun ArtistVerificationScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Verify Your Account",
+                text = UiStrings.Verification.VERIFY_YOUR_ACCOUNT,
                 fontSize = 28.sp,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
@@ -97,7 +98,7 @@ fun ArtistVerificationScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Verify your email and phone number\nto complete registration",
+                text = UiStrings.Verification.VERIFY_SUBTITLE,
                 fontSize = 14.sp,
                 color = Color.White.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
@@ -114,7 +115,7 @@ fun ArtistVerificationScreen(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = "Review Your Details",
+                    text = UiStrings.Verification.REVIEW_YOUR_DETAILS,
                     fontSize = 16.sp,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
@@ -147,7 +148,7 @@ fun ArtistVerificationScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Default.Person,
-                                contentDescription = "No profile photo",
+                                contentDescription = UiStrings.Verification.NO_PROFILE_PHOTO,
                                 tint = Color.White.copy(alpha = 0.5f),
                                 modifier = Modifier.size(28.dp)
                             )
@@ -157,7 +158,7 @@ fun ArtistVerificationScreen(
                     Spacer(modifier = Modifier.size(12.dp))
 
                     Text(
-                        text = if (profilePhoto != null) "Profile photo uploaded" else "No profile photo",
+                        text = if (profilePhoto != null) UiStrings.Verification.PROFILE_PHOTO_UPLOADED else UiStrings.Verification.NO_PROFILE_PHOTO,
                         color = Color.White.copy(alpha = if (profilePhoto != null) 1f else 0.6f),
                         fontSize = 14.sp
                     )
@@ -173,7 +174,7 @@ fun ArtistVerificationScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = "City", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+                        Text(text = UiStrings.Verification.CITY_LABEL, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
                         Text(text = city, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -193,7 +194,7 @@ fun ArtistVerificationScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Pricing Tiers",
+                        text = UiStrings.Verification.PRICING_TIERS,
                         fontSize = 14.sp,
                         color = Color.White,
                         fontWeight = FontWeight.SemiBold
@@ -207,7 +208,7 @@ fun ArtistVerificationScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(text = label, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
-                                Text(text = "₹$value", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text(text = UiStrings.priceFormatted(value.toIntOrNull() ?: 0), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                         }
@@ -223,7 +224,7 @@ fun ArtistVerificationScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Email: $email",
+                    text = UiStrings.Verification.emailLabel(email),
                     color = Color.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
@@ -232,7 +233,7 @@ fun ArtistVerificationScreen(
                 if (uiState.emailVerified) {
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
-                        contentDescription = "Email verified",
+                        contentDescription = UiStrings.Verification.EMAIL_VERIFIED,
                         tint = Color(0xFF4CAF50),
                         modifier = Modifier.size(24.dp)
                     )
@@ -249,7 +250,7 @@ fun ArtistVerificationScreen(
                         enabled = !uiState.isLoading
                     ) {
                         Text(
-                            text = "Send OTP to Email",
+                            text = UiStrings.Verification.SEND_OTP_TO_EMAIL,
                             color = if (uiState.isLoading) Color.White.copy(alpha = 0.4f) else Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
@@ -264,7 +265,7 @@ fun ArtistVerificationScreen(
                                 emailOtp = value
                             }
                         },
-                        placeholder = { Text("Enter 6-digit OTP", color = Color.Gray) },
+                        placeholder = { Text(UiStrings.Verification.ENTER_6_DIGIT_OTP, color = Color.Gray) },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -287,7 +288,7 @@ fun ArtistVerificationScreen(
                             enabled = !uiState.isLoading
                         ) {
                             Text(
-                                text = "Resend",
+                                text = UiStrings.Verification.RESEND,
                                 color = if (uiState.isLoading) Color.White.copy(alpha = 0.4f) else Color.White,
                                 fontSize = 13.sp
                             )
@@ -298,7 +299,7 @@ fun ArtistVerificationScreen(
                             enabled = emailOtp.length == 6 && !uiState.isLoading
                         ) {
                             Text(
-                                text = "Verify Email",
+                                text = UiStrings.Verification.VERIFY_EMAIL,
                                 color = if (emailOtp.length == 6 && !uiState.isLoading)
                                     Color.White else Color.White.copy(alpha = 0.4f),
                                 fontSize = 13.sp,
@@ -317,7 +318,7 @@ fun ArtistVerificationScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Phone: $phone",
+                    text = UiStrings.Verification.phoneLabel(phone),
                     color = Color.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
@@ -326,7 +327,7 @@ fun ArtistVerificationScreen(
                 if (uiState.phoneVerified) {
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
-                        contentDescription = "Phone verified",
+                        contentDescription = UiStrings.Verification.PHONE_VERIFIED,
                         tint = Color(0xFF4CAF50),
                         modifier = Modifier.size(24.dp)
                     )
@@ -343,7 +344,7 @@ fun ArtistVerificationScreen(
                         enabled = !uiState.isLoading
                     ) {
                         Text(
-                            text = "Send OTP to Phone",
+                            text = UiStrings.Verification.SEND_OTP_TO_PHONE,
                             color = if (uiState.isLoading) Color.White.copy(alpha = 0.4f) else Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
@@ -358,7 +359,7 @@ fun ArtistVerificationScreen(
                                 phoneOtp = value
                             }
                         },
-                        placeholder = { Text("Enter 6-digit OTP", color = Color.Gray) },
+                        placeholder = { Text(UiStrings.Verification.ENTER_6_DIGIT_OTP, color = Color.Gray) },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -381,7 +382,7 @@ fun ArtistVerificationScreen(
                             enabled = !uiState.isLoading
                         ) {
                             Text(
-                                text = "Resend",
+                                text = UiStrings.Verification.RESEND,
                                 color = if (uiState.isLoading) Color.White.copy(alpha = 0.4f) else Color.White,
                                 fontSize = 13.sp
                             )
@@ -392,7 +393,7 @@ fun ArtistVerificationScreen(
                             enabled = phoneOtp.length == 6 && !uiState.isLoading
                         ) {
                             Text(
-                                text = "Verify Phone",
+                                text = UiStrings.Verification.VERIFY_PHONE,
                                 color = if (phoneOtp.length == 6 && !uiState.isLoading)
                                     Color.White else Color.White.copy(alpha = 0.4f),
                                 fontSize = 13.sp,
@@ -407,7 +408,7 @@ fun ArtistVerificationScreen(
 
             // --- Finish Button ---
             PrimaryButton(
-                text = if (uiState.isLoading && uiState.emailVerified && uiState.phoneVerified) "" else "Finish",
+                text = if (uiState.isLoading && uiState.emailVerified && uiState.phoneVerified) "" else UiStrings.Verification.FINISH,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.onPrimary,
                     contentColor = Color.White,
@@ -431,7 +432,6 @@ fun ArtistVerificationScreen(
                             password = password,
                             cityName = city.ifBlank { null },
                             coverImage = profilePhoto,
-                            portfolioImageUrls = portfolioImageUrls,
                             pricingTiers = pricingTiersMap
                         )
                     )
@@ -462,7 +462,7 @@ fun ArtistVerificationScreen(
                     .padding(16.dp),
                 action = {
                     Text(
-                        text = "Dismiss",
+                        text = UiStrings.Login.DISMISS,
                         color = Color.White,
                         modifier = Modifier.clickable {
                             viewModel.clearError()

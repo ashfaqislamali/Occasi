@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.strings.UiStrings
 
 @Composable
 fun SplashScreen(
@@ -47,7 +48,7 @@ fun SplashScreen(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "Occasi",
+                text = UiStrings.Splash.APP_NAME,
                 fontSize = 40.sp,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
@@ -55,7 +56,7 @@ fun SplashScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Artful Mehndi & Invitations\nfor Every Occasion.",
+                text = UiStrings.Splash.APP_TAGLINE,
                 fontSize = 16.sp,
                 color = Color.White,
                 lineHeight = 22.sp,

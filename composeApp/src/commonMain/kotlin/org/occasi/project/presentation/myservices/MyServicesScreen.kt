@@ -44,6 +44,7 @@ import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.presentation.components.BookingStatusIndicator
 import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.shimmerBrush
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -75,7 +76,7 @@ fun MyServicesScreen(
     ) {
         // Header
         Text(
-            text = "My Services",
+            text = UiStrings.MyServices.TITLE,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = primary,
@@ -292,14 +293,14 @@ private fun EmptyBookingsState() {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "No bookings yet",
+                text = UiStrings.MyServices.NO_BOOKINGS_YET,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Browse designs and book your first service",
+                text = UiStrings.MyServices.BROWSE_DESIGNS_HINT,
                 fontSize = 14.sp,
                 color = onSurfaceVariant.copy(alpha = 0.7f)
             )
@@ -308,7 +309,7 @@ private fun EmptyBookingsState() {
                 onClick = { AppNavigator.navigateTo(Screen.AllDesigns) },
                 colors = ButtonDefaults.buttonColors(containerColor = primary)
             ) {
-                Text(text = "Browse Designs", color = Color.White)
+                Text(text = UiStrings.MyServices.BROWSE_DESIGNS, color = Color.White)
             }
         }
     }
@@ -342,7 +343,7 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Retry", color = Color.White)
+                Text(text = UiStrings.MyServices.RETRY, color = Color.White)
             }
         }
     }

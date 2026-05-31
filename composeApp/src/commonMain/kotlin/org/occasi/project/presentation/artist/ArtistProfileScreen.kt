@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.occasi.project.presentation.components.Base64Image
+import org.occasi.project.presentation.strings.UiStrings
 
 // Design system colors
 private val paper = Color(0xFFF4EDE0)
@@ -86,19 +87,19 @@ fun ArtistProfileScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Logout", fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to logout? You will need to sign in again.") },
+            title = { Text(UiStrings.Dialogs.LOGOUT_TITLE, fontWeight = FontWeight.Bold) },
+            text = { Text(UiStrings.Dialogs.LOGOUT_MESSAGE) },
             confirmButton = {
                 TextButton(onClick = {
                     showLogoutDialog = false
                     onLogout()
                 }) {
-                    Text("Logout", color = primaryColor, fontWeight = FontWeight.Bold)
+                    Text(UiStrings.Dialogs.LOGOUT_CONFIRM, color = primaryColor, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Cancel", color = muted)
+                    Text(UiStrings.Dialogs.CANCEL, color = muted)
                 }
             }
         )
@@ -176,14 +177,14 @@ private fun ProfileHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = UiStrings.ArtistProfile.BACK_CONTENT_DESCRIPTION,
                     tint = paper,
                     modifier = Modifier.size(18.dp)
                 )
             }
             Spacer(modifier = Modifier.width(14.dp))
             Text(
-                text = "ARTIST PROFILE",
+                text = UiStrings.ArtistProfile.TITLE,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
@@ -202,7 +203,7 @@ private fun ProfileHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                    contentDescription = "Logout",
+                    contentDescription = UiStrings.ArtistProfile.LOGOUT_CONTENT_DESCRIPTION,
                     tint = paper,
                     modifier = Modifier.size(18.dp)
                 )
@@ -314,17 +315,17 @@ private fun ProfileBody(
             ) {
                 StatCard(
                     value = rating.toString(),
-                    label = "RATING",
+                    label = UiStrings.ArtistProfile.RATING_LABEL,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     value = reviewCount.toString(),
-                    label = "REVIEWS",
+                    label = UiStrings.ArtistProfile.REVIEWS_LABEL,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    value = "₹$startingPrice",
-                    label = "STARTING",
+                    value = UiStrings.priceFormatted(startingPrice),
+                    label = UiStrings.ArtistProfile.STARTING_LABEL,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -332,7 +333,7 @@ private fun ProfileBody(
 
         // Contact section heading
         item(span = { GridItemSpan(3) }) {
-            SectionHeader(title = "CONTACT")
+            SectionHeader(title = UiStrings.ArtistProfile.CONTACT)
         }
 
         // Contact info card
@@ -344,20 +345,20 @@ private fun ProfileBody(
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    ContactRow(icon = Icons.Default.Person, label = "NAME", value = name)
+                    ContactRow(icon = Icons.Default.Person, label = UiStrings.ArtistProfile.NAME_LABEL, value = name)
                     HorizontalDivider(color = line, thickness = 1.dp, modifier = Modifier.padding(vertical = 12.dp))
-                    ContactRow(icon = Icons.Default.Email, label = "EMAIL", value = email)
+                    ContactRow(icon = Icons.Default.Email, label = UiStrings.ArtistProfile.EMAIL_LABEL, value = email)
                     HorizontalDivider(color = line, thickness = 1.dp, modifier = Modifier.padding(vertical = 12.dp))
-                    ContactRow(icon = Icons.Default.Phone, label = "PHONE", value = phone)
+                    ContactRow(icon = Icons.Default.Phone, label = UiStrings.ArtistProfile.PHONE_LABEL, value = phone)
                     HorizontalDivider(color = line, thickness = 1.dp, modifier = Modifier.padding(vertical = 12.dp))
-                    ContactRow(icon = Icons.Default.LocationOn, label = "CITY", value = city)
+                    ContactRow(icon = Icons.Default.LocationOn, label = UiStrings.ArtistProfile.CITY_LABEL, value = city)
                 }
             }
         }
 
         // Portfolio section heading
         item(span = { GridItemSpan(3) }) {
-            SectionHeader(title = "PORTFOLIO")
+            SectionHeader(title = UiStrings.ArtistProfile.PORTFOLIO)
         }
 
         if (portfolioImages.isEmpty()) {
@@ -369,7 +370,7 @@ private fun ProfileBody(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No portfolio images yet",
+                        text = UiStrings.ArtistProfile.NO_PORTFOLIO_IMAGES,
                         style = MaterialTheme.typography.bodyMedium,
                         color = muted
                     )
@@ -388,14 +389,14 @@ private fun ProfileBody(
                     if (imageData.startsWith("http")) {
                         AsyncImage(
                             model = imageData,
-                            contentDescription = "Portfolio image",
+                            contentDescription = UiStrings.ArtistProfile.PORTFOLIO_IMAGE_CONTENT_DESCRIPTION,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
                         Base64Image(
                             base64String = imageData,
-                            contentDescription = "Portfolio image",
+                            contentDescription = UiStrings.ArtistProfile.PORTFOLIO_IMAGE_CONTENT_DESCRIPTION,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
@@ -544,7 +545,7 @@ private fun ProfileErrorState(message: String, onRetry: () -> Unit) {
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Retry", color = Color.White)
+                Text(text = UiStrings.ArtistProfile.RETRY, color = Color.White)
             }
         }
     }

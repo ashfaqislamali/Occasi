@@ -70,6 +70,7 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
 
 private val primary = Color(0xFF962D37)
@@ -97,9 +98,9 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
                 title = {
                     Text(
                         text = when (state.currentStep) {
-                            BookingStep.DATE_TIME -> "Select Date & Time"
-                            BookingStep.USER_DETAILS -> "Your Details"
-                            BookingStep.PAYMENT_SUMMARY -> "Confirm Booking"
+                            BookingStep.DATE_TIME -> UiStrings.Booking.SELECT_DATE_TIME
+                            BookingStep.USER_DETAILS -> UiStrings.Booking.YOUR_DETAILS
+                            BookingStep.PAYMENT_SUMMARY -> UiStrings.Booking.CONFIRM_BOOKING
                         },
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
@@ -116,7 +117,7 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
                     }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = UiStrings.Components.BACK_CONTENT_DESCRIPTION,
                             tint = primary
                         )
                     }
@@ -218,7 +219,7 @@ private fun ContextHeader(state: BookingCreationState) {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "by ${state.artistName}",
+                    text = UiStrings.byArtist(state.artistName),
                     fontSize = 14.sp,
                     color = onSurfaceVariant
                 )
@@ -254,7 +255,7 @@ private fun ContextHeader(state: BookingCreationState) {
                 ) {
                     if (state.designId > 0) {
                         Text(
-                            text = "View Design",
+                            text = UiStrings.Booking.VIEW_DESIGN,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = primary,
@@ -265,7 +266,7 @@ private fun ContextHeader(state: BookingCreationState) {
                     }
                     if (state.artistId > 0) {
                         Text(
-                            text = "View Artist Profile",
+                            text = UiStrings.Booking.VIEW_ARTIST_PROFILE,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = primary,
@@ -284,7 +285,7 @@ private fun ContextHeader(state: BookingCreationState) {
 
 @Composable
 private fun StepIndicator(currentStep: BookingStep) {
-    val steps = listOf("Date/Time", "Details", "Confirm")
+    val steps = listOf(UiStrings.Booking.STEP_DATE_TIME, UiStrings.Booking.STEP_DETAILS, UiStrings.Booking.STEP_CONFIRM)
     val currentIndex = currentStep.ordinal
 
     Row(
@@ -306,7 +307,7 @@ private fun StepIndicator(currentStep: BookingStep) {
                         if (isCompleted) {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "Step ${index + 1} completed",
+                                contentDescription = UiStrings.stepCompleted(index + 1),
                                 tint = Color.White,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -358,7 +359,7 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
 
     Column {
         Text(
-            text = "When would you like your appointment?",
+            text = UiStrings.Booking.WHEN_APPOINTMENT,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             color = Color(0xFF1C1B1F)
@@ -369,8 +370,8 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
         OutlinedTextField(
             value = state.selectedDate,
             onValueChange = {},
-            label = { Text("Date") },
-            placeholder = { Text("Tap to select date") },
+            label = { Text(UiStrings.Booking.DATE_LABEL) },
+            placeholder = { Text(UiStrings.Booking.TAP_TO_SELECT_DATE) },
             isError = state.dateError != null,
             readOnly = true,
             singleLine = true,
@@ -393,8 +394,8 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
         OutlinedTextField(
             value = state.selectedTime,
             onValueChange = {},
-            label = { Text("Time") },
-            placeholder = { Text("Tap to select time") },
+            label = { Text(UiStrings.Booking.TIME_LABEL) },
+            placeholder = { Text(UiStrings.Booking.TAP_TO_SELECT_TIME) },
             isError = state.timeError != null,
             readOnly = true,
             singleLine = true,
@@ -414,7 +415,7 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
         Spacer(modifier = Modifier.height(24.dp))
 
         PrimaryButton(
-            text = "Next",
+            text = UiStrings.Booking.NEXT,
             onClick = { viewModel.validateAndAdvance() }
         )
     }
@@ -437,12 +438,12 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
                     }
                     showDatePicker = false
                 }) {
-                    Text("OK")
+                    Text(UiStrings.Dialogs.OK)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancel")
+                    Text(UiStrings.Dialogs.CANCEL)
                 }
             }
         ) {
@@ -454,7 +455,7 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
     if (showTimePicker) {
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text("Select Time") },
+            title = { Text(UiStrings.Dialogs.SELECT_TIME) },
             text = {
                 TimePicker(state = timePickerState)
             },
@@ -467,12 +468,12 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
                     viewModel.updateTime(formatted)
                     showTimePicker = false
                 }) {
-                    Text("OK")
+                    Text(UiStrings.Dialogs.OK)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) {
-                    Text("Cancel")
+                    Text(UiStrings.Dialogs.CANCEL)
                 }
             }
         )
@@ -485,7 +486,7 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
 private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreationViewModel) {
     Column {
         Text(
-            text = "Tell us about yourself",
+            text = UiStrings.Booking.TELL_US_ABOUT_YOURSELF,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             color = Color(0xFF1C1B1F)
@@ -495,7 +496,7 @@ private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreat
         ValidatedTextField(
             value = state.customerName,
             onValueChange = { viewModel.onNameChanged(it) },
-            label = "Full Name",
+            label = UiStrings.Booking.FULL_NAME,
             error = state.fieldErrors[FieldKeys.NAME],
             keyboardType = KeyboardType.Text,
             onFocusLost = { viewModel.onNameBlur() },
@@ -507,7 +508,7 @@ private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreat
         ValidatedTextField(
             value = state.customerPhone,
             onValueChange = { viewModel.onPhoneChanged(it) },
-            label = "Phone Number",
+            label = UiStrings.Booking.PHONE_NUMBER,
             error = state.fieldErrors[FieldKeys.PHONE],
             keyboardType = KeyboardType.Number,
             onFocusLost = { viewModel.onPhoneBlur() },
@@ -519,7 +520,7 @@ private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreat
         ValidatedTextField(
             value = state.customerEmail,
             onValueChange = { viewModel.onEmailChanged(it) },
-            label = "Email (optional)",
+            label = UiStrings.Booking.EMAIL_OPTIONAL,
             error = state.fieldErrors[FieldKeys.EMAIL],
             keyboardType = KeyboardType.Email,
             onFocusLost = { viewModel.onEmailBlur() },
@@ -531,7 +532,7 @@ private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreat
         ValidatedTextField(
             value = state.serviceAddress,
             onValueChange = { viewModel.onAddressChanged(it) },
-            label = "Service Address",
+            label = UiStrings.Booking.SERVICE_ADDRESS,
             error = state.fieldErrors[FieldKeys.ADDRESS],
             keyboardType = KeyboardType.Text,
             onFocusLost = { viewModel.onAddressBlur() },
@@ -553,7 +554,7 @@ private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreat
                 Text("Back", color = primary)
             }
             PrimaryButton(
-                text = "Next",
+                text = UiStrings.Booking.NEXT,
                 onClick = { viewModel.validateAndAdvance() },
                 enabled = state.isFormValid,
                 modifier = Modifier.weight(1f)
@@ -577,7 +578,7 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Booking Summary",
+                    text = UiStrings.Booking.BOOKING_SUMMARY,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1C1B1F)
@@ -640,7 +641,7 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Total",
+                        text = UiStrings.Booking.TOTAL,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF1C1B1F)
@@ -659,7 +660,7 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
 
         // Payment method selection
         Text(
-            text = "Payment Method",
+            text = UiStrings.Booking.PAYMENT_METHOD_LABEL,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             color = Color(0xFF1C1B1F)
@@ -667,15 +668,15 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
         Spacer(modifier = Modifier.height(8.dp))
 
         PaymentOptionCard(
-            label = "Pay Online",
-            description = "Pay securely via Razorpay",
+            label = UiStrings.Booking.PAY_ONLINE,
+            description = UiStrings.Booking.PAY_ONLINE_DESC,
             isSelected = state.paymentMethod == "ONLINE",
             onClick = { viewModel.updatePaymentMethod("ONLINE") }
         )
         Spacer(modifier = Modifier.height(8.dp))
         PaymentOptionCard(
-            label = "Pay After Service",
-            description = "Pay the artist after the session",
+            label = UiStrings.Booking.PAY_AFTER_SERVICE,
+            description = UiStrings.Booking.PAY_AFTER_SERVICE_DESC,
             isSelected = state.paymentMethod == "PAY_AFTER_SERVICE",
             onClick = { viewModel.updatePaymentMethod("PAY_AFTER_SERVICE") }
         )
@@ -693,7 +694,7 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                 Text("Back", color = primary)
             }
             PrimaryButton(
-                text = "Confirm Booking",
+                text = UiStrings.Booking.CONFIRM_BOOKING,
                 onClick = { viewModel.validateAndAdvance() },
                 modifier = Modifier.weight(1f)
             )
@@ -758,7 +759,7 @@ private fun PaymentOptionCard(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
-                    contentDescription = "Selected",
+                    contentDescription = UiStrings.Components.SELECTED_CONTENT_DESCRIPTION,
                     tint = primary,
                     modifier = Modifier.size(24.dp)
                 )
@@ -779,7 +780,7 @@ private fun LoadingContent() {
             CircularProgressIndicator(color = primary)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Creating your booking...",
+                text = UiStrings.Booking.CREATING_BOOKING,
                 fontSize = 14.sp,
                 color = onSurfaceVariant
             )
@@ -799,13 +800,13 @@ private fun SuccessContent(bookingId: Long?) {
         ) {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
-                contentDescription = "Success",
+                contentDescription = UiStrings.Components.SUCCESS_CONTENT_DESCRIPTION,
                 tint = successColor,
                 modifier = Modifier.size(64.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Booking Confirmed!",
+                text = UiStrings.Booking.BOOKING_CONFIRMED,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF1C1B1F)
@@ -813,7 +814,7 @@ private fun SuccessContent(bookingId: Long?) {
             if (bookingId != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Booking ID: #$bookingId",
+                    text = UiStrings.Booking.bookingId(bookingId),
                     fontSize = 14.sp,
                     color = onSurfaceVariant
                 )

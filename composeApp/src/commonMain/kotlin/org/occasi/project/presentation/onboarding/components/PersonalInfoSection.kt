@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.primary
 
 @Composable
@@ -60,7 +61,7 @@ fun PersonalInfoSection(
                 Icon(Icons.Default.Person, contentDescription = null, tint = primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Personal Information",
+                    text = UiStrings.Onboarding.PERSONAL_INFORMATION,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = Color.Black
                 )
@@ -70,7 +71,7 @@ fun PersonalInfoSection(
             ValidatedTextField(
                 value = fullName,
                 onValueChange = onNameChange,
-                label = "Full Name",
+                label = UiStrings.Onboarding.FULL_NAME,
                 error = nameError,
                 keyboardType = KeyboardType.Text,
                 onFocusLost = onNameBlur,
@@ -81,7 +82,7 @@ fun PersonalInfoSection(
             ValidatedTextField(
                 value = phoneNumber,
                 onValueChange = onPhoneChange,
-                label = "Phone Number",
+                label = UiStrings.Onboarding.PHONE_NUMBER,
                 error = phoneError,
                 keyboardType = KeyboardType.Number,
                 onFocusLost = onPhoneBlur,
@@ -92,7 +93,7 @@ fun PersonalInfoSection(
             ValidatedTextField(
                 value = email,
                 onValueChange = onEmailChange,
-                label = "Email Address",
+                label = UiStrings.Onboarding.EMAIL_ADDRESS,
                 error = emailError,
                 keyboardType = KeyboardType.Email,
                 onFocusLost = onEmailBlur,
