@@ -47,6 +47,7 @@ import org.occasi.project.presentation.components.ValidatedTextField
 import org.occasi.project.presentation.onboarding.components.CustomTextField
 import org.occasi.project.presentation.onboarding.components.PersonalInfoSection
 import org.occasi.project.presentation.onboarding.components.PortfolioImageGrid
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
 import org.occasi.project.theme.primary
 
@@ -212,7 +213,7 @@ fun OnboardingContent(
                 .padding(16.dp)
         ) {
             PrimaryButton(
-                text = "Continue",
+                text = UiStrings.Onboarding.CONTINUE,
                 onClick = { onEvent(OnboardingEvent.Continue) },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 enabled = state.isFormValid && !state.isLoading,
@@ -234,18 +235,18 @@ fun PasswordSection(
 ) {
     Column {
         CustomTextField(
-            label = "Password",
+            label = UiStrings.Onboarding.PASSWORD_LABEL,
             value = password,
             onValueChange = onPasswordChange,
-            placeholder = "Enter password (min 8 characters)",
+            placeholder = UiStrings.Onboarding.ENTER_PASSWORD,
             visualTransformation = PasswordVisualTransformation()
         )
         Spacer(modifier = Modifier.height(12.dp))
         CustomTextField(
-            label = "Confirm Password",
+            label = UiStrings.Onboarding.CONFIRM_PASSWORD_LABEL,
             value = confirmPassword,
             onValueChange = onConfirmPasswordChange,
-            placeholder = "Re-enter password",
+            placeholder = UiStrings.Onboarding.CONFIRM_PASSWORD_PLACEHOLDER,
             visualTransformation = PasswordVisualTransformation()
         )
         if (passwordError != null) {
@@ -269,14 +270,14 @@ fun OnboardingHeader() {
     ) {
         Column {
             Text(
-                text = "Artist Profile Setup",
+                text = UiStrings.Onboarding.ARTIST_PROFILE_SETUP,
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Complete your profile to start showcasing your art",
+                text = UiStrings.Onboarding.COMPLETE_YOUR_PROFILE,
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.9f)
             )
@@ -301,14 +302,14 @@ fun ProfilePhotoSection(
             if (profilePhoto != null) {
                 Base64Image(
                     base64String = profilePhoto,
-                    contentDescription = "Profile photo",
+                    contentDescription = UiStrings.ArtistProfile.PROFILE_PHOTO_CONTENT_DESCRIPTION,
                     modifier = Modifier.fillMaxSize().clip(CircleShape),
                     contentScale = ContentScale.Crop
                 )
             } else {
                 Icon(
                     imageVector = Icons.Default.CameraAlt,
-                    contentDescription = "Upload profile photo",
+                    contentDescription = UiStrings.ArtistProfile.UPLOAD_PROFILE_PHOTO_CONTENT_DESCRIPTION,
                     tint = Color.Gray,
                     modifier = Modifier.size(36.dp)
                 )
@@ -316,7 +317,7 @@ fun ProfilePhotoSection(
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Tap to upload profile photo",
+            text = UiStrings.Onboarding.TAP_TO_UPLOAD_PROFILE_PHOTO,
             style = MaterialTheme.typography.bodySmall,
             color = Color.Gray
         )
@@ -338,17 +339,17 @@ fun CitySection(
                 Icon(Icons.Default.LocationCity, contentDescription = null, tint = primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Location",
+                    text = UiStrings.Onboarding.LOCATION,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = Color.Black
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
             CustomTextField(
-                label = "City",
+                label = UiStrings.Onboarding.CITY_LABEL,
                 value = city,
                 onValueChange = onCityChange,
-                placeholder = "Enter your city"
+                placeholder = UiStrings.Onboarding.ENTER_YOUR_CITY
             )
         }
     }
@@ -383,14 +384,14 @@ fun PricingSection(
                 Icon(Icons.Default.CurrencyRupee, contentDescription = null, tint = primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Pricing Tiers",
+                    text = UiStrings.Onboarding.PRICING_TIERS,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = Color.Black
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Set your rate for each complexity level",
+                text = UiStrings.Onboarding.PRICING_DESCRIPTION,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
@@ -399,7 +400,7 @@ fun PricingSection(
             ValidatedTextField(
                 value = pricingSimple,
                 onValueChange = onSimpleChange,
-                label = "Simple (₹)",
+                label = UiStrings.Onboarding.SIMPLE_LABEL,
                 error = simpleError,
                 keyboardType = KeyboardType.Number,
                 onFocusLost = onSimpleBlur,
@@ -409,7 +410,7 @@ fun PricingSection(
             ValidatedTextField(
                 value = pricingMid,
                 onValueChange = onMidChange,
-                label = "Mid (₹)",
+                label = UiStrings.Onboarding.MID_LABEL,
                 error = midError,
                 keyboardType = KeyboardType.Number,
                 onFocusLost = onMidBlur,
@@ -419,7 +420,7 @@ fun PricingSection(
             ValidatedTextField(
                 value = pricingComplex,
                 onValueChange = onComplexChange,
-                label = "Complex (₹)",
+                label = UiStrings.Onboarding.COMPLEX_LABEL,
                 error = complexError,
                 keyboardType = KeyboardType.Number,
                 onFocusLost = onComplexBlur,
@@ -429,7 +430,7 @@ fun PricingSection(
             ValidatedTextField(
                 value = pricingBridal,
                 onValueChange = onBridalChange,
-                label = "Bridal (₹)",
+                label = UiStrings.Onboarding.BRIDAL_LABEL,
                 error = bridalError,
                 keyboardType = KeyboardType.Number,
                 onFocusLost = onBridalBlur,

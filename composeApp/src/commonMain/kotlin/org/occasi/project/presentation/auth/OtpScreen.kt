@@ -34,6 +34,7 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
 
 @Composable
@@ -61,7 +62,7 @@ fun OtpScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Verify OTP",
+                text = UiStrings.Verification.TITLE,
                 fontSize = 28.sp,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
@@ -71,7 +72,7 @@ fun OtpScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Enter the 6-digit code sent to\n$phone",
+                text = UiStrings.Verification.otpSentTo(phone),
                 fontSize = 14.sp,
                 color = Color.White.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
@@ -87,7 +88,7 @@ fun OtpScreen(
                         viewModel.onOtpChanged(value)
                     }
                 },
-                label = "OTP Code",
+                label = UiStrings.Verification.OTP_LABEL,
                 error = formState.fieldErrors[FieldKeys.OTP],
                 keyboardType = KeyboardType.Number,
                 modifier = Modifier.fillMaxWidth()
@@ -97,7 +98,7 @@ fun OtpScreen(
 
             // Verify button
             PrimaryButton(
-                text = if (uiState is OtpUiState.Loading) "" else "Verify",
+                text = if (uiState is OtpUiState.Loading) "" else UiStrings.Verification.VERIFY,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.onPrimary,
                     contentColor = Color.White,
@@ -130,7 +131,7 @@ fun OtpScreen(
             when (val state = uiState) {
                 is OtpUiState.CooldownActive -> {
                     Text(
-                        text = "Resend in ${state.secondsRemaining}s",
+                        text = UiStrings.resendCountdown(state.secondsRemaining),
                         color = Color.White.copy(alpha = 0.6f),
                         fontSize = 14.sp,
                         style = MaterialTheme.typography.bodyMedium
@@ -142,7 +143,7 @@ fun OtpScreen(
                         enabled = uiState !is OtpUiState.Loading
                     ) {
                         Text(
-                            text = "Resend OTP",
+                            text = UiStrings.Verification.RESEND_OTP,
                             color = if (uiState is OtpUiState.Loading)
                                 Color.White.copy(alpha = 0.4f)
                             else
@@ -163,7 +164,7 @@ fun OtpScreen(
                     .padding(16.dp),
                 action = {
                     Text(
-                        text = "Dismiss",
+                        text = UiStrings.Login.DISMISS,
                         color = Color.White,
                         modifier = Modifier.clickable {
                             // Reset to idle to dismiss error

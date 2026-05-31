@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.occasi.project.presentation.strings.UiStrings
 
 /**
  * A banner displayed when the device is offline, informing the user
@@ -48,12 +49,12 @@ fun OfflineBanner(isOffline: Boolean) {
             ) {
                 Icon(
                     Icons.Outlined.CloudOff,
-                    contentDescription = "Offline",
+                    contentDescription = UiStrings.Components.OFFLINE_CONTENT_DESCRIPTION,
                     tint = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "You're offline. Showing cached data.",
+                    text = UiStrings.Components.OFFLINE_MESSAGE,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )

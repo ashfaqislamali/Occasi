@@ -47,6 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.favourites.FavouritesViewModel
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -83,7 +84,7 @@ fun ProfileScreen(
         ) {
             // Header
             Text(
-                text = "Profile",
+                text = UiStrings.Profile.TITLE,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = primary,
@@ -115,7 +116,7 @@ fun ProfileScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Person,
-                            contentDescription = "Profile",
+                            contentDescription = UiStrings.Profile.TITLE,
                             tint = primary,
                             modifier = Modifier.size(28.dp)
                         )
@@ -153,7 +154,7 @@ fun ProfileScreen(
 
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "View profile details",
+                        contentDescription = UiStrings.Profile.VIEW_PROFILE_DETAILS,
                         tint = onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
@@ -174,7 +175,7 @@ fun ProfileScreen(
                 Column {
                     ProfileMenuItem(
                         icon = Icons.Default.DateRange,
-                        label = "My Services",
+                        label = UiStrings.Profile.MY_SERVICES,
                         onClick = { AppNavigator.navigateTo(Screen.MyServices) }
                     )
 
@@ -185,7 +186,7 @@ fun ProfileScreen(
 
                     ProfileMenuItem(
                         icon = Icons.Default.Favorite,
-                        label = "Saved",
+                        label = UiStrings.Profile.SAVED,
                         badge = if (favouritesCount > 0) favouritesCount else null,
                         onClick = { AppNavigator.navigateTo(Screen.Saved) }
                     )
@@ -197,7 +198,7 @@ fun ProfileScreen(
 
                     ProfileMenuItem(
                         icon = Icons.AutoMirrored.Filled.ExitToApp,
-                        label = "Logout",
+                        label = UiStrings.Profile.LOGOUT,
                         tint = primary,
                         onClick = { viewModel.logout() }
                     )

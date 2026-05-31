@@ -43,6 +43,7 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.components.ValidatedTextField
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
 import org.occasi.project.theme.ManropeFontFamily
 
@@ -78,7 +79,7 @@ fun AuthScreen(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "Occasi",
+                    text = UiStrings.Login.APP_NAME,
                     fontSize = 40.sp,
                     color = Color.White,
                     fontWeight = FontWeight.ExtraBold,
@@ -86,7 +87,7 @@ fun AuthScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Artful Mehndi & Invitations\nfor Every Occasion.",
+                    text = UiStrings.Login.APP_TAGLINE,
                     fontSize = 16.sp,
                     color = Color.White,
                     lineHeight = 22.sp,
@@ -100,7 +101,7 @@ fun AuthScreen(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "Log In / Sign Up",
+                    text = UiStrings.Login.LOG_IN_SIGN_UP,
                     fontSize = 18.sp,
                     color = Color.White,
                     style = MaterialTheme.typography.headlineLarge
@@ -111,7 +112,7 @@ fun AuthScreen(
                 ValidatedTextField(
                     value = formState.phone,
                     onValueChange = { viewModel.onPhoneChanged(it) },
-                    label = "Phone Number",
+                    label = UiStrings.Login.PHONE_LABEL,
                     keyboardType = KeyboardType.Number,
                     onFocusLost = { viewModel.onPhoneBlur() },
                     error = formState.fieldErrors[FieldKeys.PHONE],
@@ -121,7 +122,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 PrimaryButton(
-                    text = if (uiState is AuthUiState.Loading) "" else "Continue",
+                    text = if (uiState is AuthUiState.Loading) "" else UiStrings.Login.CONTINUE,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onPrimary,
                         contentColor = Color.White,
@@ -155,7 +156,7 @@ fun AuthScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White)
-                    Text("  OR  ", color = Color.White, fontSize = 14.sp)
+                    Text(UiStrings.Login.OR, color = Color.White, fontSize = 14.sp)
                     HorizontalDivider(modifier = Modifier.weight(1f), color = Color.White)
                 }
 
@@ -176,7 +177,7 @@ fun AuthScreen(
                 ) {
                     Image(
                         painter = painterResource(resource = Res.drawable.ic_google),
-                        contentDescription = "Google Icon",
+                        contentDescription = UiStrings.Login.GOOGLE_ICON,
                         modifier = Modifier
                             .padding(vertical = 4.dp, horizontal = 2.dp)
                             .height(30.dp)
@@ -184,7 +185,7 @@ fun AuthScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "Sign In With Google", color = Color.Black,
+                        UiStrings.Login.SIGN_IN_WITH_GOOGLE, color = Color.Black,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = ManropeFontFamily()
@@ -194,7 +195,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
-                    text = "Continue as Artist",
+                    text = UiStrings.Login.CONTINUE_AS_ARTIST,
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -216,7 +217,7 @@ fun AuthScreen(
                     .padding(16.dp),
                 action = {
                     Text(
-                        text = "Dismiss",
+                        text = UiStrings.Login.DISMISS,
                         color = Color.White,
                         modifier = Modifier.clickable { viewModel.resetState() }
                     )

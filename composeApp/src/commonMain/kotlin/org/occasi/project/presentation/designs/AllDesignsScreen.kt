@@ -41,6 +41,7 @@ import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.SearchBar
 import org.occasi.project.presentation.components.TagSidebar
 import org.occasi.project.presentation.favourites.FavouritesViewModel
+import org.occasi.project.presentation.strings.UiStrings
 
 /**
  * All Designs Screen with tag sidebar + search bar + 2-column grid layout.
@@ -71,7 +72,7 @@ fun AllDesignsScreen(
         containerColor = Color.White,
         topBar = {
             AppTopBar(
-                title = if (selectionMode) "Choose Your Design" else "All Designs",
+                title = if (selectionMode) UiStrings.Designs.CHOOSE_YOUR_DESIGN else UiStrings.Designs.ALL_DESIGNS,
                 onBack = { AppNavigator.goBack() }
             )
         }
@@ -85,7 +86,7 @@ fun AllDesignsScreen(
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = "Loading designs...", color = onSurfaceVariant)
+                    Text(text = UiStrings.Designs.LOADING_DESIGNS, color = onSurfaceVariant)
                 }
             }
 
@@ -109,7 +110,7 @@ fun AllDesignsScreen(
                         SearchBar(
                             query = state.searchQuery,
                             onQueryChange = { viewModel.onSearchQueryChanged(it) },
-                            placeholder = "Search designs...",
+                            placeholder = UiStrings.Designs.SEARCH_DESIGNS,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -132,7 +133,7 @@ fun AllDesignsScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "No results found",
+                                        text = UiStrings.Designs.NO_RESULTS_FOUND,
                                         fontSize = 14.sp,
                                         color = onSurfaceVariant
                                     )

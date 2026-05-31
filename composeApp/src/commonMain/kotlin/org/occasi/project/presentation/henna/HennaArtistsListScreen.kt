@@ -50,6 +50,7 @@ import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.ErrorStateView
 import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.ShimmerFeaturedMehndiCard
+import org.occasi.project.presentation.strings.UiStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +75,7 @@ fun HennaArtistsScreen(
         containerColor = Color.White,
         topBar = {
             AppTopBar(
-                title = if (selectionMode) "Choose Your Artist" else "Henna Artists",
+                title = if (selectionMode) UiStrings.Henna.CHOOSE_YOUR_ARTIST else UiStrings.Henna.HENNA_ARTISTS,
                 onBack = { AppNavigator.goBack() }
             )
         }
@@ -90,7 +91,7 @@ fun HennaArtistsScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "Top-rated in Mumbai",
+                text = UiStrings.Henna.TOP_RATED,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 fontSize = 14.sp,
                 style = MaterialTheme.typography.titleMedium,
@@ -130,13 +131,13 @@ fun HennaArtistsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "No artists yet",
+                                    text = UiStrings.Henna.NO_ARTISTS_YET,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = Color.DarkGray
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Artists will appear here once they register through the onboarding flow.",
+                                    text = UiStrings.Henna.ARTISTS_WILL_APPEAR,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Color.Gray,
                                     textAlign = TextAlign.Center
@@ -280,7 +281,7 @@ fun FeaturedMehndiCard(
 
             if (artist.isPopular) {
                 Text(
-                    text = "Popular",
+                    text = UiStrings.Henna.POPULAR,
                     color = Color.White,
                     fontSize = 12.sp,
                     modifier = Modifier

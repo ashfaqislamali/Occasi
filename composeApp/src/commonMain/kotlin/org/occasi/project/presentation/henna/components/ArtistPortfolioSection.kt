@@ -2,6 +2,7 @@ package org.occasi.project.presentation.henna.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +27,10 @@ import org.occasi.project.common.Spacer
 import org.occasi.project.presentation.components.DetailSectionTitle
 
 @Composable
-fun ArtistPortfolioSection(portfolioImages: List<String>) {
+fun ArtistPortfolioSection(
+    portfolioImages: List<String>,
+    onImageClick: ((String) -> Unit)? = null
+) {
     if (portfolioImages.isEmpty()) return
 
     DetailSectionTitle("Artist Portfolio")
@@ -47,15 +51,22 @@ fun ArtistPortfolioSection(portfolioImages: List<String>) {
                 for (col in 0 until columns) {
                     val index = row * columns + col
                     if (index < portfolioImages.size) {
+                        val imageUrl = portfolioImages[index]
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .aspectRatio(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.LightGray),
+                                .background(Color.LightGray)
+                                .then(
+                                    if (onImageClick != null && imageUrl.isNotBlank()) {
+                                        Modifier.clickable { onImageClick(imageUrl) }
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
-                            val imageUrl = portfolioImages[index]
                             if (imageUrl.isNotBlank()) {
                                 SmartImage(
                                     data = imageUrl,

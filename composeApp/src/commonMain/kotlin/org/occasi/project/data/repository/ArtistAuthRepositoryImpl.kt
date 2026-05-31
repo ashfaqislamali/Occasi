@@ -1,29 +1,29 @@
 package org.occasi.project.data.repository
 
-import io.ktor.client.call.body
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import io.ktor.http.isSuccess
+import org.occasi.project.data.constants.AppMessages
 import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.local.ArtistTokenStore
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.ApiEndpoints
 import org.occasi.project.data.remote.ApiException
-import org.occasi.project.data.remote.BASE_URL
 import org.occasi.project.data.remote.dto.ArtistAuthResponseDto
 import org.occasi.project.data.remote.dto.ArtistAuthTokens
 import org.occasi.project.data.remote.dto.ArtistLoginRequestDto
 import org.occasi.project.data.remote.dto.ArtistLogoutRequestDto
 import org.occasi.project.data.remote.dto.ArtistRefreshTokenRequestDto
 import org.occasi.project.data.remote.dto.ArtistRegisterRequestDto
+import org.occasi.project.data.remote.dto.AssociatePortfolioRequestDto
+import org.occasi.project.data.remote.dto.ForgotPasswordRequestDto
 import org.occasi.project.data.remote.dto.MessageResponseDto
+import org.occasi.project.data.remote.dto.ResetPasswordRequestDto
 import org.occasi.project.data.remote.dto.SendEmailOtpRequestDto
 import org.occasi.project.data.remote.dto.SendPhoneOtpRequestDto
 import org.occasi.project.data.remote.dto.TokenResponseDto
+import org.occasi.project.data.remote.dto.UpdateCoverImageRequestDto
+import org.occasi.project.data.remote.dto.UpdatePricingRequestDto
 import org.occasi.project.data.remote.dto.VerifyEmailOtpRequestDto
 import org.occasi.project.data.remote.dto.VerifyPhoneOtpRequestDto
+import org.occasi.project.data.remote.safeApiCall
 import org.occasi.project.domain.repository.ArtistAuthRepository
 import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.platform.CrashlyticsReporter
@@ -34,150 +34,118 @@ class ArtistAuthRepositoryImpl(
     private val connectivityMonitor: ConnectivityMonitor
 ) : ArtistAuthRepository {
 
-    override suspend fun login(email: String, password: String): Result<ArtistAuthTokens> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+    override suspend fun login(email: String, password: String): Result<ArtistAuthTokens> =
+        safeApiCall(connectivityMonitor) {
+            val response = apiClient.post<ArtistLoginRequestDto, ArtistAuthResponseDto>(
+                ApiEndpoints.ArtistAuth.LOGIN,
+                ArtistLoginRequestDto(email = email, password = password)
+            )
+            saveAuthResponse(response)
+            ArtistAuthTokens(response.accessToken, response.refreshToken)
         }
 
-        return try {
-            val httpResponse = apiClient.client.post("$BASE_URL/artist-auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody(ArtistLoginRequestDto(email = email, password = password))
-            }
-            if (httpResponse.status.isSuccess()) {
-                val response: ArtistAuthResponseDto = httpResponse.body()
-                saveAuthResponse(response)
-                Result.success(ArtistAuthTokens(response.accessToken, response.refreshToken))
-            } else {
-                val errorBody = httpResponse.bodyAsText()
-                Result.failure(Exception(errorBody))
-            }
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun register(request: ArtistRegisterRequestDto): Result<ArtistAuthTokens> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+    override suspend fun register(request: ArtistRegisterRequestDto): Result<ArtistAuthTokens> =
+        safeApiCall(connectivityMonitor) {
+            val response = apiClient.post<ArtistRegisterRequestDto, ArtistAuthResponseDto>(
+                ApiEndpoints.ArtistAuth.REGISTER,
+                request
+            )
+            saveAuthResponse(response)
+            ArtistAuthTokens(response.accessToken, response.refreshToken)
         }
 
-        return try {
-            val httpResponse = apiClient.client.post("$BASE_URL/artist-auth/register") {
-                contentType(ContentType.Application.Json)
-                setBody(request)
-            }
-            if (httpResponse.status.isSuccess()) {
-                val response: ArtistAuthResponseDto = httpResponse.body()
-                saveAuthResponse(response)
-                Result.success(ArtistAuthTokens(response.accessToken, response.refreshToken))
-            } else {
-                val errorBody = httpResponse.bodyAsText()
-                Result.failure(Exception(errorBody))
-            }
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun sendEmailOtp(email: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
-        }
-
-        return try {
+    override suspend fun sendEmailOtp(email: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
             apiClient.post<SendEmailOtpRequestDto, MessageResponseDto>(
-                "artist-auth/send-email-otp",
+                ApiEndpoints.ArtistAuth.SEND_EMAIL_OTP,
                 SendEmailOtpRequestDto(email = email)
             )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun verifyEmailOtp(email: String, otp: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            Unit
         }
 
-        return try {
+    override suspend fun verifyEmailOtp(email: String, otp: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
             apiClient.post<VerifyEmailOtpRequestDto, MessageResponseDto>(
-                "artist-auth/verify-email-otp",
+                ApiEndpoints.ArtistAuth.VERIFY_EMAIL_OTP,
                 VerifyEmailOtpRequestDto(email = email, otp = otp)
             )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun sendPhoneOtp(phone: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            Unit
         }
 
-        return try {
+    override suspend fun sendPhoneOtp(phone: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
             apiClient.post<SendPhoneOtpRequestDto, MessageResponseDto>(
-                "artist-auth/send-phone-otp",
+                ApiEndpoints.ArtistAuth.SEND_PHONE_OTP,
                 SendPhoneOtpRequestDto(phone = phone)
             )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
-
-    override suspend fun verifyPhoneOtp(phone: String, otp: String): Result<Unit> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            Unit
         }
 
-        return try {
+    override suspend fun verifyPhoneOtp(phone: String, otp: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
             apiClient.post<VerifyPhoneOtpRequestDto, MessageResponseDto>(
-                "artist-auth/verify-phone-otp",
+                ApiEndpoints.ArtistAuth.VERIFY_PHONE_OTP,
                 VerifyPhoneOtpRequestDto(phone = phone, otp = otp)
             )
-            Result.success(Unit)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
+            Unit
         }
-    }
 
+    override suspend fun associatePortfolio(imageUrls: List<String>): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
+            apiClient.post<AssociatePortfolioRequestDto, MessageResponseDto>(
+                ApiEndpoints.ArtistAuth.PORTFOLIO,
+                AssociatePortfolioRequestDto(imageUrls = imageUrls)
+            )
+            Unit
+        }
+
+    override suspend fun updatePricing(pricingTiers: Map<String, Int>): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
+            apiClient.put<UpdatePricingRequestDto, MessageResponseDto>(
+                ApiEndpoints.ArtistAuth.PRICING,
+                UpdatePricingRequestDto(pricingTiers = pricingTiers)
+            )
+            Unit
+        }
+
+    override suspend fun updateCoverImage(coverImageUrl: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
+            apiClient.put<UpdateCoverImageRequestDto, MessageResponseDto>(
+                ApiEndpoints.ArtistAuth.COVER_IMAGE,
+                UpdateCoverImageRequestDto(coverImageUrl = coverImageUrl)
+            )
+            Unit
+        }
+
+    override suspend fun forgotPassword(email: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
+            apiClient.post<ForgotPasswordRequestDto, MessageResponseDto>(
+                ApiEndpoints.ArtistAuth.FORGOT_PASSWORD,
+                ForgotPasswordRequestDto(email = email)
+            )
+            Unit
+        }
+
+    override suspend fun resetPassword(email: String, otp: String, newPassword: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
+            apiClient.post<ResetPasswordRequestDto, MessageResponseDto>(
+                ApiEndpoints.ArtistAuth.RESET_PASSWORD,
+                ResetPasswordRequestDto(email = email, otp = otp, newPassword = newPassword)
+            )
+            Unit
+        }
+
+    // Custom error recovery — not wrapped with safeApiCall
     override suspend fun refreshToken(): Result<String> {
         if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            return Result.failure(Exception(AppMessages.Connectivity.NO_INTERNET))
         }
 
         return try {
             val currentRefreshToken = artistTokenStore.getRefreshToken()
-                ?: return Result.failure(IllegalStateException("No refresh token available"))
+                ?: return Result.failure(IllegalStateException(AppMessages.Auth.NO_REFRESH_TOKEN))
             val response = apiClient.post<ArtistRefreshTokenRequestDto, TokenResponseDto>(
-                "artist-auth/refresh",
+                ApiEndpoints.ArtistAuth.REFRESH,
                 ArtistRefreshTokenRequestDto(refreshToken = currentRefreshToken)
             )
             artistTokenStore.saveAccessToken(response.accessToken)
@@ -191,16 +159,17 @@ class ArtistAuthRepositoryImpl(
         }
     }
 
+    // Custom error recovery — clears tokens on failure, not wrapped with safeApiCall
     override suspend fun logout(): Result<Unit> {
         if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            return Result.failure(Exception(AppMessages.Connectivity.NO_INTERNET))
         }
 
         return try {
             val currentRefreshToken = artistTokenStore.getRefreshToken()
-                ?: return Result.failure(IllegalStateException("No refresh token available"))
+                ?: return Result.failure(IllegalStateException(AppMessages.Auth.NO_REFRESH_TOKEN))
             apiClient.post<ArtistLogoutRequestDto, MessageResponseDto>(
-                "artist-auth/logout",
+                ApiEndpoints.ArtistAuth.LOGOUT,
                 ArtistLogoutRequestDto(refreshToken = currentRefreshToken)
             )
             artistTokenStore.clearTokens()

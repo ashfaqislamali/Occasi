@@ -46,6 +46,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.presentation.components.ValidatedTextField
 import org.occasi.project.presentation.util.FieldKeys
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -67,7 +68,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
         containerColor = background,
         topBar = {
             TopAppBar(
-                title = { Text("Edit Profile", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = primary) },
+                title = { Text(UiStrings.Profile.EDIT_PROFILE, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = primary) },
                 navigationIcon = {
                     IconButton(onClick = { AppNavigator.goBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = primary)
@@ -85,12 +86,12 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
             ) {
                 Column(Modifier.padding(20.dp)) {
                     // Name
-                    Text("Name", fontSize = 12.sp, color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+                    Text(UiStrings.Profile.NAME_LABEL, fontSize = 12.sp, color = onSurfaceVariant, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(4.dp))
                     ValidatedTextField(
                         value = s.name,
                         onValueChange = { viewModel.onNameChanged(it) },
-                        label = "Name",
+                        label = UiStrings.Profile.NAME_LABEL,
                         modifier = Modifier.fillMaxWidth(),
                         error = s.fieldErrors[FieldKeys.NAME],
                         keyboardType = KeyboardType.Text,
@@ -100,7 +101,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                     Spacer(Modifier.height(20.dp))
 
                     // Phone
-                    Text("Mobile Number", fontSize = 12.sp, color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+                    Text(UiStrings.Profile.MOBILE_NUMBER_LABEL, fontSize = 12.sp, color = onSurfaceVariant, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(4.dp))
                     if (phoneEditable) {
                         // Phone input + Send OTP button
@@ -108,7 +109,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                             ValidatedTextField(
                                 value = s.mobileNumber,
                                 onValueChange = { viewModel.onPhoneChanged(it) },
-                                label = "10-digit number",
+                                label = UiStrings.Profile.TEN_DIGIT_NUMBER,
                                 modifier = Modifier.weight(1f),
                                 error = s.fieldErrors[FieldKeys.PHONE],
                                 keyboardType = KeyboardType.Number,
@@ -123,7 +124,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                                 if (s.phoneOtpSending) {
                                     CircularProgressIndicator(Modifier.size(16.dp), color = primary, strokeWidth = 2.dp)
                                 } else {
-                                    Text(if (s.phoneOtpSent) "Sent" else "Verify", fontSize = 13.sp, color = primary)
+                                    Text(if (s.phoneOtpSent) UiStrings.Verification.SENT else UiStrings.Verification.VERIFY, fontSize = 13.sp, color = primary)
                                 }
                             }
                         }
@@ -135,7 +136,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                                 OutlinedTextField(
                                     value = phoneOtp,
                                     onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) phoneOtp = it },
-                                    placeholder = { Text("Enter 6-digit OTP") },
+                                    placeholder = { Text(UiStrings.Verification.ENTER_6_DIGIT_OTP) },
                                     modifier = Modifier.weight(1f), singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     shape = RoundedCornerShape(12.dp),
@@ -151,7 +152,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                                     if (s.phoneOtpVerifying) {
                                         CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
                                     } else {
-                                        Text("Confirm", fontSize = 13.sp, color = Color.White)
+                                        Text(UiStrings.Verification.CONFIRM, fontSize = 13.sp, color = Color.White)
                                     }
                                 }
                             }
@@ -173,7 +174,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                             Spacer(Modifier.width(8.dp))
                             Icon(Icons.Default.CheckCircle, null, tint = okColor, modifier = Modifier.size(24.dp))
                         }
-                        Text("Verified", fontSize = 11.sp, color = okColor, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
+                        Text(UiStrings.Verification.VERIFIED, fontSize = 11.sp, color = okColor, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
                     } else {
                         // Already has phone
                         OutlinedTextField(
@@ -187,7 +188,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                     Spacer(Modifier.height(20.dp))
 
                     // Email
-                    Text("Email", fontSize = 12.sp, color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+                    Text(UiStrings.Profile.EMAIL_LABEL, fontSize = 12.sp, color = onSurfaceVariant, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(4.dp))
                     val emailEditable2 = s.email.isBlank() && !s.emailVerified
                     if (emailEditable2) {
@@ -195,7 +196,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                             ValidatedTextField(
                                 value = s.email,
                                 onValueChange = { viewModel.onEmailChanged(it) },
-                                label = "Enter your email",
+                                label = UiStrings.Profile.ENTER_YOUR_EMAIL,
                                 modifier = Modifier.weight(1f),
                                 error = s.fieldErrors[FieldKeys.EMAIL],
                                 keyboardType = KeyboardType.Email,
@@ -210,7 +211,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                                 if (s.emailOtpSending) {
                                     CircularProgressIndicator(Modifier.size(16.dp), color = primary, strokeWidth = 2.dp)
                                 } else {
-                                    Text(if (s.emailOtpSent) "Sent" else "Verify", fontSize = 13.sp, color = primary)
+                                    Text(if (s.emailOtpSent) UiStrings.Verification.SENT else UiStrings.Verification.VERIFY, fontSize = 13.sp, color = primary)
                                 }
                             }
                         }
@@ -220,7 +221,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                                 OutlinedTextField(
                                     value = emailOtp,
                                     onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) emailOtp = it },
-                                    placeholder = { Text("Enter 6-digit OTP") },
+                                    placeholder = { Text(UiStrings.Verification.ENTER_6_DIGIT_OTP) },
                                     modifier = Modifier.weight(1f), singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     shape = RoundedCornerShape(12.dp),
@@ -236,7 +237,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                                     if (s.emailOtpVerifying) {
                                         CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
                                     } else {
-                                        Text("Confirm", fontSize = 13.sp, color = Color.White)
+                                        Text(UiStrings.Verification.CONFIRM, fontSize = 13.sp, color = Color.White)
                                     }
                                 }
                             }
@@ -255,7 +256,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                             Spacer(Modifier.width(8.dp))
                             Icon(Icons.Default.CheckCircle, null, tint = okColor, modifier = Modifier.size(24.dp))
                         }
-                        Text("Verified", fontSize = 11.sp, color = okColor, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
+                        Text(UiStrings.Verification.VERIFIED, fontSize = 11.sp, color = okColor, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
                     } else {
                         OutlinedTextField(
                             value = s.email, onValueChange = {},
@@ -279,7 +280,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = primary, disabledContainerColor = primary.copy(alpha = 0.4f))
             ) {
-                Text("Save", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(UiStrings.Profile.SAVE, color = Color.White, fontWeight = FontWeight.SemiBold)
             }
         }
     }

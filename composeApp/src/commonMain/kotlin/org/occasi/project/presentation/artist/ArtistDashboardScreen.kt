@@ -6,9 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,26 +21,39 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,16 +62,22 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.occasi.project.domain.model.BookingDetail
+import org.occasi.project.platform.rememberImagePicker
 import org.occasi.project.presentation.components.BookingStatusIndicator
 import org.occasi.project.presentation.components.ErrorStateView
+import org.occasi.project.presentation.strings.UiStrings
 
 // Design system colors
 private val paper = Color(0xFFF4EDE0)
@@ -68,39 +90,95 @@ private val muted = Color(0xFF8A7260)
 private val line = Color(0x1C1C140C)
 private val green = Color(0xFF3A6B3A)
 
-private val tabTitles = listOf("TODAY'S", "UPCOMING", "COMPLETED")
+private val tabTitles = listOf(UiStrings.ArtistDashboard.TODAYS_TAB, UiStrings.ArtistDashboard.UPCOMING_TAB, UiStrings.ArtistDashboard.COMPLETED_TAB)
 
 /**
- * Artist Dashboard screen with dark header, stat tiles, tab-based booking categories,
- * and booking card list per tab.
+ * Artist Dashboard screen with dark header, stat tiles, portfolio grid,
+ * tab-based booking categories, and booking card list per tab.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArtistDashboardScreen(
     viewModel: ArtistDashboardViewModel,
     onNavigateToProfile: () -> Unit,
     onNavigateToBookingDetail: (Long) -> Unit,
-    onSwitchToUserAccount: () -> Unit
+    onSwitchToUserAccount: () -> Unit,
+    onNavigateToImageViewer: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showSwitchDialog by remember { mutableStateOf(false) }
+    var showCoverImageDialog by remember { mutableStateOf(false) }
+    var showPricingSheet by remember { mutableStateOf(false) }
+
+    // Collect images from gallery picker — multiple images accumulated
+    var pendingImages by remember { mutableStateOf<List<String>>(emptyList()) }
+
+    val pickImage = rememberImagePicker(onImagePicked = { base64: String? ->
+        if (base64 != null) {
+            pendingImages = pendingImages + base64
+        }
+    })
+
+    // Separate picker for cover image
+    val pickCoverImage = rememberImagePicker(onImagePicked = { base64: String? ->
+        if (base64 != null) {
+            viewModel.uploadCoverImage(base64)
+        }
+    })
+
+    // Trigger upload when images are picked
+    LaunchedEffect(pendingImages) {
+        if (pendingImages.isNotEmpty()) {
+            viewModel.uploadPortfolioImages(pendingImages)
+            pendingImages = emptyList()
+        }
+    }
 
     if (showSwitchDialog) {
         AlertDialog(
             onDismissRequest = { showSwitchDialog = false },
-            title = { Text("Switch to User", fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to switch to user view? You will be logged out of the artist dashboard.") },
+            title = { Text(UiStrings.Dialogs.SWITCH_TO_USER_TITLE, fontWeight = FontWeight.Bold) },
+            text = { Text(UiStrings.Dialogs.SWITCH_TO_USER_MESSAGE) },
             confirmButton = {
                 TextButton(onClick = {
                     showSwitchDialog = false
                     viewModel.switchToUserAccount()
                     onSwitchToUserAccount()
                 }) {
-                    Text("Switch", color = primaryColor, fontWeight = FontWeight.Bold)
+                    Text(UiStrings.Dialogs.SWITCH_CONFIRM, color = primaryColor, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSwitchDialog = false }) {
-                    Text("Cancel", color = muted)
+                    Text(UiStrings.Dialogs.CANCEL, color = muted)
+                }
+            }
+        )
+    }
+
+    // Cover image options dialog
+    if (showCoverImageDialog) {
+        AlertDialog(
+            onDismissRequest = { showCoverImageDialog = false },
+            title = { Text(UiStrings.Dialogs.COVER_IMAGE_TITLE, fontWeight = FontWeight.Bold) },
+            text = { Text(UiStrings.Dialogs.COVER_IMAGE_MESSAGE) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCoverImageDialog = false
+                    pickCoverImage()
+                }) {
+                    Text(UiStrings.Dialogs.EDIT_COVER_IMAGE, color = primaryColor, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showCoverImageDialog = false
+                    val coverUrl = uiState.coverImage
+                    if (!coverUrl.isNullOrEmpty()) {
+                        onNavigateToImageViewer(coverUrl)
+                    }
+                }) {
+                    Text(UiStrings.Dialogs.VIEW_COVER_IMAGE, color = muted)
                 }
             }
         )
@@ -119,6 +197,32 @@ fun ArtistDashboardScreen(
             completedCount = uiState.pastBookings.size,
             onProfileClick = onNavigateToProfile,
             onSwitchToUser = { showSwitchDialog = true }
+        )
+
+        // Cover image section
+        CoverImageSection(
+            coverImageUrl = uiState.coverImage,
+            isUploading = uiState.coverImageUploading,
+            error = uiState.coverImageError,
+            onCoverImageClick = { showCoverImageDialog = true },
+            onEditClick = pickCoverImage
+        )
+
+        // Portfolio section
+        PortfolioSection(
+            portfolioImages = uiState.portfolioImages,
+            isLoading = uiState.portfolioLoading,
+            isUploading = uiState.portfolioUploading,
+            error = uiState.portfolioError,
+            onAddClick = pickImage,
+            onImageClick = onNavigateToImageViewer,
+            onRetry = { viewModel.loadPortfolio() }
+        )
+
+        // Starting price card
+        StartingPriceCard(
+            startingPrice = uiState.startingPrice,
+            onEditClick = { showPricingSheet = true }
         )
 
         // Tab bar
@@ -152,6 +256,20 @@ fun ArtistDashboardScreen(
             }
         }
     }
+
+    // Pricing edit bottom sheet
+    if (showPricingSheet) {
+        PricingEditBottomSheet(
+            currentTiers = uiState.pricingTiers,
+            isUpdating = uiState.pricingUpdating,
+            error = uiState.pricingError,
+            onDismiss = { showPricingSheet = false },
+            onUpdate = { tiers ->
+                viewModel.updatePricing(tiers)
+            },
+            onSuccess = { showPricingSheet = false }
+        )
+    }
 }
 
 @Composable
@@ -166,9 +284,9 @@ private fun DashboardHeader(
     val currentHour = Clock.System.now()
         .toLocalDateTime(TimeZone.currentSystemDefault()).hour
     val greeting = when {
-        currentHour < 12 -> "GOOD MORNING"
-        currentHour < 17 -> "GOOD AFTERNOON"
-        else -> "GOOD EVENING"
+        currentHour < 12 -> UiStrings.ArtistDashboard.GOOD_MORNING
+        currentHour < 17 -> UiStrings.ArtistDashboard.GOOD_AFTERNOON
+        else -> UiStrings.ArtistDashboard.GOOD_EVENING
     }
 
     Column(
@@ -196,7 +314,7 @@ private fun DashboardHeader(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = artistName.ifEmpty { "Artist" },
+                    text = artistName.ifEmpty { UiStrings.ArtistDashboard.ARTIST_DEFAULT },
                     style = MaterialTheme.typography.headlineLarge,
                     color = paper,
                     maxLines = 1,
@@ -213,7 +331,7 @@ private fun DashboardHeader(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = paper)
                 ) {
                     Text(
-                        text = "USER VIEW",
+                        text = UiStrings.ArtistDashboard.USER_VIEW,
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -254,19 +372,19 @@ private fun DashboardHeader(
         ) {
             StatTile(
                 count = todayCount,
-                label = "TODAY",
+                label = UiStrings.ArtistDashboard.TODAY,
                 accentColor = primaryColor,
                 modifier = Modifier.weight(1f)
             )
             StatTile(
                 count = upcomingCount,
-                label = "UPCOMING",
+                label = UiStrings.ArtistDashboard.UPCOMING,
                 accentColor = primaryColor,
                 modifier = Modifier.weight(1f)
             )
             StatTile(
                 count = completedCount,
-                label = "COMPLETED",
+                label = UiStrings.ArtistDashboard.COMPLETED,
                 accentColor = green,
                 modifier = Modifier.weight(1f)
             )
@@ -515,7 +633,7 @@ private fun ArtistBookingCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = booking.serviceAddress.ifEmpty { "No address" },
+                            text = booking.serviceAddress.ifEmpty { UiStrings.ArtistDashboard.NO_ADDRESS },
                             style = MaterialTheme.typography.labelMedium,
                             color = ink,
                             maxLines = 1,
@@ -525,7 +643,7 @@ private fun ArtistBookingCard(
                 }
 
                 Text(
-                    text = "₹${booking.price}",
+                    text = UiStrings.Booking.priceFormatted(booking.price),
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
                     color = primaryDark,
                     fontWeight = FontWeight.Bold
@@ -567,7 +685,7 @@ private fun EmptyTabState(tabTitle: String) {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "No ${tabTitle.lowercase()} bookings",
+                text = UiStrings.ArtistDashboard.noBookings(tabTitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = muted
             )
@@ -582,5 +700,600 @@ private fun LoadingState() {
         contentAlignment = Alignment.Center
     ) {
         CircularProgressIndicator(color = primaryColor)
+    }
+}
+
+private const val DASHBOARD_MAX_PORTFOLIO = 6
+
+@Composable
+private fun CoverImageSection(
+    coverImageUrl: String?,
+    isUploading: Boolean,
+    error: String?,
+    onCoverImageClick: () -> Unit,
+    onEditClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        // Section header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = UiStrings.ArtistProfile.COVER_IMAGE,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.5.sp
+                ),
+                color = muted
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            HorizontalDivider(
+                modifier = Modifier.weight(1f),
+                color = line,
+                thickness = 1.dp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        when {
+            isUploading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(paper3),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(
+                            color = primaryColor,
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = UiStrings.ArtistProfile.UPLOADING,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = muted
+                        )
+                    }
+                }
+            }
+            error != null -> {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(onClick = onEditClick) {
+                        Text(UiStrings.ArtistProfile.TRY_AGAIN, color = primaryColor)
+                    }
+                }
+            }
+            coverImageUrl != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClick = onCoverImageClick)
+                ) {
+                    AsyncImage(
+                        model = coverImageUrl,
+                        contentDescription = UiStrings.ArtistProfile.COVER_IMAGE_CONTENT_DESCRIPTION,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+            else -> {
+                // No cover image — show placeholder with add option
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(paper2)
+                        .border(1.dp, line, RoundedCornerShape(12.dp))
+                        .clickable(onClick = onEditClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = UiStrings.ArtistProfile.ADD_COVER_IMAGE_CONTENT_DESCRIPTION,
+                            tint = primaryColor,
+                            modifier = Modifier.size(28.dp)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = UiStrings.ArtistProfile.ADD_COVER_IMAGE,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = muted
+                        )
+                    }
+                }
+            }
+        }
+    }
+    HorizontalDivider(color = line, thickness = 1.dp)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PortfolioSection(
+    portfolioImages: List<String>,
+    isLoading: Boolean,
+    isUploading: Boolean,
+    error: String?,
+    onAddClick: () -> Unit,
+    onImageClick: (String) -> Unit,
+    onRetry: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        // Section header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = UiStrings.ArtistProfile.PORTFOLIO,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.5.sp
+                ),
+                color = muted
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = UiStrings.portfolioCount(portfolioImages.size, DASHBOARD_MAX_PORTFOLIO),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = muted
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            HorizontalDivider(
+                modifier = Modifier.weight(1f),
+                color = line,
+                thickness = 1.dp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(80.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = primaryColor,
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp
+                    )
+                }
+            }
+            error != null -> {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(onClick = onRetry) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = null,
+                            tint = primaryColor,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(UiStrings.ArtistProfile.RETRY, color = primaryColor)
+                    }
+                }
+            }
+            else -> {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // Portfolio image thumbnails
+                    portfolioImages.forEach { imageUrl ->
+                        PortfolioThumbnail(
+                            imageUrl = imageUrl,
+                            onClick = { onImageClick(imageUrl) }
+                        )
+                    }
+
+                    // "+" add button when count < 6
+                    if (portfolioImages.size < DASHBOARD_MAX_PORTFOLIO && !isUploading) {
+                        AddPortfolioButton(onClick = onAddClick)
+                    }
+
+                    // Uploading indicator
+                    if (isUploading) {
+                        Box(
+                            modifier = Modifier
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(paper3),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = primaryColor,
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                    }
+                }
+
+                if (portfolioImages.isEmpty() && !isUploading) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = UiStrings.ArtistProfile.TAP_TO_ADD_PORTFOLIO,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = muted
+                    )
+                }
+            }
+        }
+    }
+    HorizontalDivider(color = line, thickness = 1.dp)
+}
+
+@Composable
+private fun PortfolioThumbnail(
+    imageUrl: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(72.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(paper3)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        AsyncImage(
+            model = imageUrl,
+            contentDescription = UiStrings.ArtistProfile.PORTFOLIO_IMAGE_CONTENT_DESCRIPTION,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@Composable
+private fun AddPortfolioButton(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(72.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(paper2)
+            .border(1.dp, line, RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = UiStrings.ArtistProfile.ADD_PORTFOLIO_IMAGE_CONTENT_DESCRIPTION,
+            tint = primaryColor,
+            modifier = Modifier.size(28.dp)
+        )
+    }
+}
+
+@Composable
+private fun StartingPriceCard(
+    startingPrice: Int,
+    onEditClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        // Section header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = UiStrings.ArtistProfile.STARTING_PRICE,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.5.sp
+                ),
+                color = muted
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            HorizontalDivider(
+                modifier = Modifier.weight(1f),
+                color = line,
+                thickness = 1.dp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Price card with edit icon
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White)
+                .border(1.dp, line, RoundedCornerShape(10.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = if (startingPrice > 0) UiStrings.priceFormatted(startingPrice) else UiStrings.ArtistProfile.NOT_SET,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                    color = if (startingPrice > 0) primaryDark else muted,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = UiStrings.ArtistProfile.STARTING_FROM,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted
+                )
+            }
+
+            IconButton(onClick = onEditClick) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = UiStrings.ArtistProfile.EDIT_PRICING_CONTENT_DESCRIPTION,
+                    tint = primaryColor,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+    HorizontalDivider(color = line, thickness = 1.dp)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PricingEditBottomSheet(
+    currentTiers: Map<String, Int>,
+    isUpdating: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onUpdate: (Map<String, Int>) -> Unit,
+    onSuccess: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+
+    var simplePrice by remember { mutableStateOf(currentTiers["SIMPLE"]?.toString() ?: "") }
+    var midPrice by remember { mutableStateOf(currentTiers["MID"]?.toString() ?: "") }
+    var complexPrice by remember { mutableStateOf(currentTiers["COMPLEX"]?.toString() ?: "") }
+    var bridalPrice by remember { mutableStateOf(currentTiers["BRIDAL"]?.toString() ?: "") }
+
+    var simpleError by remember { mutableStateOf<String?>(null) }
+    var midError by remember { mutableStateOf<String?>(null) }
+    var complexError by remember { mutableStateOf<String?>(null) }
+    var bridalError by remember { mutableStateOf<String?>(null) }
+
+    // Track previous updating state to detect success
+    var wasUpdating by remember { mutableStateOf(false) }
+    LaunchedEffect(isUpdating, error) {
+        if (wasUpdating && !isUpdating && error == null) {
+            // Update succeeded — dismiss
+            onSuccess()
+        }
+        wasUpdating = isUpdating
+    }
+
+    fun validateAndSubmit() {
+        var hasError = false
+
+        // Validate each non-empty field is a positive integer
+        simpleError = if (simplePrice.isNotBlank()) {
+            val value = simplePrice.toIntOrNull()
+            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        midError = if (midPrice.isNotBlank()) {
+            val value = midPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        complexError = if (complexPrice.isNotBlank()) {
+            val value = complexPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        bridalError = if (bridalPrice.isNotBlank()) {
+            val value = bridalPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        if (hasError) return
+
+        // Build tiers map from non-empty fields
+        val tiers = mutableMapOf<String, Int>()
+        simplePrice.toIntOrNull()?.let { tiers["SIMPLE"] = it }
+        midPrice.toIntOrNull()?.let { tiers["MID"] = it }
+        complexPrice.toIntOrNull()?.let { tiers["COMPLEX"] = it }
+        bridalPrice.toIntOrNull()?.let { tiers["BRIDAL"] = it }
+
+        if (tiers.isEmpty()) return
+
+        onUpdate(tiers)
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = paper
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            Text(
+                text = UiStrings.ArtistProfile.EDIT_PRICING,
+                style = MaterialTheme.typography.titleLarge,
+                color = ink,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = UiStrings.ArtistProfile.PRICING_DESCRIPTION,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Simple tier field
+            PricingField(
+                label = "Simple",
+                value = simplePrice,
+                onValueChange = { simplePrice = it; simpleError = null },
+                error = simpleError,
+                enabled = !isUpdating
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Mid tier field
+            PricingField(
+                label = "Mid",
+                value = midPrice,
+                onValueChange = { midPrice = it; midError = null },
+                error = midError,
+                enabled = !isUpdating
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Complex tier field
+            PricingField(
+                label = "Complex",
+                value = complexPrice,
+                onValueChange = { complexPrice = it; complexError = null },
+                error = complexError,
+                enabled = !isUpdating
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Bridal tier field
+            PricingField(
+                label = "Bridal",
+                value = bridalPrice,
+                onValueChange = { bridalPrice = it; bridalError = null },
+                error = bridalError,
+                enabled = !isUpdating
+            )
+
+            // API error display
+            if (error != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Update button
+            Button(
+                onClick = { validateAndSubmit() },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                enabled = !isUpdating,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+            ) {
+                if (isUpdating) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = UiStrings.ArtistProfile.UPDATE,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PricingField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    error: String?,
+    enabled: Boolean
+) {
+    Column {
+        OutlinedTextField(
+            value = value,
+            onValueChange = { newValue ->
+                // Only allow digits
+                onValueChange(newValue.filter { it.isDigit() })
+            },
+            label = { Text(label) },
+            placeholder = { Text("e.g. 500") },
+            isError = error != null,
+            enabled = enabled,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+            prefix = { Text("₹") }
+        )
+        if (error != null) {
+            Text(
+                text = error,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+            )
+        }
     }
 }

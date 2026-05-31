@@ -38,6 +38,7 @@ import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.SearchBar
 import org.occasi.project.presentation.components.TagSidebar
 import org.occasi.project.presentation.favourites.FavouritesViewModel
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.White
 
 /**
@@ -66,7 +67,7 @@ fun InvitationCardsScreen(
         containerColor = White,
         topBar = {
             AppTopBar(
-                title = "Invitation Cards",
+                title = UiStrings.Invitation.TITLE,
                 onBack = { AppNavigator.goBack() }
             )
         }
@@ -80,7 +81,7 @@ fun InvitationCardsScreen(
                         .background(White),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = "Loading cards...", color = onSurfaceVariant)
+                    Text(text = UiStrings.Invitation.LOADING_CARDS, color = onSurfaceVariant)
                 }
             }
 
@@ -104,7 +105,7 @@ fun InvitationCardsScreen(
                         SearchBar(
                             query = state.searchQuery,
                             onQueryChange = { viewModel.onSearchQueryChanged(it) },
-                            placeholder = "Search cards...",
+                            placeholder = UiStrings.Invitation.SEARCH_CARDS,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -127,7 +128,7 @@ fun InvitationCardsScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "No results found",
+                                        text = UiStrings.Invitation.NO_RESULTS_FOUND,
                                         fontSize = 14.sp,
                                         color = onSurfaceVariant
                                     )

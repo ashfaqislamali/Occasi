@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.occasi.project.presentation.strings.UiStrings
 
 /**
  * Returns the color associated with a booking status string.
@@ -36,11 +37,11 @@ fun getStatusColor(status: String): Color = when (status) {
  * Returns a human-readable label for a booking status string.
  */
 private fun getStatusLabel(status: String): String = when (status) {
-    "PENDING" -> "Pending"
-    "CONFIRMED" -> "Confirmed"
-    "IN_PROGRESS" -> "In Progress"
-    "COMPLETED" -> "Completed"
-    "CANCELLED" -> "Cancelled"
+    "PENDING" -> UiStrings.Booking.STATUS_PENDING
+    "CONFIRMED" -> UiStrings.Booking.STATUS_CONFIRMED
+    "IN_PROGRESS" -> UiStrings.Booking.STATUS_IN_PROGRESS
+    "COMPLETED" -> UiStrings.Booking.STATUS_COMPLETED
+    "CANCELLED" -> UiStrings.Booking.STATUS_CANCELLED
     else -> status
 }
 

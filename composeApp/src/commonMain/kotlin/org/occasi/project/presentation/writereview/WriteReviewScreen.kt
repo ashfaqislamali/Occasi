@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.strings.UiStrings
 
 private val primary = Color(0xFF962D37)
 private val background = Color(0xFFFFF8F7)
@@ -62,7 +63,7 @@ fun WriteReviewScreen(viewModel: WriteReviewViewModel) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Write a Review",
+                        text = UiStrings.Review.TITLE,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = primary
@@ -72,7 +73,7 @@ fun WriteReviewScreen(viewModel: WriteReviewViewModel) {
                     IconButton(onClick = { AppNavigator.goBack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = UiStrings.Review.BACK_CONTENT_DESCRIPTION,
                             tint = primary
                         )
                     }
@@ -129,7 +130,7 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Overall Rating *",
+                    text = UiStrings.Review.OVERALL_RATING,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1C1B1F)
@@ -154,7 +155,7 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Category Ratings (Optional)",
+                    text = UiStrings.Review.CATEGORY_RATINGS,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1C1B1F)
@@ -162,22 +163,22 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
                 Spacer(modifier = Modifier.height(12.dp))
 
                 CategoryRatingRow(
-                    label = "Design Accuracy",
+                    label = UiStrings.Review.DESIGN_ACCURACY,
                     rating = state.designAccuracyRating,
                     onRatingChanged = { viewModel.setDesignAccuracyRating(it) }
                 )
                 CategoryRatingRow(
-                    label = "Print Quality",
+                    label = UiStrings.Review.PRINT_QUALITY,
                     rating = state.printQualityRating,
                     onRatingChanged = { viewModel.setPrintQualityRating(it) }
                 )
                 CategoryRatingRow(
-                    label = "Paper Feel",
+                    label = UiStrings.Review.PAPER_FEEL,
                     rating = state.paperFeelRating,
                     onRatingChanged = { viewModel.setPaperFeelRating(it) }
                 )
                 CategoryRatingRow(
-                    label = "Packaging",
+                    label = UiStrings.Review.PACKAGING,
                     rating = state.packagingRating,
                     onRatingChanged = { viewModel.setPackagingRating(it) }
                 )
@@ -188,7 +189,7 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
 
         // Review text
         Text(
-            text = "Written Review (Optional)",
+            text = UiStrings.Review.WRITTEN_REVIEW,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             color = Color(0xFF1C1B1F)
@@ -197,7 +198,7 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
         OutlinedTextField(
             value = state.reviewText,
             onValueChange = { viewModel.setReviewText(it) },
-            label = { Text("Share your experience...") },
+            label = { Text(UiStrings.Review.SHARE_YOUR_EXPERIENCE) },
             minLines = 3,
             maxLines = 6,
             modifier = Modifier.fillMaxWidth()
@@ -217,7 +218,7 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Add Photos (Optional)",
+                    text = UiStrings.Review.ADD_PHOTOS,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1C1B1F),
@@ -226,13 +227,13 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
                 Spacer(modifier = Modifier.height(12.dp))
                 Icon(
                     imageVector = Icons.Default.AddAPhoto,
-                    contentDescription = "Add photos",
+                    contentDescription = UiStrings.Review.ADD_PHOTOS_CONTENT_DESCRIPTION,
                     tint = onSurfaceVariant,
                     modifier = Modifier.size(40.dp)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Photo upload coming soon",
+                    text = UiStrings.Review.PHOTO_UPLOAD_COMING_SOON,
                     fontSize = 12.sp,
                     color = onSurfaceVariant
                 )
@@ -243,7 +244,7 @@ private fun ReviewFormContent(state: WriteReviewUiState, viewModel: WriteReviewV
 
         // Submit button
         PrimaryButton(
-            text = "Submit Review",
+            text = UiStrings.Review.SUBMIT_REVIEW,
             onClick = { viewModel.submitReview() },
             enabled = !state.isSubmitting
         )
@@ -262,7 +263,7 @@ private fun StarRatingSelector(
         for (i in 1..5) {
             Icon(
                 imageVector = if (i <= rating) Icons.Filled.Star else Icons.Outlined.Star,
-                contentDescription = "Star $i",
+                contentDescription = UiStrings.starContentDescription(i),
                 tint = if (i <= rating) goldStar else grayStar,
                 modifier = Modifier
                     .size(starSize.dp)
@@ -309,7 +310,7 @@ private fun LoadingContent() {
             CircularProgressIndicator(color = primary)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Submitting your review...",
+                text = UiStrings.Review.SUBMITTING_REVIEW,
                 fontSize = 14.sp,
                 color = onSurfaceVariant
             )
@@ -329,26 +330,26 @@ private fun SuccessContent() {
         ) {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
-                contentDescription = "Success",
+                contentDescription = UiStrings.Components.SUCCESS_CONTENT_DESCRIPTION,
                 tint = successColor,
                 modifier = Modifier.size(64.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Review Submitted!",
+                text = UiStrings.Review.REVIEW_SUBMITTED,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF1C1B1F)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Thank you for your feedback",
+                text = UiStrings.Review.THANK_YOU_FEEDBACK,
                 fontSize = 14.sp,
                 color = onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(24.dp))
             PrimaryButton(
-                text = "Done",
+                text = UiStrings.Review.DONE,
                 onClick = { AppNavigator.goBack() }
             )
         }

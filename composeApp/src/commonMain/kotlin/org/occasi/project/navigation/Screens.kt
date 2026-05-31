@@ -42,19 +42,6 @@ sealed class Screen {
         val designImageUrl: String,
         val designPrice: Int
     ) : Screen()
-    data class ArtistVerification(
-        val fullName: String,
-        val phone: String,
-        val email: String,
-        val password: String,
-        val portfolioImageUrls: List<String>,
-        val profilePhoto: String? = null,
-        val city: String = "",
-        val pricingSimple: String = "",
-        val pricingMid: String = "",
-        val pricingComplex: String = "",
-        val pricingBridal: String = ""
-    ) : Screen()
     data class CardOrder(
         val cardId: Long,
         val cardName: String,
@@ -67,4 +54,6 @@ sealed class Screen {
     data object CardOrderHistory : Screen()
     data class CardOrderDetail(val orderId: Long) : Screen()
     data object Saved : Screen()
+    data class ImageViewer(val imageUrl: String) : Screen()
+    data object ForgotPassword : Screen()
 }

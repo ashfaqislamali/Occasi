@@ -1,21 +1,13 @@
 package org.occasi.project.data.repository
 
-import io.ktor.client.call.body
-import io.ktor.client.plugins.onUpload
-import io.ktor.client.request.forms.MultiPartFormDataContent
-import io.ktor.client.request.forms.formData
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.http.Headers
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import org.occasi.project.data.constants.AppMessages
 import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.ApiEndpoints
 import org.occasi.project.data.remote.ApiException
-import org.occasi.project.data.remote.BASE_URL
 import org.occasi.project.data.remote.dto.ImageUploadResponseDto
 import org.occasi.project.data.remote.dto.UploadProgress
 import org.occasi.project.domain.repository.ImageUploadRepository
@@ -29,38 +21,30 @@ class ImageUploadRepositoryImpl(
 
     override fun uploadImage(imageBytes: ByteArray, fileName: String): Flow<UploadProgress> = callbackFlow {
         if (!connectivityMonitor.isOnline.value) {
-            trySend(UploadProgress.Failed("No internet connection. Please check your network settings."))
+            trySend(UploadProgress.Failed(AppMessages.Connectivity.NO_INTERNET))
             close()
             awaitClose()
             return@callbackFlow
         }
 
         try {
-            val response = apiClient.client.post("$BASE_URL/api/images/upload") {
-                setBody(MultiPartFormDataContent(
-                    formData {
-                        append("file", imageBytes, Headers.build {
-                            append(HttpHeaders.ContentType, "image/jpeg")
-                            append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
-                        })
-                    }
-                ))
-                onUpload { bytesSentTotal, contentLength ->
+            val body: ImageUploadResponseDto = apiClient.postMultipart(
+                endpoint = ApiEndpoints.Images.UPLOAD,
+                formBuilder = {
+                    append("file", imageBytes, io.ktor.http.Headers.build {
+                        append(io.ktor.http.HttpHeaders.ContentType, "image/jpeg")
+                        append(io.ktor.http.HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
+                    })
+                },
+                onUpload = { bytesSentTotal, contentLength ->
                     val total = contentLength ?: 0L
                     val progress = if (total > 0) {
                         ((bytesSentTotal.toFloat() / total) * 100).toInt()
                     } else 0
                     trySend(UploadProgress.InProgress(progress))
                 }
-            }
-
-            if (response.status == HttpStatusCode.OK) {
-                val body: ImageUploadResponseDto = response.body()
-                trySend(UploadProgress.Completed(body.imageUrl))
-            } else {
-                val errorBody: Map<String, String> = response.body()
-                trySend(UploadProgress.Failed(errorBody["error"] ?: "Upload failed"))
-            }
+            )
+            trySend(UploadProgress.Completed(body.imageUrl))
         } catch (e: ApiException) {
             CrashlyticsReporter.logException(e)
             trySend(UploadProgress.Failed(ErrorMapper.mapCode(e.errorCode)))

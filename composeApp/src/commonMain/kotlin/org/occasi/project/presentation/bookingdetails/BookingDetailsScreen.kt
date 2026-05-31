@@ -46,6 +46,7 @@ import org.occasi.project.common.formatAsPrice
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.White
 
 @Composable
@@ -56,7 +57,7 @@ fun BookingFlowScreen(viewModel: BookingViewModel) {
         containerColor = White,
         topBar = {
             AppTopBar(
-                title = "Booking Details",
+                title = UiStrings.Booking.BOOKING_DETAILS,
                 onBack = {
                     if (uiState.currentStep > 0) {
                         viewModel.previousStep()
@@ -78,7 +79,7 @@ fun BookingFlowScreen(viewModel: BookingViewModel) {
                     )
                 }
                 PrimaryButton(
-                    text = if (uiState.currentStep < 2) "Next" else "Complete Booking",
+                    text = if (uiState.currentStep < 2) UiStrings.Booking.NEXT else UiStrings.Booking.COMPLETE_BOOKING,
                     onClick = {
                         if (uiState.currentStep < 2) {
                             viewModel.nextStep()
@@ -316,7 +317,7 @@ fun InfoCard() {
                 modifier = Modifier.padding(end = 8.dp)
             )
             Text(
-                text = "The time you select is an approximate arrival time. Your Henna artist may arrive a few minutes earlier or later depending on the day's schedule. Thank you for your understanding!",
+                text = UiStrings.Booking.TIME_INFO,
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color(0xFF4A5A6A),
             )
@@ -364,7 +365,7 @@ fun DateTimeStep(
             elevation = CardDefaults.cardElevation(1.dp)
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text("Date of Service", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(UiStrings.Booking.DATE_OF_SERVICE, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(16.dp))
                 Column(Modifier.padding(8.dp)) {
                     Text("${today.month} ${today.year}", fontWeight = FontWeight.Bold)
@@ -489,14 +490,14 @@ fun UserDetailsStep(
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.verticalScroll(rememberScrollState())
     ) {
-        Text("User Details", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(UiStrings.Booking.USER_DETAILS, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
 
         Spacer(Modifier.height(16.dp))
 
         OutlinedTextField(
             value = name,
             onValueChange = onNameChange,
-            label = { Text("Name") },
+            label = { Text(UiStrings.Booking.NAME_LABEL) },
             isError = fieldErrors.containsKey("name"),
             supportingText = if (fieldErrors.containsKey("name")) {
                 { Text(fieldErrors["name"] ?: "", color = MaterialTheme.colorScheme.error) }
@@ -509,7 +510,7 @@ fun UserDetailsStep(
         OutlinedTextField(
             value = phone,
             onValueChange = onPhoneChange,
-            label = { Text("Phone Number") },
+            label = { Text(UiStrings.Booking.PHONE_NUMBER_LABEL) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             isError = fieldErrors.containsKey("phone"),
             supportingText = if (fieldErrors.containsKey("phone")) {
@@ -523,7 +524,7 @@ fun UserDetailsStep(
         OutlinedTextField(
             value = email,
             onValueChange = onEmailChange,
-            label = { Text("Email Address") },
+            label = { Text(UiStrings.Booking.EMAIL_ADDRESS_LABEL) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth()
         )
@@ -533,7 +534,7 @@ fun UserDetailsStep(
         OutlinedTextField(
             value = address,
             onValueChange = onAddressChange,
-            label = { Text("Address") },
+            label = { Text(UiStrings.Booking.ADDRESS_LABEL) },
             isError = fieldErrors.containsKey("address"),
             supportingText = if (fieldErrors.containsKey("address")) {
                 { Text(fieldErrors["address"] ?: "", color = MaterialTheme.colorScheme.error) }
@@ -559,7 +560,7 @@ fun PaymentStep(
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.verticalScroll(rememberScrollState())
     ) {
-        Text("Payment Mode", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(UiStrings.Booking.PAYMENT_MODE, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
 
         Spacer(Modifier.height(16.dp))
 
@@ -568,7 +569,7 @@ fun PaymentStep(
                 selected = paymentMethod == PaymentMethod.ONLINE,
                 onClick = { onPaymentMethodSelected(PaymentMethod.ONLINE) }
             )
-            Text("Pay Online")
+            Text(UiStrings.Booking.PAY_ONLINE)
         }
 
         Spacer(Modifier.height(8.dp))
@@ -578,7 +579,7 @@ fun PaymentStep(
                 selected = paymentMethod == PaymentMethod.PAY_AFTER_SERVICE,
                 onClick = { onPaymentMethodSelected(PaymentMethod.PAY_AFTER_SERVICE) }
             )
-            Text("Pay After Service")
+            Text(UiStrings.Booking.PAY_AFTER_SERVICE)
         }
 
         Spacer(Modifier.height(24.dp))

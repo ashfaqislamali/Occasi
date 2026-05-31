@@ -70,6 +70,7 @@ import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.DetailSectionTitle
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.henna.ViewAllArrow
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
@@ -330,7 +331,7 @@ private fun DesignBookButton(
 ) {
     Column {
         PrimaryButton(
-            text = if (artistsForComplexity.isNotEmpty()) "Book This Design" else "No artists available for this complexity",
+            text = if (artistsForComplexity.isNotEmpty()) UiStrings.Designs.BOOK_THIS_DESIGN else UiStrings.Designs.NO_ARTISTS_FOR_COMPLEXITY,
             onClick = {
                 // Navigate to artist list in selection mode
                 AppNavigator.navigateTo(
@@ -353,7 +354,7 @@ private fun DesignBookButton(
 
 @Composable
 private fun DesignSpecsSection(design: HennaDesign) {
-    DetailSectionTitle("Design Details")
+    DetailSectionTitle(UiStrings.Designs.DESIGN_DETAILS)
     Spacer(modifier = Modifier.height(8.dp))
     DesignSpecItem("Category", design.tags.firstOrNull() ?: "—")
     DesignSpecItem("Complexity", design.complexity.displayName)
@@ -385,9 +386,9 @@ private fun DesignSpecItem(label: String, value: String) {
 
 @Composable
 private fun DesignGallerySection(imageUrl: String) {
-    DetailSectionTitle("Real Images")
+    DetailSectionTitle(UiStrings.Designs.REAL_IMAGES)
     Text(
-        "(Shared by our customers)",
+        UiStrings.Designs.SHARED_BY_CUSTOMERS,
         color = Color.Gray,
         style = MaterialTheme.typography.labelSmall
     )
@@ -454,12 +455,12 @@ private fun DesignGallerySection(imageUrl: String) {
 
 @Composable
 private fun ArtistsForDesignSection(design: HennaDesign, artists: List<ArtistWithPriceDto>) {
-    DetailSectionTitle("Artists Who Create This Design")
+    DetailSectionTitle(UiStrings.Designs.ARTISTS_WHO_CREATE)
     Spacer(modifier = Modifier.height(12.dp))
 
     if (artists.isEmpty()) {
         Text(
-            text = "No artists available for this design",
+            text = UiStrings.Designs.NO_ARTISTS_AVAILABLE,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )
@@ -549,18 +550,18 @@ private fun ArtistsForDesignSection(design: HennaDesign, artists: List<ArtistWit
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        ViewAllArrow("View All Artists", textColor = Color.Black, iconTint = Color.Black)
+        ViewAllArrow(UiStrings.Designs.VIEW_ALL_ARTISTS, textColor = Color.Black, iconTint = Color.Black)
     }
 }
 
 @Composable
 private fun SimilarDesignsSection(designs: List<HennaDesign>) {
-    DetailSectionTitle("Similar Designs")
+    DetailSectionTitle(UiStrings.Designs.SIMILAR_DESIGNS)
     Spacer(modifier = Modifier.height(12.dp))
 
     if (designs.isEmpty()) {
         Text(
-            text = "No similar designs found",
+            text = UiStrings.Designs.NO_SIMILAR_DESIGNS,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )

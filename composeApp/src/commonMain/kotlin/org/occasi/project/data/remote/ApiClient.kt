@@ -10,6 +10,10 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.plugin
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.plugins.onUpload
+import io.ktor.client.request.forms.FormBuilder
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
@@ -271,6 +275,16 @@ class ApiClient(
         return response.body()
     }
 
+    suspend inline fun <reified T, reified R> put(endpoint: String, body: T): R {
+        val response = client.request("$BASE_URL/$endpoint") {
+            method = HttpMethod.Put
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        checkResponse(response)
+        return response.body()
+    }
+
     suspend inline fun <reified T, reified R> patch(endpoint: String, body: T): R {
         val response = client.patch("$BASE_URL/$endpoint") {
             contentType(ContentType.Application.Json)
@@ -287,5 +301,27 @@ class ApiClient(
             setBody(body)
         }
         checkResponse(response)
+    }
+
+    /**
+     * Performs a multipart form POST request. Used for image uploads.
+     *
+     * @param endpoint relative path (e.g., ApiEndpoints.Images.UPLOAD)
+     * @param formBuilder builder lambda for constructing multipart form data
+     * @param onUpload optional progress callback (bytesSentTotal, contentLength)
+     */
+    suspend inline fun <reified R> postMultipart(
+        endpoint: String,
+        noinline formBuilder: FormBuilder.() -> Unit,
+        noinline onUpload: ((bytesSentTotal: Long, contentLength: Long?) -> Unit)? = null
+    ): R {
+        val response = client.post("$BASE_URL/$endpoint") {
+            setBody(MultiPartFormDataContent(formData(formBuilder)))
+            onUpload?.let { callback ->
+                onUpload { sent, total -> callback(sent, total) }
+            }
+        }
+        checkResponse(response)
+        return response.body()
     }
 }

@@ -79,6 +79,7 @@ import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 import org.occasi.project.presentation.profile.ProfilePopup
 import org.occasi.project.presentation.profile.ProfileUiState
 import org.occasi.project.presentation.profile.ProfileViewModel
+import org.occasi.project.presentation.strings.UiStrings
 
 @Composable
 fun HomeScreen(
@@ -149,7 +150,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Occasi",
+                                    text = UiStrings.Home.APP_NAME,
                                     fontSize = 30.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -157,7 +158,7 @@ fun HomeScreen(
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Artful Mehndi & Invitations for Every Occasion",
+                                text = UiStrings.Home.APP_TAGLINE,
                                 fontSize = 14.sp,
                                 color = Color.White.copy(alpha = 0.9f)
                             )
@@ -175,7 +176,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Person,
-                                    contentDescription = "Profile",
+                                    contentDescription = UiStrings.Home.PROFILE_CONTENT_DESCRIPTION,
                                     tint = Color.White
                                 )
                             }
@@ -223,7 +224,7 @@ fun HomeScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Your Location",
+                                    text = UiStrings.Home.YOUR_LOCATION,
                                     fontSize = 12.sp,
                                     color = Color.White.copy(alpha = 0.8f)
                                 )
@@ -276,13 +277,13 @@ fun HomeScreen(
         item {
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Text(
-                    text = "✨ Top Artists",
+                    text = UiStrings.Home.TOP_ARTISTS,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = onBackground
                 )
                 Text(
-                    text = "Verified and highly rated professionals",
+                    text = UiStrings.Home.TOP_ARTISTS_SUBTITLE,
                     fontSize = 14.sp,
                     color = onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
@@ -359,7 +360,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Retry",
+                                text = UiStrings.Home.RETRY,
                                 color = Color.White
                             )
                         }
@@ -397,7 +398,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Browse All Artists",
+                            text = UiStrings.Home.BROWSE_ALL_ARTISTS,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             fontSize = 16.sp
@@ -419,13 +420,13 @@ fun HomeScreen(
         item {
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Text(
-                    text = "🎨 Popular Designs",
+                    text = UiStrings.Home.POPULAR_DESIGNS,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = onBackground
                 )
                 Text(
-                    text = "Browse our curated collection",
+                    text = UiStrings.Home.POPULAR_DESIGNS_SUBTITLE,
                     fontSize = 14.sp,
                     color = onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
@@ -509,7 +510,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Retry",
+                                text = UiStrings.Home.RETRY,
                                 color = Color.White
                             )
                         }
@@ -547,7 +548,7 @@ fun HomeScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Browse All Designs",
+                            text = UiStrings.Home.BROWSE_ALL_DESIGNS,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             fontSize = 16.sp
@@ -569,13 +570,13 @@ fun HomeScreen(
         item {
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Text(
-                    text = "💌 Invitation Cards",
+                    text = UiStrings.Home.INVITATION_CARDS,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = onBackground
                 )
                 Text(
-                    text = "Beautiful cards for every occasion",
+                    text = UiStrings.Home.INVITATION_CARDS_SUBTITLE,
                     fontSize = 14.sp,
                     color = onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
@@ -664,7 +665,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Retry",
+                                text = UiStrings.Home.RETRY,
                                 color = Color.White
                             )
                         }

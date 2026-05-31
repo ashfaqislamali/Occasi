@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.occasi.project.presentation.components.Base64Image
+import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.theme.primary
 
 /**
@@ -64,14 +65,14 @@ fun PortfolioImageGrid(
                 Icon(Icons.Default.Image, contentDescription = null, tint = primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Portfolio Images",
+                    text = UiStrings.Onboarding.PORTFOLIO_IMAGES,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = Color.Black
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Add photos of your past henna work",
+                text = UiStrings.Onboarding.ADD_PHOTOS_HINT,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
@@ -107,14 +108,14 @@ private fun PortfolioImageThumbnail(
         if (imageUri.startsWith("http")) {
             AsyncImage(
                 model = imageUri,
-                contentDescription = "Portfolio image",
+                contentDescription = UiStrings.ArtistProfile.PORTFOLIO_IMAGE_CONTENT_DESCRIPTION,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
         } else {
             Base64Image(
                 base64String = imageUri,
-                contentDescription = "Portfolio image",
+                contentDescription = UiStrings.ArtistProfile.PORTFOLIO_IMAGE_CONTENT_DESCRIPTION,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
@@ -132,7 +133,7 @@ private fun PortfolioImageThumbnail(
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Remove image",
+                contentDescription = UiStrings.Components.REMOVE_IMAGE_CONTENT_DESCRIPTION,
                 tint = Color.White,
                 modifier = Modifier.size(14.dp)
             )
@@ -153,13 +154,13 @@ private fun AddImageButton(onClick: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = "Add image",
+                contentDescription = UiStrings.ArtistProfile.ADD_PORTFOLIO_IMAGE_CONTENT_DESCRIPTION,
                 tint = primary,
                 modifier = Modifier.size(28.dp)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Add",
+                text = UiStrings.Onboarding.ADD,
                 style = MaterialTheme.typography.bodySmall,
                 color = primary,
                 fontWeight = FontWeight.Medium

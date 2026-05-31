@@ -4,19 +4,23 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.occasi.project.data.cache.CacheKeys
 import org.occasi.project.data.cache.CacheTtl
 import org.occasi.project.data.cache.LocalCacheManager
+import org.occasi.project.data.constants.AppMessages
 import org.occasi.project.data.error.ErrorMapper
 import org.occasi.project.data.mapper.toDomain
 import org.occasi.project.data.remote.ApiClient
+import org.occasi.project.data.remote.ApiEndpoints
 import org.occasi.project.data.remote.ApiException
 import org.occasi.project.data.remote.dto.ArtistWithPriceDto
 import org.occasi.project.data.remote.dto.HennaArtistDto
+import org.occasi.project.data.remote.safeApiCall
+import org.occasi.project.data.remote.safeApiFlow
 import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.platform.ConnectivityMonitor
@@ -29,48 +33,25 @@ class HennaArtistRepositoryImpl(
     private val json: Json
 ) : HennaArtistRepository {
 
-    override fun getHennaArtists(): Flow<Result<List<HennaArtist>>> = flow {
-        val cacheEntry = cacheManager.get(CacheKeys.HENNA_ARTISTS_LIST)
-        if (cacheEntry != null) {
-            val cached = json.decodeFromString<List<HennaArtistDto>>(cacheEntry.json_data)
-            emit(Result.success(cached.toDomain()))
-
-            if (!connectivityMonitor.isOnline.value) return@flow
-
-            try {
-                val freshDtos: List<HennaArtistDto>? = apiClient.getWithEtag(
-                    endpoint = "henna-artists",
-                    etag = cacheEntry.etag
+    override fun getHennaArtists(): Flow<Result<List<HennaArtist>>> = safeApiFlow(
+        cacheKey = CacheKeys.HENNA_ARTISTS_LIST,
+        ttlMillis = CacheTtl.LIST_TTL_MS,
+        connectivityMonitor = connectivityMonitor,
+        cacheManager = cacheManager,
+        json = json,
+        deserialize = { jsonStr -> json.decodeFromString<List<HennaArtistDto>>(jsonStr) },
+        serialize = { dtos -> json.encodeToString(dtos) },
+        networkCall = { etag ->
+            if (etag != null) {
+                apiClient.getWithEtag(
+                    endpoint = ApiEndpoints.HennaArtists.BASE,
+                    etag = etag
                 )
-                if (freshDtos != null) {
-                    val freshJson = json.encodeToString(freshDtos)
-                    cacheManager.put(CacheKeys.HENNA_ARTISTS_LIST, freshJson, CacheTtl.LIST_TTL_MS)
-                    emit(Result.success(freshDtos.toDomain()))
-                } else {
-                    cacheManager.resetTtl(CacheKeys.HENNA_ARTISTS_LIST)
-                }
-            } catch (_: Exception) {
-                // Silently swallow — cached data already served
-            }
-        } else {
-            if (!connectivityMonitor.isOnline.value) {
-                emit(Result.failure(Exception("No internet connection. Please check your network settings.")))
-                return@flow
-            }
-            try {
-                val dtos: List<HennaArtistDto> = apiClient.get("henna-artists")
-                val jsonStr = json.encodeToString(dtos)
-                cacheManager.put(CacheKeys.HENNA_ARTISTS_LIST, jsonStr, CacheTtl.LIST_TTL_MS)
-                emit(Result.success(dtos.toDomain()))
-            } catch (e: ApiException) {
-                CrashlyticsReporter.logException(e)
-                emit(Result.failure(Exception(ErrorMapper.mapCode(e.errorCode))))
-            } catch (e: Exception) {
-                CrashlyticsReporter.logException(e)
-                emit(Result.failure(Exception(ErrorMapper.mapException(e))))
+            } else {
+                apiClient.get(ApiEndpoints.HennaArtists.BASE)
             }
         }
-    }
+    ).map { result -> result.map { dtos -> dtos.toDomain() } }
 
     override suspend fun getHennaArtistById(id: Long): Result<HennaArtist> {
         val cacheKey = CacheKeys.hennaArtistDetail(id)
@@ -88,7 +69,7 @@ class HennaArtistRepositoryImpl(
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val freshDto: HennaArtistDto? = apiClient.getWithEtag(
-                        endpoint = "henna-artists/$id",
+                        endpoint = ApiEndpoints.HennaArtists.byId(id),
                         etag = cacheEntry.etag
                     )
                     if (freshDto != null) {
@@ -107,11 +88,11 @@ class HennaArtistRepositoryImpl(
 
         // Cache miss
         if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+            return Result.failure(Exception(AppMessages.Connectivity.NO_INTERNET))
         }
 
         return try {
-            val dto: HennaArtistDto = apiClient.get("henna-artists/$id")
+            val dto: HennaArtistDto = apiClient.get(ApiEndpoints.HennaArtists.byId(id))
             val jsonStr = json.encodeToString(dto)
             cacheManager.put(cacheKey, jsonStr, CacheTtl.DETAIL_TTL_MS)
             Result.success(dto.toDomain())
@@ -124,21 +105,9 @@ class HennaArtistRepositoryImpl(
         }
     }
 
-    override suspend fun getArtistsByComplexity(complexity: String): Result<List<ArtistWithPriceDto>> {
-        if (!connectivityMonitor.isOnline.value) {
-            return Result.failure(Exception("No internet connection. Please check your network settings."))
+    override suspend fun getArtistsByComplexity(complexity: String): Result<List<ArtistWithPriceDto>> =
+        safeApiCall(connectivityMonitor) {
+            val dtos: List<ArtistWithPriceDto> = apiClient.get(ApiEndpoints.HennaArtists.byComplexity(complexity))
+            dtos.sortedBy { it.priceForComplexity }
         }
-
-        return try {
-            val dtos: List<ArtistWithPriceDto> = apiClient.get("henna-artists?complexity=$complexity")
-            val sorted = dtos.sortedBy { it.priceForComplexity }
-            Result.success(sorted)
-        } catch (e: ApiException) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapCode(e.errorCode)))
-        } catch (e: Exception) {
-            CrashlyticsReporter.logException(e)
-            Result.failure(Exception(ErrorMapper.mapException(e)))
-        }
-    }
 }
