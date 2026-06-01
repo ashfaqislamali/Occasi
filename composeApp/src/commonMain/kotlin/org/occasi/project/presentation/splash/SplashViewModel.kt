@@ -36,15 +36,14 @@ class SplashViewModel(
         viewModelScope.launch {
             // 1. Check artist session first (artist takes priority)
             if (artistTokenStore.hasTokens()) {
-                if (artistTokenStore.getAccessToken() != null) {
-                    _uiState.value = SplashUiState.NavigateToArtistDashboard
-                    return@launch
-                }
-                // Access token expired but refresh token may exist — attempt refresh
+                // Always try to refresh to validate the session is still valid
                 val refreshResult = artistAuthRepository.refreshToken()
                 if (refreshResult.isSuccess) {
                     _uiState.value = SplashUiState.NavigateToArtistDashboard
                     return@launch
+                } else {
+                    // Refresh failed — token invalid or artist deleted
+                    artistTokenStore.clearTokens()
                 }
             }
             // 2. Check customer session (existing logic)
