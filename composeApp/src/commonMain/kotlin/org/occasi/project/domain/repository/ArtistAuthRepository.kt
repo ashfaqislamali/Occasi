@@ -15,6 +15,7 @@ interface ArtistAuthRepository {
     suspend fun updateCoverImage(coverImageUrl: String): Result<Unit>
     suspend fun forgotPassword(email: String): Result<Unit>
     suspend fun resetPassword(email: String, otp: String, newPassword: String): Result<Unit>
+    suspend fun submitKyc(idFrontUrl: String, idBackUrl: String): Result<Unit>
     suspend fun refreshToken(): Result<String>
     suspend fun logout(): Result<Unit>
     fun isLoggedIn(): Boolean

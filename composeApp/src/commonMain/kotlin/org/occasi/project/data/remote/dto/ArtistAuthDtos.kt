@@ -39,6 +39,12 @@ data class ResetPasswordRequestDto(
 )
 
 @Serializable
+data class SubmitKycRequestDto(
+    val idFrontUrl: String,
+    val idBackUrl: String
+)
+
+@Serializable
 data class SendEmailOtpRequestDto(val email: String)
 
 @Serializable

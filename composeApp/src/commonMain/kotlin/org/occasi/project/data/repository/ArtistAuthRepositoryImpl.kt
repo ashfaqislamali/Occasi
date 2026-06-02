@@ -18,6 +18,7 @@ import org.occasi.project.data.remote.dto.MessageResponseDto
 import org.occasi.project.data.remote.dto.ResetPasswordRequestDto
 import org.occasi.project.data.remote.dto.SendEmailOtpRequestDto
 import org.occasi.project.data.remote.dto.SendPhoneOtpRequestDto
+import org.occasi.project.data.remote.dto.SubmitKycRequestDto
 import org.occasi.project.data.remote.dto.TokenResponseDto
 import org.occasi.project.data.remote.dto.UpdateCoverImageRequestDto
 import org.occasi.project.data.remote.dto.UpdatePricingRequestDto
@@ -131,6 +132,15 @@ class ArtistAuthRepositoryImpl(
             apiClient.post<ResetPasswordRequestDto, MessageResponseDto>(
                 ApiEndpoints.ArtistAuth.RESET_PASSWORD,
                 ResetPasswordRequestDto(email = email, otp = otp, newPassword = newPassword)
+            )
+            Unit
+        }
+
+    override suspend fun submitKyc(idFrontUrl: String, idBackUrl: String): Result<Unit> =
+        safeApiCall(connectivityMonitor) {
+            apiClient.post<SubmitKycRequestDto, MessageResponseDto>(
+                "artist-auth/kyc",
+                SubmitKycRequestDto(idFrontUrl = idFrontUrl, idBackUrl = idBackUrl)
             )
             Unit
         }

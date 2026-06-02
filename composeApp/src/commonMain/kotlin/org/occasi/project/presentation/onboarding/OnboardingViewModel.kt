@@ -82,6 +82,12 @@ class OnboardingViewModel(
             is OnboardingEvent.RemovePortfolioImage -> {
                 _state.update { it.copy(portfolioImages = it.portfolioImages - event.imageUri) }
             }
+            is OnboardingEvent.UpdateIdFront -> {
+                _state.update { it.copy(idFrontImage = event.image) }
+            }
+            is OnboardingEvent.UpdateIdBack -> {
+                _state.update { it.copy(idBackImage = event.image) }
+            }
             is OnboardingEvent.Continue -> {
                 // No-op in the new 3-step flow; step navigation is explicit
             }
@@ -139,6 +145,11 @@ class OnboardingViewModel(
 
         if (currentState.portfolioImages.isEmpty()) {
             _state.update { it.copy(error = "Please add at least one portfolio image") }
+            return false
+        }
+
+        if (currentState.idFrontImage == null || currentState.idBackImage == null) {
+            _state.update { it.copy(error = "Please upload both sides of your ID for verification") }
             return false
         }
 
@@ -450,7 +461,36 @@ class OnboardingViewModel(
                 }
             }
 
-            // Phase 4: Complete — navigate to dashboard
+            // Phase 4: Upload KYC documents
+            if (currentState.idFrontImage != null && currentState.idBackImage != null) {
+                val idFrontBytes = try { Base64.decode(currentState.idFrontImage) } catch (_: Exception) { null }
+                val idBackBytes = try { Base64.decode(currentState.idBackImage) } catch (_: Exception) { null }
+
+                if (idFrontBytes != null && idBackBytes != null) {
+                    val compressedFront = compressor.compress(idFrontBytes)
+                    val compressedBack = compressor.compress(idBackBytes)
+
+                    if (compressedFront != null && compressedBack != null) {
+                        var frontUrl: String? = null
+                        var backUrl: String? = null
+
+                        uploadRepo.uploadImage(compressedFront, "kyc_front.jpg")
+                            .collect { progress ->
+                                if (progress is UploadProgress.Completed) frontUrl = progress.imageUrl
+                            }
+                        uploadRepo.uploadImage(compressedBack, "kyc_back.jpg")
+                            .collect { progress ->
+                                if (progress is UploadProgress.Completed) backUrl = progress.imageUrl
+                            }
+
+                        if (frontUrl != null && backUrl != null) {
+                            repo.submitKyc(frontUrl!!, backUrl!!)
+                        }
+                    }
+                }
+            }
+
+            // Phase 5: Complete — navigate to dashboard
             _state.update { it.copy(registrationPhase = RegistrationPhase.COMPLETE, isLoading = false) }
             AppNavigator.navigateTo(Screen.ArtistDashboard)
         }

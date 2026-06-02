@@ -50,7 +50,11 @@ data class OnboardingState(
     val uploadStates: List<ImageUploadState> = emptyList(),
     val isUploading: Boolean = false,
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+
+    // KYC ID images
+    val idFrontImage: String? = null,
+    val idBackImage: String? = null
 ) {
     /**
      * Form is valid when all required fields (name, phone, email) pass validation
@@ -87,5 +91,7 @@ sealed interface OnboardingEvent {
     data class UpdatePricingBridal(val price: String) : OnboardingEvent
     data class AddPortfolioImage(val imageUri: String) : OnboardingEvent
     data class RemovePortfolioImage(val imageUri: String) : OnboardingEvent
+    data class UpdateIdFront(val image: String) : OnboardingEvent
+    data class UpdateIdBack(val image: String) : OnboardingEvent
     data object Continue : OnboardingEvent
 }
