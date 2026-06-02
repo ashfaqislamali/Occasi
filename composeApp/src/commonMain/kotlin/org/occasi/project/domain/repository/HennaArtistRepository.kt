@@ -5,7 +5,8 @@ import org.occasi.project.data.remote.dto.ArtistWithPriceDto
 import org.occasi.project.domain.model.HennaArtist
 
 interface HennaArtistRepository {
-    fun getHennaArtists(): Flow<Result<List<HennaArtist>>>
+    fun getHennaArtists(city: String? = null): Flow<Result<List<HennaArtist>>>
     suspend fun getHennaArtistById(id: Long): Result<HennaArtist>
     suspend fun getArtistsByComplexity(complexity: String): Result<List<ArtistWithPriceDto>>
+    suspend fun getAvailableCities(): Result<List<String>>
 }

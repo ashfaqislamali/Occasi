@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import org.occasi.project.presentation.components.PrimaryButton
+import org.occasi.project.presentation.components.SearchableCityDropdown
 import org.occasi.project.presentation.components.ValidatedTextField
 import org.occasi.project.presentation.onboarding.components.CustomTextField
 import org.occasi.project.presentation.onboarding.components.StepProgressIndicator
@@ -130,7 +131,7 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                     }
                 }
 
-                // City (Optional)
+                // City (Required)
                 item {
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(
@@ -140,11 +141,10 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                         color = Color.Black
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    ValidatedTextField(
-                        value = state.city,
-                        onValueChange = { viewModel.onEvent(OnboardingEvent.UpdateCity(it)) },
+                    SearchableCityDropdown(
+                        selectedCity = state.city,
+                        onCitySelected = { viewModel.onEvent(OnboardingEvent.UpdateCity(it)) },
                         label = UiStrings.Onboarding.CITY_LABEL,
-                        keyboardType = KeyboardType.Text,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

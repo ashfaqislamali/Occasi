@@ -7,7 +7,7 @@ import org.occasi.project.domain.repository.HennaArtistRepository
 class GetHennaArtistsUseCase(
     private val repository: HennaArtistRepository
 ) {
-    operator fun invoke(): Flow<Result<List<HennaArtist>>> {
-        return repository.getHennaArtists()
+    operator fun invoke(city: String? = null): Flow<Result<List<HennaArtist>>> {
+        return repository.getHennaArtists(city)
     }
 }

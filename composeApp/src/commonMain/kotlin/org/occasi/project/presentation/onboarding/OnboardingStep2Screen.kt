@@ -66,6 +66,12 @@ fun OnboardingStep2Screen(viewModel: OnboardingViewModel) {
         }
     })
 
+    val pickCoverImage = rememberImagePicker(onImagePicked = { base64: String? ->
+        if (base64 != null) {
+            viewModel.onEvent(OnboardingEvent.UpdateProfilePhoto(base64))
+        }
+    })
+
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Header
@@ -84,7 +90,80 @@ fun OnboardingStep2Screen(viewModel: OnboardingViewModel) {
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Image counter
+                // Cover Image section
+                Text(
+                    text = "Cover Image *",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Black
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "This will be displayed on your profile card",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if (state.profilePhoto != null) {
+                    // Show cover image preview with change option
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(160.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    ) {
+                        Base64Image(
+                            base64String = state.profilePhoto!!,
+                            contentDescription = "Cover image preview",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                        // Change button overlay
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(8.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color.Black.copy(alpha = 0.6f))
+                                .clickable(onClick = pickCoverImage)
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Change",
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                } else {
+                    // Picker button for cover image
+                    OutlinedButton(
+                        onClick = pickCoverImage,
+                        modifier = Modifier.fillMaxWidth().height(120.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = primary)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Default.Image,
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Select Cover Image",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Portfolio image counter
                 Text(
                     text = UiStrings.Onboarding.imageCount(imageCount, MAX_PORTFOLIO_IMAGES),
                     style = MaterialTheme.typography.titleMedium,

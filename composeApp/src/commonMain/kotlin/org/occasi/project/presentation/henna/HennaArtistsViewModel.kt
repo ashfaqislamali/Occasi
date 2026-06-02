@@ -10,12 +10,14 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.occasi.project.domain.model.HennaArtist
+import org.occasi.project.domain.repository.HennaArtistRepository
 import org.occasi.project.domain.usecase.GetHennaArtistsUseCase
 import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.platform.CrashlyticsReporter
 
 class HennaArtistsViewModel(
     private val getHennaArtistsUseCase: GetHennaArtistsUseCase,
+    private val hennaArtistRepository: HennaArtistRepository,
     private val connectivityMonitor: ConnectivityMonitor
 ) : ViewModel() {
 
@@ -23,6 +25,7 @@ class HennaArtistsViewModel(
     val uiState: StateFlow<HennaArtistsUiState> = _uiState.asStateFlow()
 
     private var cachedArtists: List<HennaArtist> = emptyList()
+    private var currentCity: String? = null
 
     init {
         loadArtists()
@@ -41,13 +44,23 @@ class HennaArtistsViewModel(
         }
     }
 
+    /**
+     * Sets the city filter and reloads artists.
+     */
+    fun selectCity(city: String?) {
+        if (city == currentCity) return
+        currentCity = city
+        cachedArtists = emptyList()
+        loadArtists()
+    }
+
     fun loadArtists() {
         viewModelScope.launch {
             if (cachedArtists.isEmpty()) {
                 _uiState.value = HennaArtistsUiState.Loading
             }
 
-            getHennaArtistsUseCase().collect { result ->
+            getHennaArtistsUseCase(currentCity).collect { result ->
                 result
                     .onSuccess { artists ->
                         cachedArtists = artists
@@ -65,5 +78,14 @@ class HennaArtistsViewModel(
 
     fun retry() {
         loadArtists()
+    }
+
+    /**
+     * Fetches available cities from the backend (cities with registered artists).
+     * Returns the list directly for the HomeScreen to populate the dropdown.
+     */
+    suspend fun loadAvailableCities(): List<String> {
+        val result = hennaArtistRepository.getAvailableCities()
+        return result.getOrDefault(emptyList())
     }
 }

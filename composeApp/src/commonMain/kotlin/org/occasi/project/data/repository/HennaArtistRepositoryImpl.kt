@@ -33,8 +33,8 @@ class HennaArtistRepositoryImpl(
     private val json: Json
 ) : HennaArtistRepository {
 
-    override fun getHennaArtists(): Flow<Result<List<HennaArtist>>> = safeApiFlow(
-        cacheKey = CacheKeys.HENNA_ARTISTS_LIST,
+    override fun getHennaArtists(city: String?): Flow<Result<List<HennaArtist>>> = safeApiFlow(
+        cacheKey = if (city != null) "${CacheKeys.HENNA_ARTISTS_LIST}_$city" else CacheKeys.HENNA_ARTISTS_LIST,
         ttlMillis = CacheTtl.LIST_TTL_MS,
         connectivityMonitor = connectivityMonitor,
         cacheManager = cacheManager,
@@ -42,13 +42,11 @@ class HennaArtistRepositoryImpl(
         deserialize = { jsonStr -> json.decodeFromString<List<HennaArtistDto>>(jsonStr) },
         serialize = { dtos -> json.encodeToString(dtos) },
         networkCall = { etag ->
+            val endpoint = if (city != null) ApiEndpoints.HennaArtists.byCity(city) else ApiEndpoints.HennaArtists.BASE
             if (etag != null) {
-                apiClient.getWithEtag(
-                    endpoint = ApiEndpoints.HennaArtists.BASE,
-                    etag = etag
-                )
+                apiClient.getWithEtag(endpoint = endpoint, etag = etag)
             } else {
-                apiClient.get(ApiEndpoints.HennaArtists.BASE)
+                apiClient.get(endpoint)
             }
         }
     ).map { result -> result.map { dtos -> dtos.toDomain() } }
@@ -109,5 +107,10 @@ class HennaArtistRepositoryImpl(
         safeApiCall(connectivityMonitor) {
             val dtos: List<ArtistWithPriceDto> = apiClient.get(ApiEndpoints.HennaArtists.byComplexity(complexity))
             dtos.sortedBy { it.priceForComplexity }
+        }
+
+    override suspend fun getAvailableCities(): Result<List<String>> =
+        safeApiCall(connectivityMonitor) {
+            apiClient.get<List<String>>(ApiEndpoints.Cities.AVAILABLE)
         }
 }

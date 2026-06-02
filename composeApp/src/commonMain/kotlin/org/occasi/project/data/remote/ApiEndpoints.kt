@@ -54,7 +54,12 @@ object ApiEndpoints {
     object HennaArtists {
         const val BASE = "henna-artists"
         fun byId(id: Long) = "henna-artists/$id"
+        fun byCity(city: String) = "henna-artists?city=$city"
         fun byComplexity(complexity: String) = "henna-artists?complexity=$complexity"
+    }
+
+    object Cities {
+        const val AVAILABLE = "cities/available"
     }
 
     object HennaDesigns {

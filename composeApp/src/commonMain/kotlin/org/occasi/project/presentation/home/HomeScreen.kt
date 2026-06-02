@@ -45,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -108,8 +109,20 @@ fun HomeScreen(
     val surfaceVariant = Color(0xFFF4DDDD)
     val onSurfaceVariant = Color(0xFF524343)
 
-    var selectedCity by remember { mutableStateOf("Delhi") }
-    val cities = listOf("Delhi", "Mumbai", "Bangalore", "Jaipur", "Hyderabad", "Pune", "Chennai", "Kolkata")
+    var selectedCity by remember { mutableStateOf("") }
+    var availableCities by remember { mutableStateOf<List<String>>(emptyList()) }
+
+    // Fetch available cities on first load
+    LaunchedEffect(Unit) {
+        val result = artistsViewModel.loadAvailableCities()
+        if (result.isNotEmpty()) {
+            availableCities = result
+            if (selectedCity.isEmpty()) {
+                selectedCity = result.first()
+                artistsViewModel.selectCity(result.first())
+            }
+        }
+    }
 
     var likedInvitations by remember { mutableStateOf(setOf<Long>()) }
 
@@ -253,11 +266,12 @@ fun HomeScreen(
                                         expanded = expanded,
                                         onDismissRequest = { expanded = false }
                                     ) {
-                                        cities.forEach { city ->
+                                        availableCities.forEach { city ->
                                             DropdownMenuItem(
                                                 text = { Text(city) },
                                                 onClick = {
                                                     selectedCity = city
+                                                    artistsViewModel.selectCity(city)
                                                     expanded = false
                                                 }
                                             )

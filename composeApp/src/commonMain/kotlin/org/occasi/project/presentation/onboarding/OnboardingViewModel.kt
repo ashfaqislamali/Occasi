@@ -104,6 +104,11 @@ class OnboardingViewModel(
             return false
         }
 
+        if (currentState.city.isBlank()) {
+            _state.update { it.copy(error = "Please select your city") }
+            return false
+        }
+
         if (!validatePassword()) {
             return false
         }
@@ -121,11 +126,16 @@ class OnboardingViewModel(
     }
 
     /**
-     * Validates at least 1 image is selected and moves to step 3.
+     * Validates at least 1 image is selected and cover image is set, then moves to step 3.
      * Returns true if navigation succeeded.
      */
     fun proceedToStep3(): Boolean {
         val currentState = _state.value
+
+        if (currentState.profilePhoto == null) {
+            _state.update { it.copy(error = "Please add a cover image") }
+            return false
+        }
 
         if (currentState.portfolioImages.isEmpty()) {
             _state.update { it.copy(error = "Please add at least one portfolio image") }
@@ -269,7 +279,6 @@ class OnboardingViewModel(
                 mobileNumber = currentState.phoneNumber,
                 password = currentState.password,
                 cityName = currentState.city.ifBlank { null },
-                coverImage = currentState.profilePhoto,
                 pricingTiers = pricingTiers
             )
 
@@ -285,7 +294,72 @@ class OnboardingViewModel(
                 return@launch
             }
 
-            // Phase 2: Upload portfolio images
+            // Phase 2: Upload cover image
+            if (currentState.profilePhoto != null) {
+                _state.update { it.copy(registrationPhase = RegistrationPhase.UPLOADING_PORTFOLIO) }
+
+                val coverBytes = try {
+                    Base64.decode(currentState.profilePhoto)
+                } catch (_: Exception) {
+                    _state.update {
+                        it.copy(
+                            registrationPhase = RegistrationPhase.IDLE,
+                            isLoading = false,
+                            error = "Failed to read cover image"
+                        )
+                    }
+                    return@launch
+                }
+
+                val compressedCover = compressor.compress(coverBytes)
+                if (compressedCover == null) {
+                    _state.update {
+                        it.copy(
+                            registrationPhase = RegistrationPhase.IDLE,
+                            isLoading = false,
+                            error = "Cover image: unsupported format"
+                        )
+                    }
+                    return@launch
+                }
+
+                var coverUrl: String? = null
+                var coverUploadFailed = false
+                uploadRepo.uploadImage(compressedCover, "cover_image.jpg")
+                    .collect { progress ->
+                        when (progress) {
+                            is UploadProgress.Completed -> { coverUrl = progress.imageUrl }
+                            is UploadProgress.Failed -> { coverUploadFailed = true }
+                            is UploadProgress.InProgress -> { /* no-op */ }
+                        }
+                    }
+
+                if (coverUploadFailed || coverUrl == null) {
+                    _state.update {
+                        it.copy(
+                            registrationPhase = RegistrationPhase.IDLE,
+                            isLoading = false,
+                            error = "Failed to upload cover image"
+                        )
+                    }
+                    return@launch
+                }
+
+                // Associate cover image with artist profile
+                val coverResult = repo.updateCoverImage(coverUrl!!)
+                if (coverResult.isFailure) {
+                    _state.update {
+                        it.copy(
+                            registrationPhase = RegistrationPhase.IDLE,
+                            isLoading = false,
+                            error = "Failed to save cover image"
+                        )
+                    }
+                    return@launch
+                }
+            }
+
+            // Phase 3: Upload portfolio images
             if (currentState.portfolioImages.isNotEmpty()) {
                 _state.update { it.copy(registrationPhase = RegistrationPhase.UPLOADING_PORTFOLIO) }
 
