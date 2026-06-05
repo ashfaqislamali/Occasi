@@ -34,6 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import org.occasi.project.platform.rememberImagePicker
+import org.occasi.project.presentation.components.Base64Image
 import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.onboarding.components.CustomTextField
 import org.occasi.project.presentation.onboarding.components.StepProgressIndicator
@@ -212,14 +219,122 @@ fun OnboardingStep3Screen(viewModel: OnboardingViewModel) {
                     Spacer(modifier = Modifier.height(24.dp))
                 }
 
-                // --- Register Button (shown after both verified) ---
+                // --- ID Verification & Register Button (shown after both verified) ---
                 if (state.emailVerified && state.phoneVerified) {
+                    val pickIdFront = rememberImagePicker(onImagePicked = { base64: String? ->
+                        if (base64 != null) {
+                            viewModel.onEvent(OnboardingEvent.UpdateIdFront(base64))
+                        }
+                    })
+
+                    val pickIdBack = rememberImagePicker(onImagePicked = { base64: String? ->
+                        if (base64 != null) {
+                            viewModel.onEvent(OnboardingEvent.UpdateIdBack(base64))
+                        }
+                    })
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Text(
+                        text = "ID Verification *",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Upload front and back of your government ID",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Front
+                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (state.idFrontImage != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(100.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                ) {
+                                    Base64Image(
+                                        base64String = state.idFrontImage!!,
+                                        contentDescription = "ID Front",
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("Front ✓", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50))
+                            } else {
+                                OutlinedButton(
+                                    onClick = pickIdFront,
+                                    modifier = Modifier.fillMaxWidth().height(100.dp),
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = primary)
+                                ) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(
+                                            imageVector = Icons.Default.Add,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Text("Front", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
+                            }
+                        }
+
+                        // Back
+                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (state.idBackImage != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(100.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                ) {
+                                    Base64Image(
+                                        base64String = state.idBackImage!!,
+                                        contentDescription = "ID Back",
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("Back ✓", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50))
+                            } else {
+                                OutlinedButton(
+                                    onClick = pickIdBack,
+                                    modifier = Modifier.fillMaxWidth().height(100.dp),
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = primary)
+                                ) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(
+                                            imageVector = Icons.Default.Add,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Text("Back", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
                     if (state.registrationPhase == RegistrationPhase.IDLE) {
                         PrimaryButton(
                             text = UiStrings.Verification.REGISTER,
                             onClick = { viewModel.register() },
                             modifier = Modifier.fillMaxWidth().height(50.dp),
-                            enabled = !state.isLoading,
+                            enabled = !state.isLoading && state.idFrontImage != null && state.idBackImage != null,
                             colors = ButtonDefaults.buttonColors(containerColor = primary)
                         )
                     }

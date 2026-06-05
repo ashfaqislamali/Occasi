@@ -148,11 +148,6 @@ class OnboardingViewModel(
             return false
         }
 
-        if (currentState.idFrontImage == null || currentState.idBackImage == null) {
-            _state.update { it.copy(error = "Please upload both sides of your ID for verification") }
-            return false
-        }
-
         _state.update { it.copy(error = null, currentStep = 3) }
         return true
     }
@@ -277,6 +272,11 @@ class OnboardingViewModel(
 
         // Prevent duplicate submissions
         if (currentState.registrationPhase != RegistrationPhase.IDLE) return
+
+        if (currentState.idFrontImage == null || currentState.idBackImage == null) {
+            _state.update { it.copy(error = "Please upload both sides of your ID for verification") }
+            return
+        }
 
         viewModelScope.launch {
             // Phase 1: Register
