@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import org.occasi.project.presentation.components.SmartImage
+import org.occasi.project.presentation.components.ArtistCoverImage
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
@@ -169,32 +170,21 @@ private fun ArtistDetailContent(
     val maxImageHeight = 300.dp
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (artist.coverImage.isNotBlank()) {
-            SmartImage(
-                data = artist.coverImage,
-                contentDescription = "${artist.name} cover",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(maxImageHeight)
-                    .align(Alignment.TopCenter)
-                    .zIndex(0f)
-                    .clickable {
+        ArtistCoverImage(
+            coverImage = artist.coverImage,
+            contentDescription = "${artist.name} cover",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(maxImageHeight)
+                .align(Alignment.TopCenter)
+                .zIndex(0f)
+                .clickable {
+                    if (artist.coverImage.isNotBlank()) {
                         AppNavigator.navigateTo(Screen.ImageViewer(artist.coverImage))
                     }
-            )
-        } else {
-            Image(
-                painter = painterResource(Res.drawable.mehndi_designer_banner),
-                contentDescription = "Artist cover",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(maxImageHeight)
-                    .align(Alignment.TopCenter)
-                    .zIndex(0f)
-            )
-        }
+                }
+        )
 
         LazyColumn(
             state = scrollState,
@@ -600,20 +590,12 @@ fun SimilarArtistsSection(similarArtists: List<HennaArtist>) {
                                 .background(Color(0xFFE0E0E0)),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (artist.coverImage.isNotBlank()) {
-                                SmartImage(
-                                    data = artist.coverImage,
-                                    contentDescription = artist.name,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Text(
-                                    text = artist.name.take(1).uppercase(),
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = Color(0xFF962D37)
-                                )
-                            }
+                            ArtistCoverImage(
+                                coverImage = artist.coverImage,
+                                contentDescription = artist.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
                         }
                         Spacer(8)
                         Text(

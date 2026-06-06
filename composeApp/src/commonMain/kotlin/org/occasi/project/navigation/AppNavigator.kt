@@ -35,4 +35,10 @@ object AppNavigator {
         isNavigatingBack = false
         currentScreen = Screen.Splash
     }
+
+    fun resetTo(screen: Screen) {
+        screenStack.clear()
+        isNavigatingBack = false
+        currentScreen = screen
+    }
 }

@@ -301,8 +301,8 @@ class ProfileViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLogoutLoading = true)
             logoutUseCase()
-                .onSuccess { AppNavigator.navigateTo(Screen.Auth) }
-                .onFailure { _uiState.value = _uiState.value.copy(isLogoutLoading = false) }
+            _uiState.value = _uiState.value.copy(isLogoutLoading = false)
+            AppNavigator.resetTo(Screen.Auth)
         }
     }
 }

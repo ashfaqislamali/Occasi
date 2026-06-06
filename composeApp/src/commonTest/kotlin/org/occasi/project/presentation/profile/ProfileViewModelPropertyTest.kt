@@ -122,17 +122,9 @@ class ProfileViewModelPropertyTest {
         // Step 1: set loading
         val loadingState = currentState.copy(isLogoutLoading = true)
 
-        return logoutResult.fold(
-            onSuccess = {
-                // Step 3: navigate to Auth
-                AppNavigator.navigateTo(Screen.Auth)
-                loadingState to AppNavigator.currentScreen
-            },
-            onFailure = {
-                // Step 4: reset loading
-                loadingState.copy(isLogoutLoading = false) to AppNavigator.currentScreen
-            }
-        )
+        // Step 2: Always reset and navigate to Auth
+        AppNavigator.resetTo(Screen.Auth)
+        return loadingState.copy(isLogoutLoading = false) to AppNavigator.currentScreen
     }
 
     // -----------------------------------------------------------------------
@@ -251,7 +243,7 @@ class ProfileViewModelPropertyTest {
     }
 
     @Test
-    fun `property 4 - failed logout remains on current screen`() {
+    fun `property 4 - failed logout navigates to Auth and clears backstack`() {
         repeat(iterations) { iteration ->
             AppNavigator.reset()
             val startScreen = randomNonAuthScreen()
@@ -270,10 +262,9 @@ class ProfileViewModelPropertyTest {
 
             val (resultState, screen) = simulateLogout(currentState, Result.failure(error))
 
-            assertEquals(
-                startScreen,
-                screen,
-                "Iteration $iteration: After failed logout, currentScreen should remain $startScreen, got $screen"
+            assertTrue(
+                screen is Screen.Auth,
+                "Iteration $iteration: After failed logout, currentScreen should be Screen.Auth, got $screen"
             )
             assertFalse(
                 resultState.isLogoutLoading,
@@ -329,22 +320,14 @@ class ProfileViewModelPropertyTest {
 
             val (resultState, screen) = simulateLogout(currentState, logoutResult)
 
-            if (succeeds) {
-                assertTrue(
-                    screen is Screen.Auth,
-                    "Iteration $iteration: Successful logout should navigate to Auth, got $screen"
-                )
-            } else {
-                assertEquals(
-                    startScreen,
-                    screen,
-                    "Iteration $iteration: Failed logout should remain on $startScreen, got $screen"
-                )
-                assertFalse(
-                    resultState.isLogoutLoading,
-                    "Iteration $iteration: isLogoutLoading should be false after failed logout"
-                )
-            }
+            assertTrue(
+                screen is Screen.Auth,
+                "Iteration $iteration: Logout should always navigate to Auth, got $screen"
+            )
+            assertFalse(
+                resultState.isLogoutLoading,
+                "Iteration $iteration: isLogoutLoading should be false after logout"
+            )
         }
     }
 }

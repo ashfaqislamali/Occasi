@@ -309,8 +309,7 @@ class ArtistDashboardViewModel(
             // Call backend logout to invalidate refresh token
             artistAuthRepository.logout()
             // Tokens are cleared inside logout() even on failure
-            AppNavigator.reset()
-            AppNavigator.navigateTo(Screen.Auth)
+            AppNavigator.resetTo(Screen.Auth)
         }
     }
 

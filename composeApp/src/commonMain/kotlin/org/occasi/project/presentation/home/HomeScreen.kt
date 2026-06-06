@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.occasi.project.presentation.components.SmartImage
+import org.occasi.project.presentation.components.ArtistCoverImage
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.domain.model.ItemType
@@ -783,31 +784,14 @@ fun ArtistCard(
                         )
                         .padding(2.dp)
                 ) {
-                    if (coverImage.isNotEmpty()) {
-                        SmartImage(
-                            data = coverImage,
-                            contentDescription = "$name profile image",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(14.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        // Fallback placeholder when no image
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.LightGray, RoundedCornerShape(14.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = null,
-                                tint = Color.Gray,
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-                    }
+                    ArtistCoverImage(
+                        coverImage = coverImage,
+                        contentDescription = "$name profile image",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(14.dp)),
+                        contentScale = ContentScale.Crop
+                    )
                 }
 
                 // Like Button

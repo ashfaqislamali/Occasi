@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.occasi.project.presentation.components.SmartImage
+import org.occasi.project.presentation.components.ArtistCoverImage
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
@@ -498,21 +499,12 @@ private fun ArtistsForDesignSection(design: HennaDesign, artists: List<ArtistWit
                             .background(Color(0xFFE0E0E0)),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (!artist.coverImage.isNullOrEmpty()) {
-                            SmartImage(
-                                data = artist.coverImage,
-                                contentDescription = artist.artistName,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            Image(
-                                painter = painterResource(Res.drawable.mehndi_designer_banner),
-                                contentDescription = artist.artistName,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
+                        ArtistCoverImage(
+                            coverImage = artist.coverImage,
+                            contentDescription = artist.artistName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))

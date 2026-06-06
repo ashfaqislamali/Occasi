@@ -47,10 +47,22 @@ class OnboardingViewModel(
                 _state.update { it.copy(fullName = event.name) }
             }
             is OnboardingEvent.UpdatePhoneNumber -> {
-                _state.update { it.copy(phoneNumber = event.number) }
+                _state.update {
+                    it.copy(
+                        phoneNumber = event.number,
+                        phoneVerified = false,
+                        phoneOtpSent = false
+                    )
+                }
             }
             is OnboardingEvent.UpdateEmail -> {
-                _state.update { it.copy(email = event.email) }
+                _state.update {
+                    it.copy(
+                        email = event.email,
+                        emailVerified = false,
+                        emailOtpSent = false
+                    )
+                }
             }
             is OnboardingEvent.UpdatePassword -> {
                 _state.update { it.copy(password = event.password, passwordError = null) }
@@ -167,6 +179,7 @@ class OnboardingViewModel(
         val repo = artistAuthRepository ?: return
         val email = _state.value.email
         if (email.isBlank()) return
+        if (_state.value.emailVerified) return
         if (_state.value.otpCooldownSeconds > 0) return
 
         viewModelScope.launch {
@@ -194,7 +207,8 @@ class OnboardingViewModel(
             val result = repo.verifyEmailOtp(email, otp)
             result.fold(
                 onSuccess = {
-                    _state.update { it.copy(isLoading = false, emailVerified = true) }
+                    cooldownJob?.cancel()
+                    _state.update { it.copy(isLoading = false, emailVerified = true, otpCooldownSeconds = 0) }
                 },
                 onFailure = { e ->
                     _state.update { it.copy(isLoading = false, error = e.message) }
@@ -207,6 +221,7 @@ class OnboardingViewModel(
         val repo = artistAuthRepository ?: return
         val phone = _state.value.phoneNumber
         if (phone.isBlank()) return
+        if (_state.value.phoneVerified) return
         if (_state.value.otpCooldownSeconds > 0) return
 
         viewModelScope.launch {
@@ -234,7 +249,8 @@ class OnboardingViewModel(
             val result = repo.verifyPhoneOtp(phone, otp)
             result.fold(
                 onSuccess = {
-                    _state.update { it.copy(isLoading = false, phoneVerified = true) }
+                    cooldownJob?.cancel()
+                    _state.update { it.copy(isLoading = false, phoneVerified = true, otpCooldownSeconds = 0) }
                 },
                 onFailure = { e ->
                     _state.update { it.copy(isLoading = false, error = e.message) }
@@ -523,7 +539,13 @@ class OnboardingViewModel(
 
     fun onPhoneChanged(value: String) {
         val filtered = value.filter { it.isDigit() }
-        _state.update { it.copy(phoneNumber = filtered) }
+        _state.update {
+            it.copy(
+                phoneNumber = filtered,
+                phoneVerified = false,
+                phoneOtpSent = false
+            )
+        }
 
         if (_state.value.touchedFields.contains(FieldKeys.PHONE)) {
             debouncedValidator.validate(
@@ -537,7 +559,13 @@ class OnboardingViewModel(
     }
 
     fun onEmailChanged(value: String) {
-        _state.update { it.copy(email = value) }
+        _state.update {
+            it.copy(
+                email = value,
+                emailVerified = false,
+                emailOtpSent = false
+            )
+        }
 
         if (_state.value.touchedFields.contains(FieldKeys.EMAIL)) {
             debouncedValidator.validate(
