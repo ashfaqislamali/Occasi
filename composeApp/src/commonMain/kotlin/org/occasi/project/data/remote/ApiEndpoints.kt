@@ -49,6 +49,9 @@ object ApiEndpoints {
         fun cancel(id: Long) = "bookings/$id/cancel"
         fun byUser(userId: Long) = "bookings/user/$userId"
         fun byArtist(artistId: Long) = "bookings/artist/$artistId"
+        fun updateDesign(id: Long, designId: Long) = "bookings/$id/design?designId=$designId"
+        fun verifyDiffPayment(id: Long) = "bookings/$id/verify-diff-payment"
+        fun complete(id: Long) = "bookings/$id/complete"
     }
 
     object HennaArtists {
