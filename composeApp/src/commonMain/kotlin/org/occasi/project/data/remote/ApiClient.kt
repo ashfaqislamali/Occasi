@@ -89,7 +89,7 @@ class ApiClient(
 
                 try {
                     val url = request.url.toString()
-                    if (!url.contains("/auth/")) {
+                    if (!shouldSkipTokenAndRefresh(url)) {
                         getActiveAccessToken()?.let { token ->
                             request.bearerAuth(token)
                         }
@@ -99,7 +99,7 @@ class ApiClient(
 
                     // On 401 for non-auth endpoints, attempt token refresh and retry once
                     val call = if (originalCall.response.status == HttpStatusCode.Unauthorized
-                        && !url.contains("/auth/")
+                        && !shouldSkipTokenAndRefresh(url)
                     ) {
                         val refreshed = tryArtistRefresh() || tryCustomerRefresh()
                         if (refreshed) {
@@ -323,5 +323,10 @@ class ApiClient(
         }
         checkResponse(response)
         return response.body()
+    }
+
+    private fun shouldSkipTokenAndRefresh(url: String): Boolean {
+        val path = url.substringAfter(BASE_URL).removePrefix("/")
+        return ApiEndpoints.PUBLIC_AUTH_ENDPOINTS.contains(path)
     }
 }

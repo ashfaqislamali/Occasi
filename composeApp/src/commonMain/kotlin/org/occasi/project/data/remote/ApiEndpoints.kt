@@ -94,4 +94,23 @@ object ApiEndpoints {
         fun status(orderId: Long) = "card-orders/$orderId/status"
         fun sampleCheck(cardId: Long, customerId: Long) = "card-orders/sample-check?cardId=$cardId&customerId=$customerId"
     }
+
+    val PUBLIC_AUTH_ENDPOINTS = setOf(
+        Auth.SEND_OTP,
+        Auth.VERIFY_OTP,
+        Auth.VERIFY_PHONE,
+        Auth.SEND_EMAIL_OTP,
+        Auth.VERIFY_EMAIL,
+        Auth.GOOGLE,
+        Auth.REFRESH,
+        ArtistAuth.LOGIN,
+        ArtistAuth.REGISTER,
+        ArtistAuth.SEND_EMAIL_OTP,
+        ArtistAuth.VERIFY_EMAIL_OTP,
+        ArtistAuth.SEND_PHONE_OTP,
+        ArtistAuth.VERIFY_PHONE_OTP,
+        ArtistAuth.FORGOT_PASSWORD,
+        ArtistAuth.RESET_PASSWORD,
+        ArtistAuth.REFRESH
+    )
 }
