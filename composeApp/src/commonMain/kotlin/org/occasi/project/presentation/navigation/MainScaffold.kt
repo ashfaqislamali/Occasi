@@ -20,7 +20,7 @@ import org.occasi.project.presentation.favourites.FavouritesViewModel
  * Only the three main tab screens show the bottom bar.
  */
 fun shouldShowBottomBar(screen: Screen): Boolean {
-    return screen is Screen.Home || screen is Screen.MyServices || screen is Screen.Profile
+    return screen is Screen.Home || screen is Screen.AllDesigns || screen is Screen.MyServices || screen is Screen.Profile
 }
 
 @Composable

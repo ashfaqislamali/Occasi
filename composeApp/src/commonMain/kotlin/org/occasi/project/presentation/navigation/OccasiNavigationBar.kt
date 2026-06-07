@@ -1,24 +1,34 @@
 package org.occasi.project.presentation.navigation
 
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import org.occasi.project.navigation.AppNavigator
-import org.occasi.project.navigation.BottomNavTab
 import org.occasi.project.navigation.Screen
+import org.occasi.project.presentation.components.BrandBottomNavBar
+import org.occasi.project.presentation.components.NavRoute
 
 @Composable
 fun OccasiNavigationBar(currentScreen: Screen) {
-    NavigationBar {
-        BottomNavTab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = currentScreen == tab.screen,
-                onClick = { AppNavigator.navigateTo(tab.screen) },
-                icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label) }
-            )
-        }
+    val currentRoute = when (currentScreen) {
+        is Screen.Home -> NavRoute.HOME
+        is Screen.AllDesigns -> NavRoute.SEARCH
+        is Screen.MyServices -> NavRoute.MY_ORDERS
+        is Screen.Profile -> NavRoute.PROFILE
+        else -> NavRoute.HOME
     }
+
+    BrandBottomNavBar(
+        currentRoute = currentRoute,
+        onNavigate = { route ->
+            val screen = when (route) {
+                NavRoute.HOME -> Screen.Home
+                NavRoute.SEARCH -> Screen.AllDesigns
+                NavRoute.MY_ORDERS -> Screen.MyServices
+                NavRoute.PROFILE -> Screen.Profile
+            }
+            AppNavigator.navigateTo(screen)
+        },
+        onLogoClick = {
+            AppNavigator.navigateTo(Screen.Saved)
+        }
+    )
 }
