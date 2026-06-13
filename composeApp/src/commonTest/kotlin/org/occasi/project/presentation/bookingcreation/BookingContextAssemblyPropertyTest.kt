@@ -219,7 +219,9 @@ class BookingContextAssemblyPropertyTest {
 
             // Simulate what the ViewModel constructor does
             val state = BookingCreationState(
-                designId = designId,
+                handDesignId = designId,
+                feetDesignId = null,
+                handCoverage = "BOTH",
                 artistId = artistId,
                 price = price,
                 designName = designName,
@@ -228,10 +230,10 @@ class BookingContextAssemblyPropertyTest {
                 designImageUrl = designImageUrl
             )
 
-            assertTrue(state.designId > 0, "Iteration $iteration: state.designId should be non-zero")
+            assertTrue(state.handDesignId != null && state.handDesignId!! > 0, "Iteration $iteration: state.handDesignId should be non-zero")
             assertTrue(state.artistId > 0, "Iteration $iteration: state.artistId should be non-zero")
             assertTrue(state.price > 0, "Iteration $iteration: state.price should be positive")
-            assertTrue(state.designName.isNotBlank(), "Iteration $iteration: state.designName should be non-blank")
+            assertTrue(!state.designName.isNullOrBlank(), "Iteration $iteration: state.designName should be non-blank")
             assertTrue(state.artistName.isNotBlank(), "Iteration $iteration: state.artistName should be non-blank")
             assertTrue(state.complexity.isNotBlank(), "Iteration $iteration: state.complexity should be non-blank")
             assertTrue(state.designImageUrl.isNotBlank(), "Iteration $iteration: state.designImageUrl should be non-blank")

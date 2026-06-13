@@ -5,6 +5,8 @@ import org.occasi.project.data.remote.dto.HennaDesignDto
 import org.occasi.project.domain.model.Complexity
 import org.occasi.project.domain.model.HennaDesign
 
+import org.occasi.project.domain.model.DesignType
+
 /**
  * Extension function to convert HennaDesignDto to HennaDesign domain model.
  * Uses parseTags() for tag conversion and Complexity.fromString() for complexity mapping.
@@ -13,7 +15,10 @@ fun HennaDesignDto.toDomain(): HennaDesign = HennaDesign(
     id = id,
     imageUrl = imageUrl,
     name = name,
-    price = price,
+    designType = when (designType.uppercase()) {
+        "FEET" -> DesignType.FEET
+        else -> DesignType.HAND
+    },
     complexity = Complexity.fromString(complexity),
     tags = tags.parseTags(),
     likes = likes,

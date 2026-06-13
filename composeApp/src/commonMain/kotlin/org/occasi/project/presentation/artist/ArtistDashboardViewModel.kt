@@ -65,9 +65,7 @@ class ArtistDashboardViewModel(
                         portfolioImages = artist.portfolioImageUrls,
                         coverImage = artist.coverImage.ifEmpty { null },
                         startingPrice = artist.startingPrice,
-                        pricingTiers = artist.pricingTiers.map { (complexity, price) ->
-                            complexity.name to price
-                        }.toMap(),
+                        pricingTiers = artist.pricingTiers,
                         portfolioLoading = false,
                         portfolioError = null
                     )

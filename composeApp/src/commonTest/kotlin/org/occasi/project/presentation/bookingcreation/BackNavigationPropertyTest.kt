@@ -63,7 +63,9 @@ class BackNavigationPropertyTest {
      */
     private fun randomFullState(step: BookingStep): BookingCreationState = BookingCreationState(
         currentStep = step,
-        designId = random.nextLong(1, 10000),
+        handDesignId = random.nextLong(1, 10000),
+        feetDesignId = null,
+        handCoverage = "BOTH",
         artistId = random.nextLong(1, 10000),
         designName = randomString(),
         artistName = randomString(),
@@ -159,7 +161,9 @@ class BackNavigationPropertyTest {
         after: BookingCreationState,
         iteration: Int
     ) {
-        assertEquals(before.designId, after.designId, "Iteration $iteration: designId changed")
+        assertEquals(before.handDesignId, after.handDesignId, "Iteration $iteration: handDesignId changed")
+        assertEquals(before.feetDesignId, after.feetDesignId, "Iteration $iteration: feetDesignId changed")
+        assertEquals(before.handCoverage, after.handCoverage, "Iteration $iteration: handCoverage changed")
         assertEquals(before.artistId, after.artistId, "Iteration $iteration: artistId changed")
         assertEquals(before.designName, after.designName, "Iteration $iteration: designName changed")
         assertEquals(before.artistName, after.artistName, "Iteration $iteration: artistName changed")

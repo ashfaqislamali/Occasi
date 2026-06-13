@@ -59,11 +59,13 @@ fun HennaArtistsScreen(
     viewModel: HennaArtistsViewModel = koinViewModel(),
     connectivityMonitor: ConnectivityMonitor = koinInject(),
     selectionMode: Boolean = false,
-    designId: Long = 0,
+    handDesignId: Long? = null,
+    feetDesignId: Long? = null,
+    handCoverage: String? = null,
+    handComplexity: String? = null,
+    feetComplexity: String? = null,
     designName: String = "",
-    designComplexity: String = "",
-    designImageUrl: String = "",
-    designPrice: Int = 0
+    designImageUrl: String = ""
 ) {
     // Collect uiState as Compose state
     val uiState by viewModel.uiState.collectAsState()
@@ -157,19 +159,42 @@ fun HennaArtistsScreen(
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                                 items(artists) { artist ->
+                                    val artistPrice = run {
+                                        if (selectionMode) {
+                                            var totalPrice = 0
+                                            if (handDesignId != null && handComplexity != null) {
+                                                val complexityStr = handComplexity.uppercase()
+                                                val rate = artist.pricingTiers["HAND_$complexityStr"] ?: artist.startingPrice
+                                                val multiplier = if (handCoverage == "BOTH") 2 else 1
+                                                totalPrice += rate * multiplier
+                                            }
+                                            if (feetDesignId != null && feetComplexity != null) {
+                                                val complexityStr = feetComplexity.uppercase()
+                                                val rate = artist.pricingTiers["FEET_$complexityStr"] ?: artist.startingPrice
+                                                totalPrice += rate
+                                            }
+                                            if (totalPrice == 0) artist.startingPrice else totalPrice
+                                        } else {
+                                            artist.startingPrice
+                                        }
+                                    }
+
                                     FeaturedMehndiCard(
                                         artist = artist,
+                                        calculatedPrice = if (selectionMode) artistPrice else null,
                                         onClick = {
                                             if (selectionMode) {
                                                 // Design flow: artist selected → go to booking
                                                 AppNavigator.navigateTo(
                                                     Screen.BookingCreation(
-                                                        designId = designId,
+                                                        handDesignId = handDesignId,
+                                                        feetDesignId = feetDesignId,
+                                                        handCoverage = handCoverage,
                                                         artistId = artist.id,
-                                                        price = artist.startingPrice,
+                                                        price = artistPrice,
                                                         designName = designName,
                                                         artistName = artist.name,
-                                                        complexity = designComplexity,
+                                                        complexity = handComplexity ?: feetComplexity ?: "",
                                                         designImageUrl = designImageUrl
                                                     )
                                                 )
@@ -198,6 +223,7 @@ fun HennaArtistsScreen(
 @Composable
 fun FeaturedMehndiCard(
     artist: HennaArtist,
+    calculatedPrice: Int? = null,
     onClick: () -> Unit = { AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id)) }
 ) {
     Card(
@@ -254,8 +280,9 @@ fun FeaturedMehndiCard(
                         )
                     }
                 }
+                val displayPrice = calculatedPrice ?: artist.startingPrice
                 Text(
-                    text = "₹ ${artist.startingPrice.formatPrice()}",
+                    text = "₹ ${displayPrice.formatPrice()}",
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,

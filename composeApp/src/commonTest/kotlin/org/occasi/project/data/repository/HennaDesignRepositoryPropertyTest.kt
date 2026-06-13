@@ -20,6 +20,7 @@ class HennaDesignRepositoryPropertyTest {
     private val iterations = 100
 
     private val complexities = listOf("Simple", "Mid", "Complex")
+    private val designTypes = listOf("HAND", "FEET")
     private val sampleTagStrings = listOf(
         "BRIDAL,WEDDING,TRADITIONAL",
         "ARABIC,MINIMAL",
@@ -33,7 +34,7 @@ class HennaDesignRepositoryPropertyTest {
             id = random.nextLong(1, Long.MAX_VALUE),
             imageUrl = "https://picsum.photos/id/${random.nextInt(1, 1000)}/300/300",
             name = "Design ${generateRandomString(3, 10)}",
-            price = random.nextInt(100, 5000),
+            designType = designTypes.random(),
             complexity = complexities.random(),
             tags = sampleTagStrings.random(),
             likes = random.nextInt(0, 10000),
@@ -80,7 +81,7 @@ class HennaDesignRepositoryPropertyTest {
                 assertEquals(dto.id, domain.id, "Iteration $iteration, Index $index: id should match")
                 assertEquals(dto.imageUrl, domain.imageUrl, "Iteration $iteration, Index $index: imageUrl should match")
                 assertEquals(dto.name, domain.name, "Iteration $iteration, Index $index: name should match")
-                assertEquals(dto.price, domain.price, "Iteration $iteration, Index $index: price should match")
+                assertEquals(dto.designType, domain.designType.name, "Iteration $iteration, Index $index: designType should match")
                 assertEquals(dto.likes, domain.likes, "Iteration $iteration, Index $index: likes should match")
                 assertEquals(dto.numberOfPeopleBooked, domain.bookingCount, "Iteration $iteration, Index $index: bookingCount should match")
             }

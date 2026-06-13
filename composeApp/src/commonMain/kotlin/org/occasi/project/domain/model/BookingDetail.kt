@@ -5,8 +5,11 @@ package org.occasi.project.domain.model
  */
 data class BookingDetail(
     val id: Long,
-    val designId: Long,
-    val designName: String,
+    val handDesignId: Long?,
+    val handDesignName: String?,
+    val feetDesignId: Long?,
+    val feetDesignName: String?,
+    val handCoverage: String?,
     val artistId: Long,
     val artistName: String,
     val price: Int,
@@ -23,4 +26,15 @@ data class BookingDetail(
     val cancellationReason: String?,
     val cancelledBy: String?,
     val bookingDate: String
-)
+) {
+    val designName: String
+        get() {
+            val hand = handDesignName
+            val feet = feetDesignName
+            return if (!hand.isNullOrBlank() && !feet.isNullOrBlank()) {
+                "$hand + $feet"
+            } else {
+                hand ?: feet ?: ""
+            }
+        }
+}

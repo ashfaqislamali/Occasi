@@ -8,8 +8,11 @@ import org.occasi.project.domain.model.BookingDetail
  */
 fun BookingResponseDto.toDomain(): BookingDetail = BookingDetail(
     id = id,
-    designId = designId,
-    designName = designName,
+    handDesignId = handDesignId,
+    handDesignName = handDesignName,
+    feetDesignId = feetDesignId,
+    feetDesignName = feetDesignName,
+    handCoverage = handCoverage,
     artistId = artistId,
     artistName = artistName,
     price = price,

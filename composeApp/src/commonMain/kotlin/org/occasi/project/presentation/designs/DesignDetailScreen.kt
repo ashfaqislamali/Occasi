@@ -155,7 +155,7 @@ fun DesignDetailScreen(designId: Long) {
                     val state = uiState
                     if (state is DesignDetailUiState.Success) {
                         val d = state.design
-                        share("Check out this henna design: ${d.name} — ${d.price.formatAsPrice()} on Occasi!")
+                        share("Check out this henna design: ${d.name} on Occasi!")
                     }
                 }
             )
@@ -205,11 +205,12 @@ private fun DesignDetailContent(
             // Content
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    val minPrice = artistsForComplexity.minOfOrNull { it.priceForComplexity }
                     DesignTitleSection(
                         design = design,
                         isLiked = isLiked,
-                        onLikeClick = { isLiked = !isLiked }
+                        onLikeClick = { isLiked = !isLiked },
+                        minPrice = minPrice
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     DesignBookButton(
@@ -232,7 +233,7 @@ private fun DesignDetailContent(
 }
 
 @Composable
-private fun DesignTitleSection(design: HennaDesign, isLiked: Boolean, onLikeClick: () -> Unit) {
+private fun DesignTitleSection(design: HennaDesign, isLiked: Boolean, onLikeClick: () -> Unit, minPrice: Int?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -245,8 +246,9 @@ private fun DesignTitleSection(design: HennaDesign, isLiked: Boolean, onLikeClic
                 color = Black
             )
             Spacer(modifier = Modifier.height(4.dp))
+            val priceText = if (minPrice != null) "From ${minPrice.formatAsPrice()}" else "Starting price N/A"
             Text(
-                text = design.price.formatAsPrice(),
+                text = priceText,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = Color(0xFF962D37)
             )
@@ -336,12 +338,8 @@ private fun DesignBookButton(
             onClick = {
                 // Navigate to artist list in selection mode
                 AppNavigator.navigateTo(
-                    Screen.ChooseArtist(
-                        designId = design.id,
-                        designName = design.name,
-                        complexity = design.complexity.displayName,
-                        designImageUrl = design.imageUrl,
-                        designPrice = design.price
+                    Screen.CustomizeBooking(
+                        primaryDesignId = design.id
                     )
                 )
             },
@@ -357,11 +355,15 @@ private fun DesignBookButton(
 private fun DesignSpecsSection(design: HennaDesign) {
     DetailSectionTitle(UiStrings.Designs.DESIGN_DETAILS)
     Spacer(modifier = Modifier.height(8.dp))
-    DesignSpecItem("Category", design.tags.firstOrNull() ?: "—")
+    val category = if (design.designType == org.occasi.project.domain.model.DesignType.HAND) "Hands Henna" else "Feet & Legs Henna"
+    DesignSpecItem("Category", category)
     DesignSpecItem("Complexity", design.complexity.displayName)
-    DesignSpecItem("Estimated Time", "2-3 hours")
-    DesignSpecItem("Coverage", "Full hand (front & back)")
-    DesignSpecItem("Style", "Traditional with modern elements")
+    val coverage = if (design.designType == org.occasi.project.domain.model.DesignType.HAND) {
+        "Hands (Front, Back, Both)"
+    } else {
+        "Feet & Legs"
+    }
+    DesignSpecItem("Valid Coverage", coverage)
 }
 
 @Composable
@@ -475,14 +477,9 @@ private fun ArtistsForDesignSection(design: HennaDesign, artists: List<ArtistWit
                     .padding(vertical = 6.dp)
                     .clickable {
                         AppNavigator.navigateTo(
-                            Screen.BookingCreation(
-                                designId = design.id,
-                                artistId = artist.artistId,
-                                price = artist.priceForComplexity,
-                                designName = design.name,
-                                artistName = artist.artistName,
-                                complexity = design.complexity.displayName,
-                                designImageUrl = design.imageUrl
+                            Screen.CustomizeBooking(
+                                primaryDesignId = design.id,
+                                artistId = artist.artistId
                             )
                         )
                     }
@@ -590,7 +587,7 @@ private fun SimilarDesignsSection(designs: List<HennaDesign>) {
                         )
                     }
                     Text(
-                        text = similar.price.formatAsPrice(),
+                        text = similar.complexity.displayName,
                         color = Color.Black,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier

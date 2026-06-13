@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
  * Property-Based Test for HennaDesign DTO to Domain Mapping
  *
  * Validates that the mapper correctly converts DTOs to domain models,
- * including tag parsing, name mapping, and complexity conversion.
+ * including tag parsing, name mapping, design type, and complexity conversion.
  */
 class HennaDesignMapperPropertyTest {
 
@@ -19,6 +19,7 @@ class HennaDesignMapperPropertyTest {
     private val iterations = 100
 
     private val complexities = listOf("Simple", "Mid", "Complex")
+    private val designTypes = listOf("HAND", "FEET")
     private val sampleTagStrings = listOf(
         "BRIDAL,WEDDING,TRADITIONAL",
         "ARABIC,MINIMAL",
@@ -39,7 +40,7 @@ class HennaDesignMapperPropertyTest {
             id = random.nextLong(1, Long.MAX_VALUE),
             imageUrl = "https://picsum.photos/id/${random.nextInt(1, 1000)}/300/300",
             name = "Design ${generateRandomString(3, 10)}",
-            price = random.nextInt(100, 5000),
+            designType = designTypes.random(),
             complexity = complexities.random(),
             tags = sampleTagStrings.random(),
             likes = random.nextInt(0, 10000),
@@ -54,7 +55,7 @@ class HennaDesignMapperPropertyTest {
                 id = random.nextLong(1, Long.MAX_VALUE),
                 imageUrl = "https://picsum.photos/id/${random.nextInt(1, 1000)}/300/300",
                 name = "Test Design",
-                price = random.nextInt(100, 5000),
+                designType = designTypes.random(),
                 complexity = complexities.random(),
                 tags = sampleTagStrings.random()
                 // likes and numberOfPeopleBooked use default values (0)
@@ -82,7 +83,7 @@ class HennaDesignMapperPropertyTest {
             assertEquals(dto.id, domain.id, "Iteration $iteration: id should be preserved")
             assertEquals(dto.imageUrl, domain.imageUrl, "Iteration $iteration: imageUrl should be preserved")
             assertEquals(dto.name, domain.name, "Iteration $iteration: name should be preserved")
-            assertEquals(dto.price, domain.price, "Iteration $iteration: price should be preserved")
+            assertEquals(dto.designType, domain.designType.name, "Iteration $iteration: designType should be mapped correctly")
             assertEquals(
                 Complexity.fromString(dto.complexity), domain.complexity,
                 "Iteration $iteration: complexity should be converted correctly"

@@ -77,7 +77,7 @@ class HennaDesignsViewModel(
                     getItemTags = { it.tags },
                     getItemName = { it.name }
                 )
-                val sorted = sortItems(filtered, sort, { it.price }, { it.likes })
+                val sorted = sortItems(filtered, sort, { 0 }, { it.likes })
                 _uiState.value = currentState.copy(
                     selectedTag = tag,
                     searchQuery = query,
@@ -119,7 +119,7 @@ class HennaDesignsViewModel(
                                 getItemTags = { it.tags },
                                 getItemName = { it.name }
                             )
-                            val sorted = sortItems(filtered, sort, { it.price }, { it.likes })
+                            val sorted = sortItems(filtered, sort, { 0 }, { it.likes })
                             _uiState.value = HennaDesignsUiState.Success(
                                 designs = designs,
                                 tags = cachedTags,
@@ -172,15 +172,4 @@ class HennaDesignsViewModel(
         ).filter { it.designs.isNotEmpty() }
     }
 
-    /**
-     * Groups designs by price range.
-     * Returns sections for Budget (<500), Premium (500-1500), and Luxury (>1500) designs.
-     */
-    fun getDesignsByPriceRange(designs: List<HennaDesign>): List<DesignSection> {
-        return listOf(
-            DesignSection("Budget Friendly", designs.filter { it.price < 500 }),
-            DesignSection("Premium Picks", designs.filter { it.price in 500..1500 }),
-            DesignSection("Luxury Collection", designs.filter { it.price > 1500 })
-        ).filter { it.designs.isNotEmpty() }
-    }
 }

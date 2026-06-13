@@ -13,5 +13,5 @@ data class HennaArtist(
     val coverImage: String,
     val isPopular: Boolean,
     val portfolioImageUrls: List<String> = emptyList(),
-    val pricingTiers: Map<Complexity, Int> = emptyMap()
+    val pricingTiers: Map<String, Int> = emptyMap()
 )

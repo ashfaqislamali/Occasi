@@ -19,19 +19,23 @@ import org.occasi.project.presentation.util.DebouncedValidator
 import org.occasi.project.presentation.util.FieldKeys
 
 class BookingCreationViewModel(
-    designId: Long,
-    artistId: Long,
-    price: Int,
-    designName: String,
-    artistName: String,
-    complexity: String,
-    designImageUrl: String = "",
+    val handDesignId: Long?,
+    val feetDesignId: Long?,
+    val handCoverage: String?,
+    val artistId: Long,
+    val price: Int,
+    val designName: String?,
+    val artistName: String,
+    val complexity: String,
+    val designImageUrl: String = "",
     private val createBookingUseCase: CreateBookingUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         BookingCreationState(
-            designId = designId,
+            handDesignId = handDesignId,
+            feetDesignId = feetDesignId,
+            handCoverage = handCoverage,
             artistId = artistId,
             price = price,
             designName = designName,
@@ -343,7 +347,9 @@ class BookingCreationViewModel(
             val request = CreateBookingRequestDto(
                 userId = 0L, // resolved server-side from JWT
                 artistId = current.artistId,
-                designId = current.designId,
+                handDesignId = current.handDesignId,
+                feetDesignId = current.feetDesignId,
+                handCoverage = current.handCoverage,
                 scheduledDateTime = scheduledDateTime,
                 customerName = current.customerName,
                 customerPhone = current.customerPhone,

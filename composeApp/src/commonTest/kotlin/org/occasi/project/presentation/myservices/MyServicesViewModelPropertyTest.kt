@@ -67,10 +67,16 @@ class MyServicesViewModelPropertyTest {
     }
 
     private fun randomBookingDetail(): BookingDetail {
+        val hasHand = random.nextBoolean()
+        val hasFeet = if (!hasHand) true else random.nextBoolean()
+
         return BookingDetail(
             id = random.nextLong(1, 10000),
-            designId = random.nextLong(1, 1000),
-            designName = randomString(),
+            handDesignId = if (hasHand) random.nextLong(1, 1000) else null,
+            handDesignName = if (hasHand) randomString() else null,
+            feetDesignId = if (hasFeet) random.nextLong(1, 1000) else null,
+            feetDesignName = if (hasFeet) randomString() else null,
+            handCoverage = if (hasHand) listOf("FRONT", "BACK", "BOTH")[random.nextInt(3)] else null,
             artistId = random.nextLong(1, 1000),
             artistName = randomString(),
             price = random.nextInt(100, 10000),

@@ -106,19 +106,19 @@ fun DesignGridCard(
                     )
                 }
 
-                // Price Badge (bottom-start)
+                // Complexity Badge (bottom-start)
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = priceTagColor,
+                    color = primary,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(8.dp)
                 ) {
                     Text(
-                        text = "₹${design.price}",
+                        text = design.complexity.displayName,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = onBackground,
+                        color = Color.White,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }

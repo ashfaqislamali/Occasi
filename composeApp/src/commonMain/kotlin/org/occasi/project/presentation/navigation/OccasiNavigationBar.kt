@@ -21,7 +21,7 @@ fun OccasiNavigationBar(currentScreen: Screen) {
         onNavigate = { route ->
             val screen = when (route) {
                 NavRoute.HOME -> Screen.Home
-                NavRoute.SEARCH -> Screen.AllDesigns
+                NavRoute.SEARCH -> Screen.AllDesigns()
                 NavRoute.MY_ORDERS -> Screen.MyServices
                 NavRoute.PROFILE -> Screen.Profile
             }

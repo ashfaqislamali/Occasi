@@ -58,6 +58,7 @@ import org.occasi.project.presentation.artist.ArtistLoginViewModel
 import org.occasi.project.presentation.artist.ArtistProfileViewModel
 import org.occasi.project.presentation.artist.ForgotPasswordViewModel
 import org.occasi.project.presentation.bookingcreation.BookingCreationViewModel
+import org.occasi.project.presentation.customizebooking.CustomizeBookingViewModel
 import org.occasi.project.presentation.bookingdetail.BookingDetailViewModel
 import org.occasi.project.presentation.bookingdetails.BookingViewModel
 import org.occasi.project.presentation.cardorder.CardOrderViewModel
@@ -155,19 +156,24 @@ val appModule = module {
     viewModel { (phone: String) -> OtpViewModel(get(), get(), get(), get()) }
     viewModel { (designId: Long) -> DesignDetailViewModel(designId, get(), get(), get()) }
     viewModel { (artistId: Long) -> ArtistDetailViewModel(artistId, get(), get(), get()) }
+    viewModel { (primaryDesignId: Long, artistId: Long?) ->
+        CustomizeBookingViewModel(primaryDesignId, artistId, get(), get(), get(), get())
+    }
     viewModel { (cardId: Long) -> InvitationCardDetailViewModel(cardId, get(), get(), get(), get(), get()) }
     viewModel { (designId: Long, artistId: Long, price: Int) ->
         BookingViewModel(designId, artistId, price, get(), get())
     }
     viewModel { params ->
         BookingCreationViewModel(
-            designId = params[0],
-            artistId = params[1],
-            price = params[2],
-            designName = params[3],
-            artistName = params[4],
-            complexity = params[5],
-            designImageUrl = params[6],
+            handDesignId = params.values.getOrNull(0) as? Long,
+            feetDesignId = params.values.getOrNull(1) as? Long,
+            handCoverage = params.values.getOrNull(2) as? String,
+            artistId = params[3],
+            price = params[4],
+            designName = params.values.getOrNull(5) as? String,
+            artistName = params[6],
+            complexity = params[7],
+            designImageUrl = (params.values.getOrNull(8) as? String) ?: "",
             createBookingUseCase = get()
         )
     }

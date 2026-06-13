@@ -63,7 +63,9 @@ class SimultaneousValidationPropertyTest {
     }
 
     private fun randomBaseState(): BookingCreationState = BookingCreationState(
-        designId = random.nextLong(1, 10000),
+        handDesignId = random.nextLong(1, 10000),
+        feetDesignId = null,
+        handCoverage = "BOTH",
         artistId = random.nextLong(1, 10000),
         price = random.nextInt(100, 10000),
         designName = randomString(),

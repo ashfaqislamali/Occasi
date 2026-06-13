@@ -212,7 +212,7 @@ private fun ContextHeader(state: BookingCreationState) {
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = state.designName,
+                    text = state.designName ?: "",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF1C1B1F)
@@ -253,14 +253,15 @@ private fun ContextHeader(state: BookingCreationState) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    if (state.designId > 0) {
+                    val designId = state.handDesignId ?: state.feetDesignId ?: 0L
+                    if (designId > 0) {
                         Text(
                             text = UiStrings.Booking.VIEW_DESIGN,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = primary,
                             modifier = Modifier.clickable {
-                                AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = state.designId))
+                                AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = designId))
                             }
                         )
                     }
@@ -628,7 +629,7 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        SummaryRow("Design", state.designName)
+                        SummaryRow("Design", state.designName ?: "")
                         SummaryRow("Artist", state.artistName)
                         SummaryRow("Complexity", state.complexity)
                     }

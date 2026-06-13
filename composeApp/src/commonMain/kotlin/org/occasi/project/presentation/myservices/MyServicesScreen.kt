@@ -306,7 +306,7 @@ private fun EmptyBookingsState() {
             )
             Spacer(modifier = Modifier.height(24.dp))
             Button(
-                onClick = { AppNavigator.navigateTo(Screen.AllDesigns) },
+                onClick = { AppNavigator.navigateTo(Screen.AllDesigns()) },
                 colors = ButtonDefaults.buttonColors(containerColor = primary)
             ) {
                 Text(text = UiStrings.MyServices.BROWSE_DESIGNS, color = Color.White)

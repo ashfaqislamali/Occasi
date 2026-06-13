@@ -8,7 +8,7 @@ data class HennaDesign(
     val id: Long,
     val imageUrl: String,
     val name: String,
-    val price: Int,
+    val designType: DesignType,
     val complexity: Complexity,
     val tags: List<String>,
     val likes: Int,

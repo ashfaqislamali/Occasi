@@ -11,7 +11,7 @@ data class HennaDesignDto(
     val id: Long,
     val imageUrl: String,
     val name: String = "",
-    val price: Int,
+    val designType: String = "HAND",
     val complexity: String,  // "Simple", "Mid", "Complex"
     val tags: String = "",   // Comma-separated tags e.g. "BRIDAL,ARABIC,WEDDING"
     val likes: Int = 0,

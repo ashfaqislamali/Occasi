@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -135,17 +136,24 @@ fun DesignCard(
 
             // Design Info
             Column(modifier = Modifier.padding(12.dp)) {
+                Text(
+                    text = design.name,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = onBackground,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Price with ₹ symbol
                     Text(
-                        text = "₹${design.price}",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = primary
+                        text = if (design.designType == org.occasi.project.domain.model.DesignType.HAND) "Hands" else "Feet / Legs",
+                        fontSize = 12.sp,
+                        color = onSurfaceVariant
                     )
 
                     // Likes count with heart icon

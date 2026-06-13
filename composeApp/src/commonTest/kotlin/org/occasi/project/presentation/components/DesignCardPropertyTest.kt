@@ -1,6 +1,7 @@
 package org.occasi.project.presentation.components
 
 import org.occasi.project.domain.model.Complexity
+import org.occasi.project.domain.model.DesignType
 import org.occasi.project.domain.model.HennaDesign
 import kotlin.random.Random
 import kotlin.test.Test
@@ -24,7 +25,7 @@ class DesignCardPropertyTest {
         val id = random.nextLong(1, Long.MAX_VALUE)
         val imageUrl = "https://example.com/${generateRandomString(5, 20)}.jpg"
         val name = "Design ${generateRandomString(3, 10)}"
-        val price = random.nextInt(100, 10000)
+        val designType = DesignType.entries[random.nextInt(DesignType.entries.size)]
         val complexity = Complexity.entries[random.nextInt(Complexity.entries.size)]
         val tags = listOf("BRIDAL", "WEDDING", "ARABIC", "MINIMAL", "TRADITIONAL")
             .shuffled(random).take(random.nextInt(1, 4))
@@ -35,7 +36,7 @@ class DesignCardPropertyTest {
             id = id,
             imageUrl = imageUrl,
             name = name,
-            price = price,
+            designType = designType,
             complexity = complexity,
             tags = tags,
             likes = likes,
@@ -53,7 +54,7 @@ class DesignCardPropertyTest {
      * Helper class to simulate DesignCard data binding logic.
      */
     private data class DesignCardDisplayData(
-        val priceText: String,
+        val designTypeText: String,
         val likesText: String,
         val complexityBadgeText: String,
         val imageUrl: String
@@ -61,7 +62,7 @@ class DesignCardPropertyTest {
 
     private fun getDesignCardDisplayData(design: HennaDesign): DesignCardDisplayData {
         return DesignCardDisplayData(
-            priceText = "₹${design.price}",
+            designTypeText = if (design.designType == DesignType.HAND) "Hands" else "Feet / Legs",
             likesText = design.likes.toString(),
             complexityBadgeText = design.complexity.displayName,
             imageUrl = design.imageUrl
@@ -69,23 +70,16 @@ class DesignCardPropertyTest {
     }
 
     @Test
-    fun `property 5 - design card displays price with rupee symbol`() {
+    fun `property 5 - design card displays correct design type text`() {
         repeat(iterations) { iteration ->
             val design = generateRandomHennaDesign()
             val displayData = getDesignCardDisplayData(design)
 
-            assertTrue(
-                displayData.priceText.contains("₹"),
-                "Iteration $iteration: Price text should contain ₹ symbol, got '${displayData.priceText}'"
-            )
-            assertTrue(
-                displayData.priceText.contains(design.price.toString()),
-                "Iteration $iteration: Price text should contain price value ${design.price}, got '${displayData.priceText}'"
-            )
+            val expectedText = if (design.designType == DesignType.HAND) "Hands" else "Feet / Legs"
             assertEquals(
-                "₹${design.price}",
-                displayData.priceText,
-                "Iteration $iteration: Price text should be '₹${design.price}', got '${displayData.priceText}'"
+                expectedText,
+                displayData.designTypeText,
+                "Iteration $iteration: Design type text should be '$expectedText', got '${displayData.designTypeText}'"
             )
         }
     }
@@ -146,35 +140,10 @@ class DesignCardPropertyTest {
             val design = generateRandomHennaDesign()
             val displayData = getDesignCardDisplayData(design)
 
-            assertTrue(displayData.priceText.isNotEmpty(), "Iteration $iteration: Price text should not be empty")
+            assertTrue(displayData.designTypeText.isNotEmpty(), "Iteration $iteration: Design type text should not be empty")
             assertTrue(displayData.likesText.isNotEmpty(), "Iteration $iteration: Likes text should not be empty")
             assertTrue(displayData.complexityBadgeText.isNotEmpty(), "Iteration $iteration: Complexity badge text should not be empty")
             assertTrue(displayData.imageUrl.isNotEmpty(), "Iteration $iteration: Image URL should not be empty")
-        }
-    }
-
-    @Test
-    fun `property 5 - price formatting handles various price ranges`() {
-        val testPrices = listOf(0, 1, 99, 100, 499, 500, 999, 1000, 1500, 1501, 5000, 9999, 10000)
-
-        testPrices.forEach { price ->
-            val design = HennaDesign(
-                id = 1L,
-                imageUrl = "https://example.com/test.jpg",
-                name = "Test Design",
-                price = price,
-                complexity = Complexity.SIMPLE,
-                tags = listOf("BRIDAL"),
-                likes = 100,
-                bookingCount = 10
-            )
-            val displayData = getDesignCardDisplayData(design)
-
-            assertEquals(
-                "₹$price",
-                displayData.priceText,
-                "Price $price should be formatted as '₹$price'"
-            )
         }
     }
 
@@ -187,7 +156,7 @@ class DesignCardPropertyTest {
                 id = 1L,
                 imageUrl = "https://example.com/test.jpg",
                 name = "Test Design",
-                price = 500,
+                designType = DesignType.HAND,
                 complexity = Complexity.MID,
                 tags = listOf("PARTY"),
                 likes = likes,
@@ -210,7 +179,7 @@ class DesignCardPropertyTest {
                 id = 1L,
                 imageUrl = "https://example.com/test.jpg",
                 name = "Test Design",
-                price = 500,
+                designType = DesignType.FEET,
                 complexity = complexity,
                 tags = listOf("BRIDAL"),
                 likes = 100,

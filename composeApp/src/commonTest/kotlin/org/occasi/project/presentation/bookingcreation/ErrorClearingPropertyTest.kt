@@ -69,8 +69,10 @@ class ErrorClearingPropertyTest {
      * Generates a random BookingCreationState with ALL error fields set to non-null.
      */
     private fun randomStateWithAllErrors(): BookingCreationState = BookingCreationState(
-        currentStep = BookingStep.values()[random.nextInt(BookingStep.values().size)],
-        designId = random.nextLong(1, 10000),
+        currentStep = BookingStep.entries[random.nextInt(BookingStep.entries.size)],
+        handDesignId = random.nextLong(1, 10000),
+        feetDesignId = null,
+        handCoverage = "BOTH",
         artistId = random.nextLong(1, 10000),
         price = random.nextInt(100, 10000),
         designName = randomString(),
@@ -137,7 +139,7 @@ class ErrorClearingPropertyTest {
             assertEquals(state.customerEmail, result.customerEmail, "Iteration $iteration: customerEmail should be unchanged")
             assertEquals(state.serviceAddress, result.serviceAddress, "Iteration $iteration: serviceAddress should be unchanged")
             assertEquals(state.paymentMethod, result.paymentMethod, "Iteration $iteration: paymentMethod should be unchanged")
-            assertEquals(state.designId, result.designId, "Iteration $iteration: designId should be unchanged")
+            assertEquals(state.handDesignId, result.handDesignId, "Iteration $iteration: handDesignId should be unchanged")
             assertEquals(state.artistId, result.artistId, "Iteration $iteration: artistId should be unchanged")
             assertEquals(state.price, result.price, "Iteration $iteration: price should be unchanged")
         }

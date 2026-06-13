@@ -6,7 +6,9 @@ import kotlinx.serialization.Serializable
 data class CreateBookingRequestDto(
     val userId: Long,
     val artistId: Long,
-    val designId: Long,
+    val handDesignId: Long? = null,
+    val feetDesignId: Long? = null,
+    val handCoverage: String? = null,
     val scheduledDateTime: String,
     val customerName: String,
     val customerPhone: String,
@@ -31,8 +33,11 @@ data class CancelBookingRequestDto(
 @Serializable
 data class BookingResponseDto(
     val id: Long,
-    val designId: Long,
-    val designName: String,
+    val handDesignId: Long? = null,
+    val handDesignName: String? = null,
+    val feetDesignId: Long? = null,
+    val feetDesignName: String? = null,
+    val handCoverage: String? = null,
     val artistId: Long,
     val artistName: String,
     val price: Int,

@@ -431,17 +431,17 @@ fun HomeScreen(
 
         item { Spacer(modifier = Modifier.height(32.dp)) }
 
-        // Popular Designs Section
+        // Popular Hand Designs Section
         item {
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Text(
-                    text = UiStrings.Home.POPULAR_DESIGNS,
+                    text = "Popular Hand Designs",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = onBackground
                 )
                 Text(
-                    text = UiStrings.Home.POPULAR_DESIGNS_SUBTITLE,
+                    text = "Explore beautiful henna patterns for hands",
                     fontSize = 14.sp,
                     color = onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
@@ -451,20 +451,16 @@ fun HomeScreen(
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
 
-        // Designs Grid - Handle loading, success, and error states (2-row layout)
         item {
             when (designsUiState) {
                 is HennaDesignsUiState.Loading -> {
-                    // Show shimmer cards in 2-row layout while loading
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 24.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(4) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
+                        items(2) {
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 ShimmerDesignCard()
                                 ShimmerDesignCard()
                             }
@@ -472,18 +468,16 @@ fun HomeScreen(
                     }
                 }
                 is HennaDesignsUiState.Success -> {
-                    // Display designs in 2-row horizontally scrollable grid
                     val designs = (designsUiState as HennaDesignsUiState.Success).designs
-                    val chunkedDesigns = designs.chunked(2)
+                    val handDesigns = designs.filter { it.designType == org.occasi.project.domain.model.DesignType.HAND }
+                    val chunkedDesigns = handDesigns.take(8).chunked(2)
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 24.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(chunkedDesigns) { pair ->
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 pair.forEach { design ->
                                     DesignCard(
                                         design = design,
@@ -498,55 +492,26 @@ fun HomeScreen(
                     }
                 }
                 is HennaDesignsUiState.Error -> {
-                    // Show error message with retry button
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = (designsUiState as HennaDesignsUiState.Error).message,
-                            fontSize = 14.sp,
-                            color = onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = { designsViewModel.retry() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = primary
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = UiStrings.Home.RETRY,
-                                color = Color.White
-                            )
-                        }
-                    }
+                    Text(
+                        text = (designsUiState as HennaDesignsUiState.Error).message,
+                        fontSize = 14.sp,
+                        color = onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 24.dp)
+                    )
                 }
             }
         }
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
 
-        // Browse All Designs Button
         item {
             Button(
-                onClick = { AppNavigator.navigateTo(Screen.AllDesigns) },
+                onClick = { AppNavigator.navigateTo(Screen.AllDesigns(org.occasi.project.domain.model.DesignType.HAND)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent
-                ),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                 contentPadding = PaddingValues(0.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -554,16 +519,127 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(primary, onPrimary)
-                            ),
+                            brush = Brush.horizontalGradient(colors = listOf(primary, onPrimary)),
                             shape = RoundedCornerShape(16.dp)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = UiStrings.Home.BROWSE_ALL_DESIGNS,
+                            text = "Browse Hand Designs",
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            fontSize = 16.sp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = Color.White
+                        )
+                    }
+                }
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+
+        // Popular Feet/Legs Designs Section
+        item {
+            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                Text(
+                    text = "Popular Feet / Legs Designs",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = onBackground
+                )
+                Text(
+                    text = "Explore elegant feet and leg henna patterns",
+                    fontSize = 14.sp,
+                    color = onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(16.dp)) }
+
+        item {
+            when (designsUiState) {
+                is HennaDesignsUiState.Loading -> {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(2) {
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                ShimmerDesignCard()
+                                ShimmerDesignCard()
+                            }
+                        }
+                    }
+                }
+                is HennaDesignsUiState.Success -> {
+                    val designs = (designsUiState as HennaDesignsUiState.Success).designs
+                    val feetDesigns = designs.filter { it.designType == org.occasi.project.domain.model.DesignType.FEET }
+                    val chunkedDesigns = feetDesigns.take(8).chunked(2)
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(chunkedDesigns) { pair ->
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                pair.forEach { design ->
+                                    DesignCard(
+                                        design = design,
+                                        isLiked = (ItemType.DESIGN to design.id) in favouritesState,
+                                        onLikeClick = {
+                                            favouritesViewModel.toggle(ItemType.DESIGN, design.id)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                is HennaDesignsUiState.Error -> {
+                    Text(
+                        text = (designsUiState as HennaDesignsUiState.Error).message,
+                        fontSize = 14.sp,
+                        color = onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 24.dp)
+                    )
+                }
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(16.dp)) }
+
+        item {
+            Button(
+                onClick = { AppNavigator.navigateTo(Screen.AllDesigns(org.occasi.project.domain.model.DesignType.FEET)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(0.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            brush = Brush.horizontalGradient(colors = listOf(primary, onPrimary)),
+                            shape = RoundedCornerShape(16.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Browse Feet / Legs Designs",
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             fontSize = 16.sp

@@ -347,30 +347,77 @@ fun PricingTiersSection(artist: HennaArtist) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            tierOrder.forEach { complexity ->
-                val price = artist.pricingTiers[complexity]
-                if (price != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                color = Color(0xFFFAF5F5),
-                                shape = RoundedCornerShape(8.dp)
+            val hasHandPricing = tierOrder.any { artist.pricingTiers.containsKey("HAND_${it.name}") }
+            if (hasHandPricing) {
+                Text(
+                    text = "Hands",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Color.Gray,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+                tierOrder.forEach { complexity ->
+                    val price = artist.pricingTiers["HAND_${complexity.name}"]
+                    if (price != null) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    color = Color(0xFFFAF5F5),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = complexity.displayName,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Black
                             )
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = complexity.displayName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.Black
-                        )
-                        Text(
-                            text = price.formatAsPrice(),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = Color(0xFF962D37)
-                        )
+                            Text(
+                                text = price.formatAsPrice(),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = Color(0xFF962D37)
+                            )
+                        }
+                    }
+                }
+                Spacer(8)
+            }
+
+            val hasFeetPricing = tierOrder.any { artist.pricingTiers.containsKey("FEET_${it.name}") }
+            if (hasFeetPricing) {
+                Text(
+                    text = "Feet / Legs",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Color.Gray,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+                tierOrder.forEach { complexity ->
+                    val price = artist.pricingTiers["FEET_${complexity.name}"]
+                    if (price != null) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    color = Color(0xFFFAF5F5),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = complexity.displayName,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Black
+                            )
+                            Text(
+                                text = price.formatAsPrice(),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = Color(0xFF962D37)
+                            )
+                        }
                     }
                 }
             }

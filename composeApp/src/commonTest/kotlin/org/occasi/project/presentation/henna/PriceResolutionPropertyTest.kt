@@ -1,6 +1,7 @@
 package org.occasi.project.presentation.henna
 
 import org.occasi.project.domain.model.Complexity
+import org.occasi.project.domain.model.DesignType
 import org.occasi.project.domain.model.HennaArtist
 import org.occasi.project.domain.model.HennaDesign
 import kotlin.random.Random
@@ -9,14 +10,6 @@ import kotlin.test.assertEquals
 
 /**
  * Property-Based Test for Price Resolution from Artist Pricing
- *
- * **Feature: booking-ui-improvements, Property 4: Price Resolution from Artist Pricing**
- * **Validates: Requirements 2.4, 2.5, 3.4**
- *
- * For any artist and for any design, the resolved price SHALL equal the artist's
- * pricingTiers rate for the design's complexity tier when such a pricing row exists.
- * When the artist has no pricing for the design's complexity, the resolved price SHALL
- * fall back to the artist's startingPrice (on the artist detail screen).
  */
 class PriceResolutionPropertyTest {
 
@@ -25,12 +18,17 @@ class PriceResolutionPropertyTest {
     private val allComplexities = Complexity.entries.toList()
 
     private fun generateRandomArtist(
-        forcedTiers: Map<Complexity, Int>? = null
+        forcedTiers: Map<String, Int>? = null
     ): HennaArtist {
         val pricingTiers = forcedTiers ?: run {
             val count = random.nextInt(0, allComplexities.size + 1)
-            allComplexities.shuffled(random).take(count)
-                .associateWith { random.nextInt(100, 10000) }
+            val selectedComplexities = allComplexities.shuffled(random).take(count)
+            val tiersMap = mutableMapOf<String, Int>()
+            selectedComplexities.forEach { complexity ->
+                val type = if (random.nextBoolean()) "HAND" else "FEET"
+                tiersMap["${type}_${complexity.name.uppercase()}"] = random.nextInt(100, 10000)
+            }
+            tiersMap
         }
         return HennaArtist(
             id = random.nextLong(1, Long.MAX_VALUE),
@@ -50,7 +48,7 @@ class PriceResolutionPropertyTest {
             id = random.nextLong(1, Long.MAX_VALUE),
             imageUrl = "https://example.com/design-${random.nextInt(1000)}.jpg",
             name = "Design-${random.nextInt(1000)}",
-            price = random.nextInt(100, 10000),
+            designType = if (random.nextBoolean()) DesignType.HAND else DesignType.FEET,
             complexity = allComplexities[random.nextInt(allComplexities.size)],
             tags = listOf("tag1", "tag2"),
             likes = random.nextInt(0, 1000),
@@ -58,90 +56,68 @@ class PriceResolutionPropertyTest {
         )
     }
 
-    /**
-     * Applies the same price resolution logic used in GallerySection on the artist detail screen.
-     * price = artist.pricingTiers[design.complexity] ?: artist.startingPrice
-     */
     private fun resolvePrice(artist: HennaArtist, design: HennaDesign): Int {
-        return artist.pricingTiers[design.complexity] ?: artist.startingPrice
+        val key = "${design.designType.name}_${design.complexity.name.uppercase()}"
+        return artist.pricingTiers[key] ?: artist.startingPrice
     }
 
-    /**
-     * Property 4: When the artist has a pricing tier for the design's complexity,
-     * the resolved price SHALL equal that tier's price.
-     */
     @Test
     fun `property - resolved price equals pricingTiers entry when present`() {
         repeat(iterations) { iteration ->
-            val artist = generateRandomArtist()
             val design = generateRandomDesign()
-
-            val resolvedPrice = resolvePrice(artist, design)
-
-            if (design.complexity in artist.pricingTiers) {
-                assertEquals(
-                    artist.pricingTiers[design.complexity],
-                    resolvedPrice,
-                    "Iteration $iteration: For complexity ${design.complexity}, " +
-                    "expected tier price ${artist.pricingTiers[design.complexity]} " +
-                    "but got $resolvedPrice"
-                )
-            }
-        }
-    }
-
-    /**
-     * Property 4: When the artist has no pricing for the design's complexity,
-     * the resolved price SHALL fall back to the artist's startingPrice.
-     */
-    @Test
-    fun `property - resolved price falls back to startingPrice when no tier exists`() {
-        repeat(iterations) { iteration ->
-            val artist = generateRandomArtist()
-            val design = generateRandomDesign()
-
-            val resolvedPrice = resolvePrice(artist, design)
-
-            if (design.complexity !in artist.pricingTiers) {
-                assertEquals(
-                    artist.startingPrice,
-                    resolvedPrice,
-                    "Iteration $iteration: For complexity ${design.complexity} " +
-                    "not in artist tiers ${artist.pricingTiers.keys}, " +
-                    "expected fallback to startingPrice ${artist.startingPrice} " +
-                    "but got $resolvedPrice"
-                )
-            }
-        }
-    }
-
-    /**
-     * Property 4: When the artist has all pricing tiers, the resolved price
-     * SHALL always equal the tier price (never the fallback).
-     */
-    @Test
-    fun `property - artist with all tiers never falls back to startingPrice`() {
-        repeat(iterations) { iteration ->
-            val allTiers = allComplexities.associateWith { random.nextInt(100, 10000) }
-            val artist = generateRandomArtist(forcedTiers = allTiers)
-            val design = generateRandomDesign()
+            val key = "${design.designType.name}_${design.complexity.name.uppercase()}"
+            val artist = generateRandomArtist(forcedTiers = mapOf(key to random.nextInt(100, 10000)))
 
             val resolvedPrice = resolvePrice(artist, design)
 
             assertEquals(
-                allTiers[design.complexity],
+                artist.pricingTiers[key],
                 resolvedPrice,
-                "Iteration $iteration: Artist has all tiers, " +
-                "expected ${allTiers[design.complexity]} for ${design.complexity} " +
+                "Iteration $iteration: For key $key, " +
+                "expected tier price ${artist.pricingTiers[key]} " +
                 "but got $resolvedPrice"
             )
         }
     }
 
-    /**
-     * Property 4: When the artist has no pricing tiers at all, the resolved price
-     * SHALL always be the artist's startingPrice.
-     */
+    @Test
+    fun `property - resolved price falls back to startingPrice when no tier exists`() {
+        repeat(iterations) { iteration ->
+            val design = generateRandomDesign()
+            val artist = generateRandomArtist(forcedTiers = emptyMap())
+
+            val resolvedPrice = resolvePrice(artist, design)
+
+            assertEquals(
+                artist.startingPrice,
+                resolvedPrice,
+                "Iteration $iteration: expected fallback to startingPrice ${artist.startingPrice} but got $resolvedPrice"
+            )
+        }
+    }
+
+    @Test
+    fun `property - artist with all tiers never falls back to startingPrice`() {
+        repeat(iterations) { iteration ->
+            val design = generateRandomDesign()
+            val allTiers = mutableMapOf<String, Int>()
+            DesignType.entries.forEach { type ->
+                allComplexities.forEach { complexity ->
+                    allTiers["${type.name}_${complexity.name.uppercase()}"] = random.nextInt(100, 10000)
+                }
+            }
+            val artist = generateRandomArtist(forcedTiers = allTiers)
+            val resolvedPrice = resolvePrice(artist, design)
+            val key = "${design.designType.name}_${design.complexity.name.uppercase()}"
+
+            assertEquals(
+                allTiers[key],
+                resolvedPrice,
+                "Iteration $iteration: Artist has all tiers, expected ${allTiers[key]} for $key but got $resolvedPrice"
+            )
+        }
+    }
+
     @Test
     fun `property - artist with no tiers always resolves to startingPrice`() {
         repeat(iterations) { iteration ->
@@ -153,8 +129,7 @@ class PriceResolutionPropertyTest {
             assertEquals(
                 artist.startingPrice,
                 resolvedPrice,
-                "Iteration $iteration: Artist has no tiers, " +
-                "expected startingPrice ${artist.startingPrice} but got $resolvedPrice"
+                "Iteration $iteration: Artist has no tiers, expected startingPrice ${artist.startingPrice} but got $resolvedPrice"
             )
         }
     }

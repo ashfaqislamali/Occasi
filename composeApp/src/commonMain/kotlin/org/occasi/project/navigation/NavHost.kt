@@ -24,6 +24,7 @@ import org.occasi.project.presentation.bookingdetails.BookingFlowScreen
 import org.occasi.project.presentation.bookingdetails.BookingViewModel
 import org.occasi.project.presentation.designs.AllDesignsScreen
 import org.occasi.project.presentation.designs.DesignDetailScreen
+import org.occasi.project.presentation.customizebooking.CustomizeBookingScreen
 import org.occasi.project.presentation.henna.ArtistDetailScreen
 import org.occasi.project.presentation.henna.HennaArtistsScreen
 import org.occasi.project.presentation.home.HomeScreen
@@ -109,8 +110,20 @@ fun NavHost() {
             }
             is Screen.BookingCreation -> {
                 val viewModel: BookingCreationViewModel = koinViewModel(
-                    key = "booking-creation-${screen.designId}-${screen.artistId}",
-                    parameters = { parametersOf(screen.designId, screen.artistId, screen.price, screen.designName, screen.artistName, screen.complexity, screen.designImageUrl) }
+                    key = "booking-creation-${screen.handDesignId ?: 0}-${screen.feetDesignId ?: 0}-${screen.artistId}",
+                    parameters = {
+                        parametersOf(
+                            screen.handDesignId,
+                            screen.feetDesignId,
+                            screen.handCoverage,
+                            screen.artistId,
+                            screen.price,
+                            screen.designName,
+                            screen.artistName,
+                            screen.complexity,
+                            screen.designImageUrl
+                        )
+                    }
                 )
                 BookingCreationScreen(viewModel = viewModel)
             }
@@ -134,7 +147,7 @@ fun NavHost() {
                     else -> OnboardingStep1Screen(viewModel = viewModel)
                 }
             }
-            is Screen.AllDesigns -> AllDesignsScreen()
+            is Screen.AllDesigns -> AllDesignsScreen(designType = screen.designType)
             is Screen.ChooseDesign -> AllDesignsScreen(
                 selectionMode = true,
                 artistId = screen.artistId,
@@ -143,14 +156,20 @@ fun NavHost() {
             )
             is Screen.ChooseArtist -> HennaArtistsScreen(
                 selectionMode = true,
-                designId = screen.designId,
+                handDesignId = screen.handDesignId,
+                feetDesignId = screen.feetDesignId,
+                handCoverage = screen.handCoverage,
+                handComplexity = screen.handComplexity,
+                feetComplexity = screen.feetComplexity,
                 designName = screen.designName,
-                designComplexity = screen.complexity,
-                designImageUrl = screen.designImageUrl,
-                designPrice = screen.designPrice
+                designImageUrl = screen.designImageUrl
             )
             is Screen.DesignDetailScreen -> DesignDetailScreen(
                 designId = screen.designId
+            )
+            is Screen.CustomizeBooking -> CustomizeBookingScreen(
+                primaryDesignId = screen.primaryDesignId,
+                artistId = screen.artistId
             )
             is Screen.MyServices -> MyServicesScreen()
             is Screen.BookingDetailView -> {

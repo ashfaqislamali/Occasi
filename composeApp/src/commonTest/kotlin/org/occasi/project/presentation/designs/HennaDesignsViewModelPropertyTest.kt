@@ -1,6 +1,7 @@
 package org.occasi.project.presentation.designs
 
 import org.occasi.project.domain.model.Complexity
+import org.occasi.project.domain.model.DesignType
 import org.occasi.project.domain.model.HennaDesign
 import kotlin.random.Random
 import kotlin.test.Test
@@ -10,8 +11,8 @@ import kotlin.test.assertTrue
 /**
  * Property-Based Tests for HennaDesignsViewModel filtering functions.
  * 
- * Tests the correctness of complexity and price range filtering.
- * Category filtering has been removed — tags replace categories.
+ * Tests the correctness of complexity filtering.
+ * Category and price filtering have been removed.
  */
 class HennaDesignsViewModelPropertyTest {
 
@@ -25,12 +26,12 @@ class HennaDesignsViewModelPropertyTest {
      */
     private fun generateRandomHennaDesign(
         complexityOverride: Complexity? = null,
-        priceOverride: Int? = null
+        designTypeOverride: DesignType? = null
     ): HennaDesign {
         val id = random.nextLong(1, Long.MAX_VALUE)
         val name = "Design ${generateRandomString(3, 10)}"
         val imageUrl = "https://example.com/${generateRandomString(5, 20)}.jpg"
-        val price = priceOverride ?: random.nextInt(100, 5000)
+        val designType = designTypeOverride ?: DesignType.entries[random.nextInt(DesignType.entries.size)]
         val complexity = complexityOverride ?: Complexity.entries[random.nextInt(Complexity.entries.size)]
         val tagCount = random.nextInt(1, 4)
         val tags = sampleTags.shuffled(random).take(tagCount)
@@ -41,7 +42,7 @@ class HennaDesignsViewModelPropertyTest {
             id = id,
             imageUrl = imageUrl,
             name = name,
-            price = price,
+            designType = designType,
             complexity = complexity,
             tags = tags,
             likes = likes,
@@ -65,14 +66,6 @@ class HennaDesignsViewModelPropertyTest {
                 DesignSection("Detailed Artistry", designs.filter { it.complexity == Complexity.MID }),
                 DesignSection("Intricate Masterpieces", designs.filter { it.complexity == Complexity.COMPLEX }),
                 DesignSection("Bridal Collection", designs.filter { it.complexity == Complexity.BRIDAL })
-            ).filter { it.designs.isNotEmpty() }
-        }
-
-        fun getDesignsByPriceRange(designs: List<HennaDesign>): List<DesignSection> {
-            return listOf(
-                DesignSection("Budget Friendly", designs.filter { it.price < 500 }),
-                DesignSection("Premium Picks", designs.filter { it.price in 500..1500 }),
-                DesignSection("Luxury Collection", designs.filter { it.price > 1500 })
             ).filter { it.designs.isNotEmpty() }
         }
     }
@@ -171,97 +164,6 @@ class HennaDesignsViewModelPropertyTest {
         }
     }
 
-    // ==================== Property 8: Price Range Filtering ====================
-
-    /**
-     * Property 8: Price Range Filtering Produces Correct Subsets
-     * 
-     * **Feature: henna-designs-api-integration, Property 8: Price Range Filtering Produces Correct Subsets**
-     * **Validates: Requirements 7.1, 7.2, 7.3**
-     */
-    @Test
-    fun `property 8 - price range filtering produces correct subsets`() {
-        repeat(iterations) { iteration ->
-            val listSize = random.nextInt(0, 50)
-            val designs = List(listSize) { generateRandomHennaDesign() }
-
-            val sections = filteringHelper.getDesignsByPriceRange(designs)
-
-            sections.forEach { section ->
-                when (section.title) {
-                    "Budget Friendly" -> {
-                        section.designs.forEach { design ->
-                            assertTrue(
-                                design.price < 500,
-                                "Iteration $iteration: 'Budget Friendly' should only contain designs with price < 500, got ${design.price}"
-                            )
-                        }
-                    }
-                    "Premium Picks" -> {
-                        section.designs.forEach { design ->
-                            assertTrue(
-                                design.price in 500..1500,
-                                "Iteration $iteration: 'Premium Picks' should only contain designs with price in [500, 1500], got ${design.price}"
-                            )
-                        }
-                    }
-                    "Luxury Collection" -> {
-                        section.designs.forEach { design ->
-                            assertTrue(
-                                design.price > 1500,
-                                "Iteration $iteration: 'Luxury Collection' should only contain designs with price > 1500, got ${design.price}"
-                            )
-                        }
-                    }
-                }
-            }
-
-            val totalInSections = sections.sumOf { it.designs.size }
-            assertEquals(
-                designs.size, totalInSections,
-                "Iteration $iteration: Total designs in sections ($totalInSections) should equal input size (${designs.size})"
-            )
-        }
-    }
-
-    /**
-     * Property 8 (continued): Price boundaries are correctly handled
-     */
-    @Test
-    fun `property 8 - price boundaries are correctly handled`() {
-        repeat(iterations) { iteration ->
-            val boundaryDesigns = listOf(
-                generateRandomHennaDesign(priceOverride = 499),
-                generateRandomHennaDesign(priceOverride = 500),
-                generateRandomHennaDesign(priceOverride = 1500),
-                generateRandomHennaDesign(priceOverride = 1501)
-            )
-
-            val sections = filteringHelper.getDesignsByPriceRange(boundaryDesigns)
-
-            val budgetSection = sections.find { it.title == "Budget Friendly" }
-            val premiumSection = sections.find { it.title == "Premium Picks" }
-            val luxurySection = sections.find { it.title == "Luxury Collection" }
-
-            assertTrue(
-                budgetSection?.designs?.any { it.price == 499 } == true,
-                "Iteration $iteration: Price 499 should be in 'Budget Friendly'"
-            )
-            assertTrue(
-                premiumSection?.designs?.any { it.price == 500 } == true,
-                "Iteration $iteration: Price 500 should be in 'Premium Picks'"
-            )
-            assertTrue(
-                premiumSection?.designs?.any { it.price == 1500 } == true,
-                "Iteration $iteration: Price 1500 should be in 'Premium Picks'"
-            )
-            assertTrue(
-                luxurySection?.designs?.any { it.price == 1501 } == true,
-                "Iteration $iteration: Price 1501 should be in 'Luxury Collection'"
-            )
-        }
-    }
-
     // ==================== Property 9: ViewModel Data Preservation ====================
 
     /**
@@ -317,7 +219,7 @@ class HennaDesignsViewModelPropertyTest {
                 assertEquals(original.id, preserved.id, "Iteration $iteration, Index $index: id should be preserved")
                 assertEquals(original.imageUrl, preserved.imageUrl, "Iteration $iteration, Index $index: imageUrl should be preserved")
                 assertEquals(original.name, preserved.name, "Iteration $iteration, Index $index: name should be preserved")
-                assertEquals(original.price, preserved.price, "Iteration $iteration, Index $index: price should be preserved")
+                assertEquals(original.designType, preserved.designType, "Iteration $iteration, Index $index: designType should be preserved")
                 assertEquals(original.complexity, preserved.complexity, "Iteration $iteration, Index $index: complexity should be preserved")
                 assertEquals(original.tags, preserved.tags, "Iteration $iteration, Index $index: tags should be preserved")
                 assertEquals(original.likes, preserved.likes, "Iteration $iteration, Index $index: likes should be preserved")

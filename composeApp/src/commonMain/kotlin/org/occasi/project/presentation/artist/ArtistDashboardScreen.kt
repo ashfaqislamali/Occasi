@@ -47,6 +47,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -1098,15 +1100,27 @@ private fun PricingEditBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
-    var simplePrice by remember { mutableStateOf(currentTiers["SIMPLE"]?.toString() ?: "") }
-    var midPrice by remember { mutableStateOf(currentTiers["MID"]?.toString() ?: "") }
-    var complexPrice by remember { mutableStateOf(currentTiers["COMPLEX"]?.toString() ?: "") }
-    var bridalPrice by remember { mutableStateOf(currentTiers["BRIDAL"]?.toString() ?: "") }
+    var selectedTab by remember { mutableStateOf(0) } // 0 = Hands, 1 = Feet / Legs
 
-    var simpleError by remember { mutableStateOf<String?>(null) }
-    var midError by remember { mutableStateOf<String?>(null) }
-    var complexError by remember { mutableStateOf<String?>(null) }
-    var bridalError by remember { mutableStateOf<String?>(null) }
+    var handSimplePrice by remember { mutableStateOf(currentTiers["HAND_SIMPLE"]?.toString() ?: "") }
+    var handMidPrice by remember { mutableStateOf(currentTiers["HAND_MID"]?.toString() ?: "") }
+    var handComplexPrice by remember { mutableStateOf(currentTiers["HAND_COMPLEX"]?.toString() ?: "") }
+    var handBridalPrice by remember { mutableStateOf(currentTiers["HAND_BRIDAL"]?.toString() ?: "") }
+
+    var feetSimplePrice by remember { mutableStateOf(currentTiers["FEET_SIMPLE"]?.toString() ?: "") }
+    var feetMidPrice by remember { mutableStateOf(currentTiers["FEET_MID"]?.toString() ?: "") }
+    var feetComplexPrice by remember { mutableStateOf(currentTiers["FEET_COMPLEX"]?.toString() ?: "") }
+    var feetBridalPrice by remember { mutableStateOf(currentTiers["FEET_BRIDAL"]?.toString() ?: "") }
+
+    var handSimpleError by remember { mutableStateOf<String?>(null) }
+    var handMidError by remember { mutableStateOf<String?>(null) }
+    var handComplexError by remember { mutableStateOf<String?>(null) }
+    var handBridalError by remember { mutableStateOf<String?>(null) }
+
+    var feetSimpleError by remember { mutableStateOf<String?>(null) }
+    var feetMidError by remember { mutableStateOf<String?>(null) }
+    var feetComplexError by remember { mutableStateOf<String?>(null) }
+    var feetBridalError by remember { mutableStateOf<String?>(null) }
 
     // Track previous updating state to detect success
     var wasUpdating by remember { mutableStateOf(false) }
@@ -1119,37 +1133,70 @@ private fun PricingEditBottomSheet(
     }
 
     fun validateAndSubmit() {
-        var hasError = false
+        var hasHandError = false
+        var hasFeetError = false
 
         // Validate each non-empty field is a positive integer
-        simpleError = if (simplePrice.isNotBlank()) {
-            val value = simplePrice.toIntOrNull()
-            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        handSimpleError = if (handSimplePrice.isNotBlank()) {
+            val value = handSimplePrice.toIntOrNull()
+            if (value == null || value <= 0) { hasHandError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
         } else null
 
-        midError = if (midPrice.isNotBlank()) {
-            val value = midPrice.toIntOrNull()
-            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        handMidError = if (handMidPrice.isNotBlank()) {
+            val value = handMidPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasHandError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
         } else null
 
-        complexError = if (complexPrice.isNotBlank()) {
-            val value = complexPrice.toIntOrNull()
-            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        handComplexError = if (handComplexPrice.isNotBlank()) {
+            val value = handComplexPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasHandError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
         } else null
 
-        bridalError = if (bridalPrice.isNotBlank()) {
-            val value = bridalPrice.toIntOrNull()
-            if (value == null || value <= 0) { hasError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        handBridalError = if (handBridalPrice.isNotBlank()) {
+            val value = handBridalPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasHandError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
         } else null
 
-        if (hasError) return
+        feetSimpleError = if (feetSimplePrice.isNotBlank()) {
+            val value = feetSimplePrice.toIntOrNull()
+            if (value == null || value <= 0) { hasFeetError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        feetMidError = if (feetMidPrice.isNotBlank()) {
+            val value = feetMidPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasFeetError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        feetComplexError = if (feetComplexPrice.isNotBlank()) {
+            val value = feetComplexPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasFeetError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        feetBridalError = if (feetBridalPrice.isNotBlank()) {
+            val value = feetBridalPrice.toIntOrNull()
+            if (value == null || value <= 0) { hasFeetError = true; UiStrings.ArtistProfile.MUST_BE_POSITIVE_NUMBER } else null
+        } else null
+
+        if (hasHandError) {
+            selectedTab = 0
+            return
+        }
+        if (hasFeetError) {
+            selectedTab = 1
+            return
+        }
 
         // Build tiers map from non-empty fields
         val tiers = mutableMapOf<String, Int>()
-        simplePrice.toIntOrNull()?.let { tiers["SIMPLE"] = it }
-        midPrice.toIntOrNull()?.let { tiers["MID"] = it }
-        complexPrice.toIntOrNull()?.let { tiers["COMPLEX"] = it }
-        bridalPrice.toIntOrNull()?.let { tiers["BRIDAL"] = it }
+        handSimplePrice.toIntOrNull()?.let { tiers["HAND_SIMPLE"] = it }
+        handMidPrice.toIntOrNull()?.let { tiers["HAND_MID"] = it }
+        handComplexPrice.toIntOrNull()?.let { tiers["HAND_COMPLEX"] = it }
+        handBridalPrice.toIntOrNull()?.let { tiers["HAND_BRIDAL"] = it }
+
+        feetSimplePrice.toIntOrNull()?.let { tiers["FEET_SIMPLE"] = it }
+        feetMidPrice.toIntOrNull()?.let { tiers["FEET_MID"] = it }
+        feetComplexPrice.toIntOrNull()?.let { tiers["FEET_COMPLEX"] = it }
+        feetBridalPrice.toIntOrNull()?.let { tiers["FEET_BRIDAL"] = it }
 
         if (tiers.isEmpty()) return
 
@@ -1180,49 +1227,100 @@ private fun PricingEditBottomSheet(
                 color = muted
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Simple tier field
-            PricingField(
-                label = "Simple",
-                value = simplePrice,
-                onValueChange = { simplePrice = it; simpleError = null },
-                error = simpleError,
-                enabled = !isUpdating
-            )
+            TabRow(
+                selectedTabIndex = selectedTab,
+                containerColor = Color.Transparent,
+                contentColor = primaryColor
+            ) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("Hands") }
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("Feet / Legs") }
+                )
+            }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Mid tier field
-            PricingField(
-                label = "Mid",
-                value = midPrice,
-                onValueChange = { midPrice = it; midError = null },
-                error = midError,
-                enabled = !isUpdating
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Complex tier field
-            PricingField(
-                label = "Complex",
-                value = complexPrice,
-                onValueChange = { complexPrice = it; complexError = null },
-                error = complexError,
-                enabled = !isUpdating
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Bridal tier field
-            PricingField(
-                label = "Bridal",
-                value = bridalPrice,
-                onValueChange = { bridalPrice = it; bridalError = null },
-                error = bridalError,
-                enabled = !isUpdating
-            )
+            if (selectedTab == 0) {
+                // Hands Simple
+                PricingField(
+                    label = "Simple (Hands)",
+                    value = handSimplePrice,
+                    onValueChange = { handSimplePrice = it; handSimpleError = null },
+                    error = handSimpleError,
+                    enabled = !isUpdating
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                // Hands Mid
+                PricingField(
+                    label = "Mid (Hands)",
+                    value = handMidPrice,
+                    onValueChange = { handMidPrice = it; handMidError = null },
+                    error = handMidError,
+                    enabled = !isUpdating
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                // Hands Complex
+                PricingField(
+                    label = "Complex (Hands)",
+                    value = handComplexPrice,
+                    onValueChange = { handComplexPrice = it; handComplexError = null },
+                    error = handComplexError,
+                    enabled = !isUpdating
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                // Hands Bridal
+                PricingField(
+                    label = "Bridal (Hands)",
+                    value = handBridalPrice,
+                    onValueChange = { handBridalPrice = it; handBridalError = null },
+                    error = handBridalError,
+                    enabled = !isUpdating
+                )
+            } else {
+                // Feet Simple
+                PricingField(
+                    label = "Simple (Feet / Legs)",
+                    value = feetSimplePrice,
+                    onValueChange = { feetSimplePrice = it; feetSimpleError = null },
+                    error = feetSimpleError,
+                    enabled = !isUpdating
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                // Feet Mid
+                PricingField(
+                    label = "Mid (Feet / Legs)",
+                    value = feetMidPrice,
+                    onValueChange = { feetMidPrice = it; feetMidError = null },
+                    error = feetMidError,
+                    enabled = !isUpdating
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                // Feet Complex
+                PricingField(
+                    label = "Complex (Feet / Legs)",
+                    value = feetComplexPrice,
+                    onValueChange = { feetComplexPrice = it; feetComplexError = null },
+                    error = feetComplexError,
+                    enabled = !isUpdating
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                // Feet Bridal
+                PricingField(
+                    label = "Bridal (Feet / Legs)",
+                    value = feetBridalPrice,
+                    onValueChange = { feetBridalPrice = it; feetBridalError = null },
+                    error = feetBridalError,
+                    enabled = !isUpdating
+                )
+            }
 
             // API error display
             if (error != null) {

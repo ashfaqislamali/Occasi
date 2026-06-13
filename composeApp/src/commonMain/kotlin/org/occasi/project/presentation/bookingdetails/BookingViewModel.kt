@@ -105,7 +105,9 @@ class BookingViewModel(
             val request = CreateBookingRequestDto(
                 userId = 0L, // userId is resolved server-side from the JWT token
                 artistId = artistId,
-                designId = designId,
+                handDesignId = designId,
+                feetDesignId = null,
+                handCoverage = "BOTH",
                 scheduledDateTime = scheduledDateTime,
                 customerName = state.customerName,
                 customerPhone = state.customerPhone,

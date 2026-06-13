@@ -99,8 +99,11 @@ private class FakeApiClient {
     // Default booking response for create/cancel operations
     val defaultBookingResponse = BookingResponseDto(
         id = 1L,
-        designId = 10L,
-        designName = "Bridal Mehndi",
+        handDesignId = 10L,
+        handDesignName = "Bridal Mehndi",
+        feetDesignId = null,
+        feetDesignName = null,
+        handCoverage = "BOTH",
         artistId = 5L,
         artistName = "Priya Sharma",
         price = 2500,
@@ -236,7 +239,9 @@ class CacheInvalidationUnitTest {
         val request = CreateBookingRequestDto(
             userId = 1L,
             artistId = 5L,
-            designId = 10L,
+            handDesignId = 10L,
+            feetDesignId = null,
+            handCoverage = "BOTH",
             scheduledDateTime = "2024-03-15T10:00:00",
             customerName = "Anita Desai",
             customerPhone = "+91-9876543210",
@@ -288,7 +293,9 @@ class CacheInvalidationUnitTest {
         val request = CreateBookingRequestDto(
             userId = 1L,
             artistId = 5L,
-            designId = 10L,
+            handDesignId = 10L,
+            feetDesignId = null,
+            handCoverage = "BOTH",
             scheduledDateTime = "2024-03-15T10:00:00",
             customerName = "Anita Desai",
             customerPhone = "+91-9876543210",

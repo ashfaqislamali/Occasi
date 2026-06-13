@@ -11,8 +11,10 @@ sealed class Screen {
     data class BookingConfirmation(val bookingId: Long) : Screen()
     data class InvitationCardDetailScreen(val cardId: Long) : Screen()
     data class Onboarding(val sessionId: Long = System.nanoTime()) : Screen()
-    data object AllDesigns : Screen()
+    data class AllDesigns(val designType: org.occasi.project.domain.model.DesignType? = null) : Screen()
+    data class CustomizeBooking(val primaryDesignId: Long, val artistId: Long? = null) : Screen()
     data class DesignDetailScreen(val designId: Long) : Screen()
+    val dummy: Int = 0 // just keeping format clean
     data class Otp(val phone: String) : Screen()
     data object MyServices : Screen()
     data class BookingDetailView(val bookingId: Long) : Screen()
@@ -22,10 +24,12 @@ sealed class Screen {
     data object ArtistDashboard : Screen()
     data object ArtistProfile : Screen()
     data class BookingCreation(
-        val designId: Long,
+        val handDesignId: Long?,
+        val feetDesignId: Long?,
+        val handCoverage: String?,
         val artistId: Long,
         val price: Int,
-        val designName: String,
+        val designName: String?,
         val artistName: String,
         val complexity: String,
         val designImageUrl: String = ""
@@ -36,11 +40,13 @@ sealed class Screen {
         val startingPrice: Int
     ) : Screen()
     data class ChooseArtist(
-        val designId: Long,
+        val handDesignId: Long?,
+        val feetDesignId: Long?,
+        val handCoverage: String?,
+        val handComplexity: String?,
+        val feetComplexity: String?,
         val designName: String,
-        val complexity: String,
-        val designImageUrl: String,
-        val designPrice: Int
+        val designImageUrl: String
     ) : Screen()
     data class CardOrder(
         val cardId: Long,

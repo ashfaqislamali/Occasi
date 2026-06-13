@@ -1,6 +1,7 @@
 package org.occasi.project.presentation.home
 
 import org.occasi.project.domain.model.Complexity
+import org.occasi.project.domain.model.DesignType
 import org.occasi.project.domain.model.HennaDesign
 import kotlin.random.Random
 import kotlin.test.Test
@@ -8,11 +9,6 @@ import kotlin.test.assertEquals
 
 /**
  * Property-Based Test for Home Screen Max 4 Designs Display
- * 
- * **Feature: henna-designs-api-integration, Property 4: Home Screen Displays Maximum 4 Designs**
- * **Validates: Requirements 2.3**
- * 
- * For any list of N designs (where N >= 0), the Home Screen SHALL display exactly min(N, 4) design cards.
  */
 class HomeScreenDesignsPropertyTest {
 
@@ -23,18 +19,18 @@ class HomeScreenDesignsPropertyTest {
         val id = random.nextLong(1, Long.MAX_VALUE)
         val imageUrl = "https://example.com/${generateRandomString(5, 20)}.jpg"
         val name = "Design ${generateRandomString(3, 10)}"
-        val price = random.nextInt(100, 50000)
         val complexity = Complexity.entries[random.nextInt(Complexity.entries.size)]
         val tags = listOf("BRIDAL", "WEDDING", "ARABIC", "MINIMAL", "TRADITIONAL")
             .shuffled(random).take(random.nextInt(1, 4))
         val likes = random.nextInt(0, 10000)
         val bookingCount = random.nextInt(0, 1000)
+        val designType = if (random.nextBoolean()) DesignType.HAND else DesignType.FEET
 
         return HennaDesign(
             id = id,
             imageUrl = imageUrl,
             name = name,
-            price = price,
+            designType = designType,
             complexity = complexity,
             tags = tags,
             likes = likes,
@@ -77,11 +73,7 @@ class HomeScreenDesignsPropertyTest {
             displayedDesigns.forEachIndexed { index, displayed ->
                 assertEquals(
                     designs[index].id, displayed.id,
-                    "Iteration $iteration: Displayed design at index $index should be the same as original design at index $index"
-                )
-                assertEquals(
-                    designs[index].price, displayed.price,
-                    "Iteration $iteration: Displayed design price at index $index should match"
+                    "Iteration $iteration: Displayed design should match original design"
                 )
             }
         }

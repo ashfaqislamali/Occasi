@@ -24,6 +24,7 @@ class HennaDesignDtoPropertyTest {
     }
 
     private val complexities = listOf("Simple", "Mid", "Complex")
+    private val designTypes = listOf("HAND", "FEET")
     private val sampleTagStrings = listOf(
         "BRIDAL,WEDDING,TRADITIONAL",
         "ARABIC,MINIMAL",
@@ -37,7 +38,7 @@ class HennaDesignDtoPropertyTest {
             id = random.nextLong(1, Long.MAX_VALUE),
             imageUrl = "https://picsum.photos/id/${random.nextInt(1, 1000)}/300/300",
             name = "Design ${generateRandomString(3, 10)}",
-            price = random.nextInt(100, 5000),
+            designType = designTypes.random(),
             complexity = complexities.random(),
             tags = sampleTagStrings.random(),
             likes = random.nextInt(0, 10000),
@@ -61,7 +62,7 @@ class HennaDesignDtoPropertyTest {
             assertEquals(originalDto.id, deserializedDto.id, "Iteration $iteration: id should be preserved")
             assertEquals(originalDto.imageUrl, deserializedDto.imageUrl, "Iteration $iteration: imageUrl should be preserved")
             assertEquals(originalDto.name, deserializedDto.name, "Iteration $iteration: name should be preserved")
-            assertEquals(originalDto.price, deserializedDto.price, "Iteration $iteration: price should be preserved")
+            assertEquals(originalDto.designType, deserializedDto.designType, "Iteration $iteration: designType should be preserved")
             assertEquals(originalDto.complexity, deserializedDto.complexity, "Iteration $iteration: complexity should be preserved")
             assertEquals(originalDto.tags, deserializedDto.tags, "Iteration $iteration: tags should be preserved")
             assertEquals(originalDto.likes, deserializedDto.likes, "Iteration $iteration: likes should be preserved")
@@ -75,14 +76,12 @@ class HennaDesignDtoPropertyTest {
         repeat(iterations) { iteration ->
             val id = random.nextLong(1, Long.MAX_VALUE)
             val imageUrl = "https://picsum.photos/id/${random.nextInt(1, 1000)}/300/300"
-            val price = random.nextInt(100, 5000)
             val complexity = complexities.random()
 
             val jsonWithoutOptionals = """
                 {
                     "id": $id,
                     "imageUrl": "$imageUrl",
-                    "price": $price,
                     "complexity": "$complexity"
                 }
             """.trimIndent()
@@ -90,6 +89,7 @@ class HennaDesignDtoPropertyTest {
             val dto = json.decodeFromString<HennaDesignDto>(jsonWithoutOptionals)
 
             assertEquals("", dto.name, "Iteration $iteration: name should default to empty string")
+            assertEquals("HAND", dto.designType, "Iteration $iteration: designType should default to HAND")
             assertEquals("", dto.tags, "Iteration $iteration: tags should default to empty string")
             assertEquals(0, dto.likes, "Iteration $iteration: likes should default to 0")
             assertEquals(0, dto.numberOfPeopleBooked, "Iteration $iteration: numberOfPeopleBooked should default to 0")

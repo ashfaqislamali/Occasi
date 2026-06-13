@@ -19,9 +19,11 @@ enum class BookingStep {
 data class BookingCreationState(
     val currentStep: BookingStep = BookingStep.DATE_TIME,
     // Context — passed in from navigation
-    val designId: Long = 0,
+    val handDesignId: Long? = null,
+    val feetDesignId: Long? = null,
+    val handCoverage: String? = null,
     val artistId: Long = 0,
-    val designName: String = "",
+    val designName: String? = null,
     val artistName: String = "",
     val complexity: String = "",
     val price: Int = 0,

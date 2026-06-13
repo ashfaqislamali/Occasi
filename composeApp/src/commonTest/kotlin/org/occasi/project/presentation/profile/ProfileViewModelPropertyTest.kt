@@ -70,7 +70,7 @@ class ProfileViewModelPropertyTest {
             Screen.Profile,
             Screen.ProfileDetail,
             Screen.HennaArtists,
-            Screen.AllDesigns,
+            Screen.AllDesigns(),
             Screen.InvitationCards
         )
         return screens[random.nextInt(screens.size)]

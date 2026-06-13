@@ -58,7 +58,8 @@ fun AllDesignsScreen(
     selectionMode: Boolean = false,
     artistId: Long = 0,
     artistName: String = "",
-    artistStartingPrice: Int = 0
+    artistStartingPrice: Int = 0,
+    designType: org.occasi.project.domain.model.DesignType? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isOnline by connectivityMonitor.isOnline.collectAsState()
@@ -68,11 +69,21 @@ fun AllDesignsScreen(
     val primary = Color(0xFF962D37)
     val onSurfaceVariant = Color(0xFF524343)
 
+    val title = if (selectionMode) {
+        UiStrings.Designs.CHOOSE_YOUR_DESIGN
+    } else {
+        when (designType) {
+            org.occasi.project.domain.model.DesignType.HAND -> "Hand Designs"
+            org.occasi.project.domain.model.DesignType.FEET -> "Feet/Legs Designs"
+            else -> UiStrings.Designs.ALL_DESIGNS
+        }
+    }
+
     Scaffold(
         containerColor = Color.White,
         topBar = {
             AppTopBar(
-                title = if (selectionMode) UiStrings.Designs.CHOOSE_YOUR_DESIGN else UiStrings.Designs.ALL_DESIGNS,
+                title = title,
                 onBack = { AppNavigator.goBack() }
             )
         }
@@ -93,6 +104,11 @@ fun AllDesignsScreen(
             is HennaDesignsUiState.Success -> {
                 val state = uiState as HennaDesignsUiState.Success
                 val isRefreshing = false
+                val filteredDesigns = if (designType != null) {
+                    state.filteredDesigns.filter { it.designType == designType }
+                } else {
+                    state.filteredDesigns
+                }
 
                 PullToRefreshBox(
                     isRefreshing = isRefreshing,
@@ -123,11 +139,11 @@ fun AllDesignsScreen(
                                 selectedTag = state.selectedTag,
                                 onTagSelected = { viewModel.onTagSelected(it) },
                                 selectedSort = state.sortOption,
-                                onSortSelected = { viewModel.onSortSelected(it) },
+                                	onSortSelected = { viewModel.onSortSelected(it) },
                                 modifier = Modifier.width(64.dp)
                             )
 
-                            if (state.filteredDesigns.isEmpty()) {
+                            if (filteredDesigns.isEmpty()) {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
                                     contentAlignment = Alignment.Center
@@ -147,7 +163,7 @@ fun AllDesignsScreen(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     items(
-                                        items = state.filteredDesigns,
+                                        items = filteredDesigns,
                                         key = { it.id }
                                     ) { design ->
                                         DesignGridCard(
@@ -158,16 +174,11 @@ fun AllDesignsScreen(
                                             },
                                             onClick = {
                                                 if (selectionMode) {
-                                                    // Artist flow: design selected → go to booking
+                                                    // Artist flow: design selected → go to customize booking wizard!
                                                     AppNavigator.navigateTo(
-                                                        Screen.BookingCreation(
-                                                            designId = design.id,
-                                                            artistId = artistId,
-                                                            price = artistStartingPrice,
-                                                            designName = design.name,
-                                                            artistName = artistName,
-                                                            complexity = design.complexity.displayName,
-                                                            designImageUrl = design.imageUrl
+                                                        Screen.CustomizeBooking(
+                                                            primaryDesignId = design.id,
+                                                            artistId = artistId
                                                         )
                                                     )
                                                 } else {

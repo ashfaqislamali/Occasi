@@ -81,7 +81,9 @@ class BookingCreationViewModelPropertyTest {
     }
 
     private fun randomBaseState(): BookingCreationState = BookingCreationState(
-        designId = random.nextLong(1, 10000),
+        handDesignId = random.nextLong(1, 10000),
+        feetDesignId = null,
+        handCoverage = "BOTH",
         artistId = random.nextLong(1, 10000),
         price = random.nextInt(100, 10000),
         designName = randomString(),
@@ -735,7 +737,7 @@ class BookingCreationViewModelPropertyTest {
             )
 
             // Context data should also be preserved
-            assertEquals(state.designId, result.designId, "Iteration $iteration: designId preserved")
+            assertEquals(state.handDesignId, result.handDesignId, "Iteration $iteration: handDesignId preserved")
             assertEquals(state.artistId, result.artistId, "Iteration $iteration: artistId preserved")
             assertEquals(state.price, result.price, "Iteration $iteration: price preserved")
             assertEquals(state.designName, result.designName, "Iteration $iteration: designName preserved")

@@ -67,8 +67,11 @@ class ArtistDashboardViewModelPropertyTest {
         val date = scheduledDate ?: randomLocalDate()
         return BookingDetail(
             id = random.nextLong(1, 10000),
-            designId = random.nextLong(1, 1000),
-            designName = randomString(),
+            handDesignId = random.nextLong(1, 1000),
+            handDesignName = randomString(),
+            feetDesignId = null,
+            feetDesignName = null,
+            handCoverage = "BOTH",
             artistId = random.nextLong(1, 1000),
             artistName = randomString(),
             price = random.nextInt(100, 10000),

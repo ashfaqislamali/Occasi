@@ -50,7 +50,7 @@ class BottomNavPropertyTest {
         Screen.BookingConfirmation(bookingId = random.nextLong(1, 10000)),
         Screen.InvitationCardDetailScreen(cardId = random.nextLong(1, 10000)),
         Screen.Onboarding(),
-        Screen.AllDesigns,
+        Screen.AllDesigns(),
         Screen.DesignDetailScreen(designId = random.nextLong(1, 10000)),
         Screen.Otp(phone = "1234567890"),
         Screen.MyServices,
@@ -70,29 +70,25 @@ class BottomNavPropertyTest {
     }
 
     // -----------------------------------------------------------------------
-    // The set of screens that should show the bottom bar
-    // -----------------------------------------------------------------------
-
-    private val bottomBarScreens = setOf(Screen.Home, Screen.MyServices, Screen.Profile)
-
     // -----------------------------------------------------------------------
     // Property 2: Bottom bar visibility determined by screen type
     //
     // For any Screen value, the bottom navigation bar is visible if and only
-    // if the screen is Screen.Home, Screen.MyServices, or Screen.Profile.
+    // if the screen is Screen.Home, Screen.AllDesigns, Screen.MyServices, or Screen.Profile.
     // For all other screen types, the bottom bar is hidden.
     //
     // **Validates: Requirements 1.7, 1.8**
     // -----------------------------------------------------------------------
 
     @Test
-    fun `property 2 - bottom bar visible only for Home, MyServices, Profile`() {
+    fun `property 2 - bottom bar visible only for Home, AllDesigns, MyServices, Profile`() {
         repeat(iterations) { iteration ->
             val screen = randomScreen()
 
             val visible = shouldShowBottomBar(screen)
 
             val expected = screen is Screen.Home
+                    || screen is Screen.AllDesigns
                     || screen is Screen.MyServices
                     || screen is Screen.Profile
 
@@ -105,8 +101,9 @@ class BottomNavPropertyTest {
     }
 
     @Test
-    fun `property 2 - bottom bar visible for all three tab screens`() {
-        bottomBarScreens.forEach { screen ->
+    fun `property 2 - bottom bar visible for all four bottom bar screens`() {
+        val screens = listOf(Screen.Home, Screen.AllDesigns(), Screen.MyServices, Screen.Profile)
+        screens.forEach { screen ->
             assertTrue(
                 shouldShowBottomBar(screen),
                 "shouldShowBottomBar($screen) should be true"
@@ -115,8 +112,10 @@ class BottomNavPropertyTest {
     }
 
     @Test
-    fun `property 2 - bottom bar hidden for all non-tab screens`() {
-        val nonTabScreens = allScreens().filter { it !in bottomBarScreens }
+    fun `property 2 - bottom bar hidden for all non-bottom bar screens`() {
+        val nonTabScreens = allScreens().filter { screen ->
+            screen !is Screen.Home && screen !is Screen.AllDesigns && screen !is Screen.MyServices && screen !is Screen.Profile
+        }
         nonTabScreens.forEach { screen ->
             assertFalse(
                 shouldShowBottomBar(screen),

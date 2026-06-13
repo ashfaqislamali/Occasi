@@ -37,11 +37,11 @@ class ArtistDetailViewModel(
                         .first()
                         .getOrDefault(emptyList())
 
-                    val offeredComplexities = artist.pricingTiers.keys
-                    val catalogDesigns = if (offeredComplexities.isEmpty()) {
+                    val offeredTiers = artist.pricingTiers.keys
+                    val catalogDesigns = if (offeredTiers.isEmpty()) {
                         emptyList()
                     } else {
-                        allDesigns.filter { it.complexity in offeredComplexities }
+                        allDesigns.filter { "${it.designType.name.uppercase()}_${it.complexity.name.uppercase()}" in offeredTiers }
                     }
 
                     val allArtists = hennaArtistRepository.getHennaArtists()
