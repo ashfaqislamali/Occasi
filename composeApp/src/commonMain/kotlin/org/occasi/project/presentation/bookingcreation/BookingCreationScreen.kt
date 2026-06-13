@@ -194,8 +194,7 @@ private fun ContextHeader(state: BookingCreationState) {
                 complexity = handDesign.complexity.displayName,
                 designId = handDesign.id,
                 artistName = state.artistName,
-                artistId = state.artistId,
-                price = null
+                artistId = state.artistId
             )
             // Render Feet Design Card
             SingleDesignContextCard(
@@ -204,11 +203,8 @@ private fun ContextHeader(state: BookingCreationState) {
                 complexity = feetDesign.complexity.displayName,
                 designId = feetDesign.id,
                 artistName = state.artistName,
-                artistId = state.artistId,
-                price = null
+                artistId = state.artistId
             )
-            // Show total price card
-            TotalPriceCard(price = state.price)
         } else {
             // Render single card
             SingleDesignContextCard(
@@ -217,8 +213,7 @@ private fun ContextHeader(state: BookingCreationState) {
                 complexity = state.complexity,
                 designId = state.handDesignId ?: state.feetDesignId ?: 0L,
                 artistName = state.artistName,
-                artistId = state.artistId,
-                price = state.price
+                artistId = state.artistId
             )
         }
     }
@@ -231,8 +226,7 @@ private fun SingleDesignContextCard(
     complexity: String,
     designId: Long,
     artistName: String,
-    artistId: Long,
-    price: Int?
+    artistId: Long
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -294,14 +288,6 @@ private fun SingleDesignContextCard(
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF3F51B5),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        )
-                    }
-                    if (price != null) {
-                        Text(
-                            text = "₹$price",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = primary
                         )
                     }
                 }

@@ -167,12 +167,12 @@ private fun CustomizeBookingContent(
                 ) {
                     Column {
                         Text(
-                            text = "Add a Complementary $complementaryTypeName Design?",
+                            text = "Add $complementaryTypeName Design?",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = Color(0xFF221919)
                         )
                         Text(
-                            text = "Match your primary choice with a complementary design",
+                            text = "Complete your look with a design for your ${if (complementaryType == DesignType.FEET) "feet" else "hands"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFF857373)
                         )
@@ -207,7 +207,7 @@ private fun CustomizeBookingContent(
 
                 if (displayComplementaryDesigns.isEmpty()) {
                     Text(
-                        text = "No complementary designs available",
+                        text = "No designs available",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
@@ -248,33 +248,6 @@ private fun CustomizeBookingContent(
                         selectedCoverage = state.handCoverage,
                         onCoverageClick = onCoverageClick
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // Tip card for doubling price
-                    Surface(
-                        color = Color(0xFFFFF1F1),
-                        border = BorderStroke(1.dp, Color(0xFFFFD1D1)),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                tint = Color(0xFF962D37),
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Note: Selecting 'Both sides' doubles the artist's rate for the hand design.",
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                color = Color(0xFF962D37)
-                            )
-                        }
-                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
             }
@@ -440,7 +413,7 @@ private fun HandCoverageSelector(
     val options = listOf(
         Triple("FRONT", "Front", "Front of Hand"),
         Triple("BACK", "Back", "Back of Hand"),
-        Triple("BOTH", "Both Sides", "Double Price")
+        Triple("BOTH", "Both Sides", "Front & Back")
     )
 
     Row(

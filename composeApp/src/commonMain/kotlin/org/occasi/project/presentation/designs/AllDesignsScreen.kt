@@ -70,7 +70,10 @@ fun AllDesignsScreen(
     val primary = Color(0xFF962D37)
     val onSurfaceVariant = Color(0xFF524343)
 
-    val title = if (selectionMode) {
+    val title = if (isComplementarySelection) {
+        val typeName = if (designType == org.occasi.project.domain.model.DesignType.HAND) "Hand" else "Feet"
+        "Choose $typeName Design"
+    } else if (selectionMode) {
         UiStrings.Designs.CHOOSE_YOUR_DESIGN
     } else {
         when (designType) {
@@ -174,21 +177,13 @@ fun AllDesignsScreen(
                                                 favouritesViewModel.toggle(ItemType.DESIGN, design.id)
                                             },
                                             onClick = {
-                                                if (isComplementarySelection) {
-                                                    AppNavigator.selectedComplementaryDesign = design
-                                                    AppNavigator.goBack()
-                                                } else if (selectionMode) {
-                                                    // Artist flow: design selected → go to customize booking wizard!
-                                                    AppNavigator.navigateTo(
-                                                        Screen.CustomizeBooking(
-                                                            primaryDesignId = design.id,
-                                                            artistId = artistId
-                                                        )
+                                                AppNavigator.navigateTo(
+                                                    Screen.DesignDetailScreen(
+                                                        designId = design.id,
+                                                        artistId = if (selectionMode) artistId else null,
+                                                        isComplementarySelection = isComplementarySelection
                                                     )
-                                                } else {
-                                                    // Browse mode: go to design detail
-                                                    AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = design.id))
-                                                }
+                                                )
                                             }
                                         )
                                     }

@@ -170,7 +170,9 @@ fun NavHost() {
                 designImageUrl = screen.designImageUrl
             )
             is Screen.DesignDetailScreen -> DesignDetailScreen(
-                designId = screen.designId
+                designId = screen.designId,
+                artistId = screen.artistId,
+                isComplementarySelection = screen.isComplementarySelection
             )
             is Screen.CustomizeBooking -> CustomizeBookingScreen(
                 primaryDesignId = screen.primaryDesignId,

@@ -18,7 +18,11 @@ sealed class Screen {
         val artistId: Long?
     ) : Screen()
     data class CustomizeBooking(val primaryDesignId: Long, val artistId: Long? = null) : Screen()
-    data class DesignDetailScreen(val designId: Long) : Screen()
+    data class DesignDetailScreen(
+        val designId: Long,
+        val artistId: Long? = null,
+        val isComplementarySelection: Boolean = false
+    ) : Screen()
     val dummy: Int = 0 // just keeping format clean
     data class Otp(val phone: String) : Screen()
     data object MyServices : Screen()

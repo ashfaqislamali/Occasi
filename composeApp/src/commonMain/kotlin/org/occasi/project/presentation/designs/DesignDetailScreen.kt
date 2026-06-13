@@ -76,7 +76,11 @@ import org.occasi.project.theme.Black
 import org.occasi.project.theme.White
 
 @Composable
-fun DesignDetailScreen(designId: Long) {
+fun DesignDetailScreen(
+    designId: Long,
+    artistId: Long? = null,
+    isComplementarySelection: Boolean = false
+) {
     val viewModel: DesignDetailViewModel = koinViewModel(
         key = "design-$designId",
         parameters = { parametersOf(designId) }
@@ -142,7 +146,9 @@ fun DesignDetailScreen(designId: Long) {
                     DesignDetailContent(
                         design = state.design,
                         similarDesigns = state.similarDesigns,
-                        artistsForComplexity = state.artistsForComplexity
+                        artistsForComplexity = state.artistsForComplexity,
+                        artistId = artistId,
+                        isComplementarySelection = isComplementarySelection
                     )
                 }
             }
@@ -167,7 +173,9 @@ fun DesignDetailScreen(designId: Long) {
 private fun DesignDetailContent(
     design: HennaDesign,
     similarDesigns: List<HennaDesign>,
-    artistsForComplexity: List<ArtistWithPriceDto> = emptyList()
+    artistsForComplexity: List<ArtistWithPriceDto> = emptyList(),
+    artistId: Long? = null,
+    isComplementarySelection: Boolean = false
 ) {
     var isLiked by remember { mutableStateOf(false) }
 
@@ -215,7 +223,9 @@ private fun DesignDetailContent(
                     Spacer(modifier = Modifier.height(16.dp))
                     DesignBookButton(
                         design = design,
-                        artistsForComplexity = artistsForComplexity
+                        artistsForComplexity = artistsForComplexity,
+                        artistId = artistId,
+                        isComplementarySelection = isComplementarySelection
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     DesignSpecsSection(design = design)
@@ -330,20 +340,47 @@ private fun ComplexityBadge(complexity: String) {
 @Composable
 private fun DesignBookButton(
     design: HennaDesign,
-    artistsForComplexity: List<ArtistWithPriceDto>
+    artistsForComplexity: List<ArtistWithPriceDto>,
+    artistId: Long?,
+    isComplementarySelection: Boolean
 ) {
     Column {
+        val buttonText = when {
+            isComplementarySelection -> "Add to Booking"
+            artistId != null && artistId > 0 -> "Select Design"
+            artistsForComplexity.isNotEmpty() -> UiStrings.Designs.BOOK_THIS_DESIGN
+            else -> UiStrings.Designs.NO_ARTISTS_FOR_COMPLEXITY
+        }
+
+        val isEnabled = isComplementarySelection || (artistId != null && artistId > 0) || artistsForComplexity.isNotEmpty()
+
         PrimaryButton(
-            text = if (artistsForComplexity.isNotEmpty()) UiStrings.Designs.BOOK_THIS_DESIGN else UiStrings.Designs.NO_ARTISTS_FOR_COMPLEXITY,
+            text = buttonText,
             onClick = {
-                // Navigate to artist list in selection mode
-                AppNavigator.navigateTo(
-                    Screen.CustomizeBooking(
-                        primaryDesignId = design.id
-                    )
-                )
+                when {
+                    isComplementarySelection -> {
+                        AppNavigator.selectedComplementaryDesign = design
+                        AppNavigator.goBack() // pop DesignDetailScreen
+                        AppNavigator.goBack() // pop AllDesignsScreen
+                    }
+                    artistId != null && artistId > 0 -> {
+                        AppNavigator.navigateTo(
+                            Screen.CustomizeBooking(
+                                primaryDesignId = design.id,
+                                artistId = artistId
+                            )
+                        )
+                    }
+                    else -> {
+                        AppNavigator.navigateTo(
+                            Screen.CustomizeBooking(
+                                primaryDesignId = design.id
+                            )
+                        )
+                    }
+                }
             },
-            enabled = artistsForComplexity.isNotEmpty(),
+            enabled = isEnabled,
             modifier = Modifier.fillMaxWidth().height(50.dp),
             shape = RoundedCornerShape(10.dp),
             textStyle = MaterialTheme.typography.titleMedium.copy(color = Color.White)
