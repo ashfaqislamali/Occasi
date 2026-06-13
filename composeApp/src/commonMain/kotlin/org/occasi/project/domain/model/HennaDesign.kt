@@ -12,5 +12,6 @@ data class HennaDesign(
     val complexity: Complexity,
     val tags: List<String>,
     val likes: Int,
-    val bookingCount: Int
+    val bookingCount: Int,
+    val startingPrice: Int = 0
 )

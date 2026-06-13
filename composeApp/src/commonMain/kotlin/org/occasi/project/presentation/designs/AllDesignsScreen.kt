@@ -56,6 +56,7 @@ fun AllDesignsScreen(
     connectivityMonitor: ConnectivityMonitor = koinInject(),
     favouritesViewModel: FavouritesViewModel = koinInject(),
     selectionMode: Boolean = false,
+    isComplementarySelection: Boolean = false,
     artistId: Long = 0,
     artistName: String = "",
     artistStartingPrice: Int = 0,
@@ -173,7 +174,10 @@ fun AllDesignsScreen(
                                                 favouritesViewModel.toggle(ItemType.DESIGN, design.id)
                                             },
                                             onClick = {
-                                                if (selectionMode) {
+                                                if (isComplementarySelection) {
+                                                    AppNavigator.selectedComplementaryDesign = design
+                                                    AppNavigator.goBack()
+                                                } else if (selectionMode) {
                                                     // Artist flow: design selected → go to customize booking wizard!
                                                     AppNavigator.navigateTo(
                                                         Screen.CustomizeBooking(

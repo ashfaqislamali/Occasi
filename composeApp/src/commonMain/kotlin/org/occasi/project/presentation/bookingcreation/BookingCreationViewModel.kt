@@ -28,7 +28,8 @@ class BookingCreationViewModel(
     val artistName: String,
     val complexity: String,
     val designImageUrl: String = "",
-    private val createBookingUseCase: CreateBookingUseCase
+    private val createBookingUseCase: CreateBookingUseCase,
+    private val getDesignByIdUseCase: org.occasi.project.domain.usecase.GetHennaDesignByIdUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -45,6 +46,26 @@ class BookingCreationViewModel(
         )
     )
     val state: StateFlow<BookingCreationState> = _state.asStateFlow()
+
+    init {
+        loadDesignDetails()
+    }
+
+    private fun loadDesignDetails() {
+        viewModelScope.launch {
+            var hand: org.occasi.project.domain.model.HennaDesign? = null
+            var feet: org.occasi.project.domain.model.HennaDesign? = null
+
+            if (handDesignId != null && handDesignId > 0) {
+                getDesignByIdUseCase(handDesignId).onSuccess { hand = it }
+            }
+            if (feetDesignId != null && feetDesignId > 0) {
+                getDesignByIdUseCase(feetDesignId).onSuccess { feet = it }
+            }
+
+            _state.update { it.copy(handDesign = hand, feetDesign = feet) }
+        }
+    }
 
     private val debouncedValidator = DebouncedValidator(viewModelScope)
 

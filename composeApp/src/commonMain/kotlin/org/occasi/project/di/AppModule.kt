@@ -174,7 +174,8 @@ val appModule = module {
             artistName = params[6],
             complexity = params[7],
             designImageUrl = (params.values.getOrNull(8) as? String) ?: "",
-            createBookingUseCase = get()
+            createBookingUseCase = get(),
+            getDesignByIdUseCase = get()
         )
     }
     viewModel { params ->

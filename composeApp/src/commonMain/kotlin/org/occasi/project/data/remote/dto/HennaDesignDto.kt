@@ -15,5 +15,6 @@ data class HennaDesignDto(
     val complexity: String,  // "Simple", "Mid", "Complex"
     val tags: String = "",   // Comma-separated tags e.g. "BRIDAL,ARABIC,WEDDING"
     val likes: Int = 0,
-    val numberOfPeopleBooked: Int = 0
+    val numberOfPeopleBooked: Int = 0,
+    val startingPrice: Int = 0
 )

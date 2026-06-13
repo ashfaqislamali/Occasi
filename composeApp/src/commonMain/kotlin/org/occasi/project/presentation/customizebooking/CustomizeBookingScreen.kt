@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +44,13 @@ fun CustomizeBookingScreen(primaryDesignId: Long, artistId: Long?) {
         parameters = { parametersOf(primaryDesignId, artistId) }
     )
     val state by viewModel.uiState.collectAsState()
+
+    // Handle return from Complementary Design selection
+    val returnedComplementaryDesign = AppNavigator.selectedComplementaryDesign
+    if (returnedComplementaryDesign != null && state is CustomizeBookingUiState.Success) {
+        viewModel.setComplementaryDesign(returnedComplementaryDesign)
+        AppNavigator.selectedComplementaryDesign = null
+    }
 
     Scaffold(
         topBar = {
@@ -150,20 +158,54 @@ private fun CustomizeBookingContent(
 
             // 2. Complementary Designs selection carousel
             item {
-                val complementaryTypeName = if (state.primaryDesign.designType == DesignType.HAND) "Feet" else "Hand"
-                Text(
-                    text = "Add a Complementary $complementaryTypeName Design?",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color(0xFF221919)
-                )
-                Text(
-                    text = "Match your primary choice with a complementary design",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF857373)
-                )
+                val complementaryType = if (state.primaryDesign.designType == DesignType.HAND) DesignType.FEET else DesignType.HAND
+                val complementaryTypeName = if (complementaryType == DesignType.FEET) "Feet" else "Hand"
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "Add a Complementary $complementaryTypeName Design?",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = Color(0xFF221919)
+                        )
+                        Text(
+                            text = "Match your primary choice with a complementary design",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF857373)
+                        )
+                    }
+                    Text(
+                        text = "Show All",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = Color(0xFF962D37),
+                            fontWeight = FontWeight.Bold
+                        ),
+                        modifier = Modifier.clickable {
+                            AppNavigator.navigateTo(
+                                Screen.ChooseComplementaryDesign(
+                                    designType = complementaryType,
+                                    primaryDesignId = state.primaryDesign.id,
+                                    artistId = artistId
+                                )
+                            )
+                        }
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
 
-                if (state.complementaryDesigns.isEmpty()) {
+                val displayComplementaryDesigns = remember(state.complementaryDesigns, state.selectedComplementaryDesign) {
+                    val list = state.complementaryDesigns.toMutableList()
+                    val selected = state.selectedComplementaryDesign
+                    if (selected != null && list.none { it.id == selected.id }) {
+                        list.add(0, selected)
+                    }
+                    list
+                }
+
+                if (displayComplementaryDesigns.isEmpty()) {
                     Text(
                         text = "No complementary designs available",
                         style = MaterialTheme.typography.bodyMedium,
@@ -174,7 +216,7 @@ private fun CustomizeBookingContent(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(vertical = 4.dp)
                     ) {
-                        items(state.complementaryDesigns) { design ->
+                        items(displayComplementaryDesigns) { design ->
                             val isSelected = state.selectedComplementaryDesign?.id == design.id
                             ComplementaryDesignItem(
                                 design = design,
@@ -350,11 +392,23 @@ private fun ComplementaryDesignItem(
                     overflow = TextOverflow.Ellipsis,
                     color = Color(0xFF221919)
                 )
-                Text(
-                    text = design.complexity.displayName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF857373)
-                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = design.complexity.displayName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF857373)
+                    )
+                    Text(
+                        text = "From ₹${design.startingPrice}",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        color = Color(0xFF962D37)
+                    )
+                }
             }
 
             if (isSelected) {

@@ -12,6 +12,11 @@ sealed class Screen {
     data class InvitationCardDetailScreen(val cardId: Long) : Screen()
     data class Onboarding(val sessionId: Long = System.nanoTime()) : Screen()
     data class AllDesigns(val designType: org.occasi.project.domain.model.DesignType? = null) : Screen()
+    data class ChooseComplementaryDesign(
+        val designType: org.occasi.project.domain.model.DesignType,
+        val primaryDesignId: Long,
+        val artistId: Long?
+    ) : Screen()
     data class CustomizeBooking(val primaryDesignId: Long, val artistId: Long? = null) : Screen()
     data class DesignDetailScreen(val designId: Long) : Screen()
     val dummy: Int = 0 // just keeping format clean

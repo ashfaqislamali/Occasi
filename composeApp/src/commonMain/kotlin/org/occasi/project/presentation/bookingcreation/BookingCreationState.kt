@@ -28,6 +28,8 @@ data class BookingCreationState(
     val complexity: String = "",
     val price: Int = 0,
     val designImageUrl: String = "",
+    val handDesign: org.occasi.project.domain.model.HennaDesign? = null,
+    val feetDesign: org.occasi.project.domain.model.HennaDesign? = null,
     // Step 1: Date/Time
     val selectedDate: String = "",       // ISO date string (yyyy-MM-dd)
     val selectedTime: String = "",       // HH:mm format

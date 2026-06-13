@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 object AppNavigator {
     private val screenStack = mutableStateListOf<Screen>()
 
+    var selectedComplementaryDesign: org.occasi.project.domain.model.HennaDesign? = null
+
     var currentScreen: Screen by mutableStateOf(Screen.Splash)
         private set
 

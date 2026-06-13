@@ -148,6 +148,11 @@ fun NavHost() {
                 }
             }
             is Screen.AllDesigns -> AllDesignsScreen(designType = screen.designType)
+            is Screen.ChooseComplementaryDesign -> AllDesignsScreen(
+                selectionMode = false,
+                isComplementarySelection = true,
+                designType = screen.designType
+            )
             is Screen.ChooseDesign -> AllDesignsScreen(
                 selectionMode = true,
                 artistId = screen.artistId,

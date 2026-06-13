@@ -22,7 +22,8 @@ fun HennaDesignDto.toDomain(): HennaDesign = HennaDesign(
     complexity = Complexity.fromString(complexity),
     tags = tags.parseTags(),
     likes = likes,
-    bookingCount = numberOfPeopleBooked
+    bookingCount = numberOfPeopleBooked,
+    startingPrice = startingPrice
 )
 
 /**

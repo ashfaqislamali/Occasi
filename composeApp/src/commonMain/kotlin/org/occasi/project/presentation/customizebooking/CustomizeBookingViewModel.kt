@@ -93,6 +93,18 @@ class CustomizeBookingViewModel(
         }
     }
 
+    fun setComplementaryDesign(design: HennaDesign) {
+        val currentState = _uiState.value as? CustomizeBookingUiState.Success ?: return
+        val updatedState = currentState.copy(selectedComplementaryDesign = design)
+        viewModelScope.launch {
+            val finalPrice = calculatePriceForState(updatedState)
+            _uiState.update { (it as CustomizeBookingUiState.Success).copy(
+                selectedComplementaryDesign = design,
+                calculatedPrice = finalPrice
+            ) }
+        }
+    }
+
     fun updateHandCoverage(coverage: String) {
         val currentState = _uiState.value as? CustomizeBookingUiState.Success ?: return
         val updatedState = currentState.copy(handCoverage = coverage)

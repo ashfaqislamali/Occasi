@@ -179,6 +179,61 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
 
 @Composable
 private fun ContextHeader(state: BookingCreationState) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        val handDesign = state.handDesign
+        val feetDesign = state.feetDesign
+
+        if (handDesign != null && feetDesign != null) {
+            // Render Hand Design Card
+            SingleDesignContextCard(
+                name = handDesign.name,
+                imageUrl = handDesign.imageUrl,
+                complexity = handDesign.complexity.displayName,
+                designId = handDesign.id,
+                artistName = state.artistName,
+                artistId = state.artistId,
+                price = null
+            )
+            // Render Feet Design Card
+            SingleDesignContextCard(
+                name = feetDesign.name,
+                imageUrl = feetDesign.imageUrl,
+                complexity = feetDesign.complexity.displayName,
+                designId = feetDesign.id,
+                artistName = state.artistName,
+                artistId = state.artistId,
+                price = null
+            )
+            // Show total price card
+            TotalPriceCard(price = state.price)
+        } else {
+            // Render single card
+            SingleDesignContextCard(
+                name = state.designName ?: "",
+                imageUrl = state.designImageUrl,
+                complexity = state.complexity,
+                designId = state.handDesignId ?: state.feetDesignId ?: 0L,
+                artistName = state.artistName,
+                artistId = state.artistId,
+                price = state.price
+            )
+        }
+    }
+}
+
+@Composable
+private fun SingleDesignContextCard(
+    name: String,
+    imageUrl: String,
+    complexity: String,
+    designId: Long,
+    artistName: String,
+    artistId: Long,
+    price: Int?
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -190,10 +245,10 @@ private fun ContextHeader(state: BookingCreationState) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Design thumbnail (64×64dp, rounded corners)
-            if (state.designImageUrl.isNotBlank()) {
+            if (imageUrl.isNotBlank()) {
                 AsyncImage(
-                    model = state.designImageUrl,
-                    contentDescription = "${state.designName} preview",
+                    model = imageUrl,
+                    contentDescription = "$name preview",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(64.dp)
@@ -212,14 +267,14 @@ private fun ContextHeader(state: BookingCreationState) {
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = state.designName ?: "",
+                    text = name,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF1C1B1F)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = UiStrings.byArtist(state.artistName),
+                    text = UiStrings.byArtist(artistName),
                     fontSize = 14.sp,
                     color = onSurfaceVariant
                 )
@@ -234,26 +289,27 @@ private fun ContextHeader(state: BookingCreationState) {
                         color = Color(0xFFF0F0FF)
                     ) {
                         Text(
-                            text = state.complexity,
+                            text = complexity,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF3F51B5),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                         )
                     }
-                    Text(
-                        text = "₹${state.price}",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = primary
-                    )
+                    if (price != null) {
+                        Text(
+                            text = "₹$price",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = primary
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    val designId = state.handDesignId ?: state.feetDesignId ?: 0L
                     if (designId > 0) {
                         Text(
                             text = UiStrings.Booking.VIEW_DESIGN,
@@ -265,19 +321,48 @@ private fun ContextHeader(state: BookingCreationState) {
                             }
                         )
                     }
-                    if (state.artistId > 0) {
+                    if (artistId > 0) {
                         Text(
                             text = UiStrings.Booking.VIEW_ARTIST_PROFILE,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = primary,
                             modifier = Modifier.clickable {
-                                AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = state.artistId))
+                                AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artistId))
                             }
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TotalPriceCard(price: Int) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F1)),
+        border = BorderStroke(1.dp, Color(0xFFFFD1D1))
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Total Booking Price",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = primary
+            )
+            Text(
+                text = "₹$price",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = primary
+            )
         }
     }
 }
@@ -607,31 +692,37 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                 )
 
                 // Design image + details row
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (state.designImageUrl.isNotBlank()) {
-                        AsyncImage(
-                            model = state.designImageUrl,
-                            contentDescription = "${state.designName} preview",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(80.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(Res.drawable.mehndi_designer_banner),
-                            contentDescription = "Design placeholder",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(80.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        SummaryRow("Design", state.designName ?: "")
-                        SummaryRow("Artist", state.artistName)
-                        SummaryRow("Complexity", state.complexity)
+                if (state.handDesign != null && state.feetDesign != null) {
+                    DesignSummaryRow(design = state.handDesign, artistName = state.artistName)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    DesignSummaryRow(design = state.feetDesign, artistName = state.artistName)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (state.designImageUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = state.designImageUrl,
+                                contentDescription = "${state.designName} preview",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(80.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                            )
+                        } else {
+                            Image(
+                                painter = painterResource(Res.drawable.mehndi_designer_banner),
+                                contentDescription = "Design placeholder",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(80.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            SummaryRow("Design", state.designName ?: "")
+                            SummaryRow("Artist", state.artistName)
+                            SummaryRow("Complexity", state.complexity)
+                        }
                     }
                 }
 
@@ -825,6 +916,26 @@ private fun SuccessContent(bookingId: Long?) {
                 text = "Done",
                 onClick = { AppNavigator.goBack() }
             )
+        }
+    }
+}
+
+@Composable
+private fun DesignSummaryRow(design: org.occasi.project.domain.model.HennaDesign, artistName: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AsyncImage(
+            model = design.imageUrl,
+            contentDescription = "${design.name} preview",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(60.dp)
+                .clip(RoundedCornerShape(8.dp))
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+            SummaryRow("Design", design.name)
+            SummaryRow("Artist", artistName)
+            SummaryRow("Complexity", design.complexity.displayName)
         }
     }
 }

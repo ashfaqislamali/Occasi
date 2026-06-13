@@ -151,9 +151,10 @@ fun DesignCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (design.designType == org.occasi.project.domain.model.DesignType.HAND) "Hands" else "Feet / Legs",
-                        fontSize = 12.sp,
-                        color = onSurfaceVariant
+                        text = "From ₹${design.startingPrice}",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = primary
                     )
 
                     // Likes count with heart icon
