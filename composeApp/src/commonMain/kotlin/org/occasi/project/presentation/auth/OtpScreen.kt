@@ -3,6 +3,7 @@ package org.occasi.project.presentation.auth
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -11,6 +12,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,15 +28,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,39 +43,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import occasi.composeapp.generated.resources.Res
-import occasi.composeapp.generated.resources.arrow_forward
 import occasi.composeapp.generated.resources.henna_overlay
-import occasi.composeapp.generated.resources.occasi_wordmark
+import occasi.composeapp.generated.resources.occasi_logo
 import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
-import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.strings.UiStrings
-import org.occasi.project.presentation.util.FieldKeys
-import org.occasi.project.theme.onBackground
 import org.occasi.project.theme.BerryRed
 import org.occasi.project.theme.OnPrimaryFixed
-import org.occasi.project.theme.OutlineColor
-import org.occasi.project.theme.OutlineVariantColor
-import org.occasi.project.theme.PrimaryFixed
-import org.occasi.project.theme.PrimaryFixedDim
-import org.occasi.project.theme.TertiaryFixedDim
 import org.occasi.project.theme.WarmRose
 
 @Composable
@@ -103,6 +102,15 @@ fun OtpScreen(
             repeatMode = RepeatMode.Reverse
         )
     )
+
+    val focusRequesters = remember { List(6) { FocusRequester() } }
+    val otp = formState.otp
+
+    // Automatically manage focus based on OTP input length changes
+    LaunchedEffect(otp.length) {
+        val targetIndex = otp.length.coerceIn(0, 5)
+        focusRequesters[targetIndex].requestFocus()
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 1. Immersive Henna Background Overlay
@@ -161,7 +169,7 @@ fun OtpScreen(
             )
         }
 
-        // 4. Main Scrollable Container
+        // 4. Main Scrollable Container (Direct layout, no glassmorphism panel)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -169,168 +177,263 @@ fun OtpScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Brand Wordmark Section
+            // Brand Logo Section
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(bottom = 32.dp)
             ) {
-                // Wordmark with pulsing transition
                 Image(
-                    painter = painterResource(resource = Res.drawable.occasi_wordmark),
-                    contentDescription = UiStrings.Login.APP_NAME,
+                    painter = painterResource(resource = Res.drawable.occasi_logo),
+                    contentDescription = "Occasi Logo",
                     modifier = Modifier
-                        .height(96.dp)
-                        .width(220.dp)
+                        .size(96.dp)
                         .graphicsLayer {
                             scaleX = pulseScale
                             scaleY = pulseScale
                         },
                     contentScale = ContentScale.Fit
                 )
+            }
 
-                Spacer(modifier = Modifier.height(16.dp))
+            // Heading Section
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(bottom = 32.dp)
+            ) {
+                Text(
+                    text = "Verify OTP",
+                    color = WarmRose,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val fullText = UiStrings.Verification.otpSentTo(phone)
+                val annotatedString = buildAnnotatedString {
+                    val phoneIndex = fullText.indexOf(phone)
+                    if (phoneIndex >= 0) {
+                        append(fullText.substring(0, phoneIndex))
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold, color = WarmRose)) {
+                            append(phone)
+                        }
+                        append(fullText.substring(phoneIndex + phone.length))
+                    } else {
+                        append(fullText)
+                    }
+                }
 
                 Text(
-                    text = UiStrings.Login.APP_TAGLINE,
+                    text = annotatedString,
                     color = WarmRose.copy(alpha = 0.8f),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 32.dp),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp
+                    )
                 )
             }
 
-            // Sophisticated Content Panel (Glassmorphism)
-            Column(
+            // OTP Input Form Row
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        color = onBackground.copy(alpha = 0.4f),
-                        shape = RoundedCornerShape(24.dp)
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = Color.White.copy(alpha = 0.05f),
-                        shape = RoundedCornerShape(24.dp)
-                    )
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(bottom = 32.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Header
-                Text(
-                    text = UiStrings.Verification.TITLE,
-                    color = PrimaryFixedDim,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
+                for (i in 0 until 6) {
+                    val digit = if (i < otp.length) otp[i].toString() else ""
+                    var isFocused by remember { mutableStateOf(false) }
 
-                Text(
-                    text = UiStrings.Verification.otpSentTo(phone),
-                    color = WarmRose.copy(alpha = 0.8f),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(bottom = 24.dp)
-                )
-
-                // OTP Code Input (Carved Text Field)
-                CarvedOtpField(
-                    value = formState.otp,
-                    onValueChange = { value ->
-                        if (value.length <= 6) {
-                            viewModel.onOtpChanged(value)
-                        }
-                    },
-                    error = formState.fieldErrors[FieldKeys.OTP]
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Verify Button
-                PrimaryButton(
-                    text = "",
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = BerryRed,
-                        contentColor = Color.White,
-                        disabledContainerColor = Color(0xFF451F21),
-                        disabledContentColor = Color.White.copy(alpha = 0.3f)
-                    ),
-                    onClick = {
-                        viewModel.verifyOtp(phone, formState.otp)
-                    },
-                    enabled = formState.isFormValid && uiState !is OtpUiState.Loading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .then(
-                            if (formState.isFormValid && uiState !is OtpUiState.Loading) {
-                                Modifier.shadow(8.dp, RoundedCornerShape(12.dp))
-                            } else {
-                                Modifier
-                            }
-                        ),
-                    shape = RoundedCornerShape(12.dp),
-                    textStyle = MaterialTheme.typography.titleMedium.copy(
-                        color = Color.White
-                    ),
-                    content = {
-                        if (uiState is OtpUiState.Loading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = Color.White,
-                                strokeWidth = 2.dp
+                    Box(
+                        modifier = Modifier
+                            .width(48.dp)
+                            .height(56.dp)
+                            .background(
+                                color = if (isFocused) WarmRose.copy(alpha = 0.2f) else WarmRose.copy(alpha = 0.1f),
+                                shape = RoundedCornerShape(12.dp)
                             )
-                        } else {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                                modifier = Modifier.fillMaxSize()
-                              ) {
-                                Text(
-                                    text = UiStrings.Verification.VERIFY,
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        color = Color.White
-                                    )
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Image(
-                                    painter = painterResource(resource = Res.drawable.arrow_forward),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                            .border(
+                                width = 2.dp,
+                                color = if (isFocused) WarmRose else WarmRose.copy(alpha = 0.3f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .clickable {
+                                val targetIndex = otp.length.coerceIn(0, 5)
+                                focusRequesters[targetIndex].requestFocus()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BasicTextField(
+                            value = digit,
+                            onValueChange = { newValue ->
+                                val clean = newValue.filter { it.isDigit() }
+                                if (clean.length <= 1) {
+                                    val newOtp = buildString {
+                                        for (j in 0 until 6) {
+                                            if (j == i) {
+                                                append(clean)
+                                            } else {
+                                                val existingChar = otp.getOrNull(j)
+                                                if (existingChar != null) {
+                                                    append(existingChar)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    viewModel.onOtpChanged(newOtp)
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.titleLarge.copy(
+                                color = WarmRose,
+                                textAlign = TextAlign.Center,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            cursorBrush = SolidColor(WarmRose),
+                            modifier = Modifier
+                                .focusRequester(focusRequesters[i])
+                                .onFocusChanged { focusState ->
+                                    isFocused = focusState.isFocused
+                                }
+                                .onKeyEvent { keyEvent ->
+                                    if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Backspace) {
+                                        if (digit.isEmpty() && i > 0) {
+                                            val newOtp = otp.dropLast(1)
+                                            viewModel.onOtpChanged(newOtp)
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    } else {
+                                        false
+                                    }
+                                },
+                            decorationBox = { innerTextField ->
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    innerTextField()
+                                }
                             }
-                        }
-                    }
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Resend OTP / Cooldown Section
-                when (val state = uiState) {
-                    is OtpUiState.CooldownActive -> {
-                        Text(
-                            text = UiStrings.resendCountdown(state.secondsRemaining),
-                            color = OutlineVariantColor.copy(alpha = 0.6f),
-                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
-                    else -> {
-                        TextButton(
-                            onClick = { viewModel.resendOtp(phone) },
-                            enabled = uiState !is OtpUiState.Loading
-                        ) {
-                            Text(
-                                text = UiStrings.Verification.RESEND_OTP,
-                                color = if (uiState is OtpUiState.Loading)
-                                    TertiaryFixedDim.copy(alpha = 0.4f)
-                                else
-                                    TertiaryFixedDim,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
-                                )
+                }
+            }
+
+            // Primary Action Button (Verify)
+            val interactionSource = remember { MutableInteractionSource() }
+            val isPressed by interactionSource.collectIsPressedAsState()
+            val buttonScale by animateFloatAsState(if (isPressed) 0.95f else 1f)
+
+            Button(
+                onClick = {
+                    viewModel.verifyOtp(phone, otp)
+                },
+                enabled = formState.isFormValid && uiState !is OtpUiState.Loading,
+                interactionSource = interactionSource,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = WarmRose,
+                    contentColor = BerryRed,
+                    disabledContainerColor = WarmRose.copy(alpha = 0.3f),
+                    disabledContentColor = BerryRed.copy(alpha = 0.5f)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .graphicsLayer(scaleX = buttonScale, scaleY = buttonScale)
+                    .shadow(
+                        elevation = if (formState.isFormValid && uiState !is OtpUiState.Loading) 8.dp else 0.dp,
+                        shape = RoundedCornerShape(12.dp)
+                    ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (uiState is OtpUiState.Loading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = BerryRed,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = UiStrings.Verification.VERIFY.uppercase(),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                color = BerryRed,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.5.sp
                             )
-                        }
+                        )
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Resend OTP / Cooldown Section
+            when (val state = uiState) {
+                is OtpUiState.CooldownActive -> {
+                    Text(
+                        text = UiStrings.resendCountdown(state.secondsRemaining),
+                        color = WarmRose.copy(alpha = 0.6f),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        textAlign = TextAlign.Center
+                    )
+                }
+                else -> {
+                    Text(
+                        text = UiStrings.Verification.RESEND_OTP,
+                        color = WarmRose,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                        ),
+                        modifier = Modifier
+                            .clickable(
+                                enabled = uiState !is OtpUiState.Loading,
+                                onClick = { viewModel.resendOtp(phone) }
+                            )
+                            .padding(8.dp),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+
+        // 5. Atmospheric Footer Detail
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 48.dp)
+                .graphicsLayer(alpha = 0.3f)
+        ) {
+            Canvas(modifier = Modifier.size(36.dp)) {
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(size.width / 2f, 0f)
+                    lineTo(size.width, size.height / 2f)
+                    lineTo(size.width / 2f, size.height)
+                    lineTo(0f, size.height / 2f)
+                    close()
+                }
+                drawPath(
+                    path = path,
+                    color = WarmRose,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+                )
             }
         }
 
@@ -353,101 +456,5 @@ fun OtpScreen(
                 Text((uiState as OtpUiState.Error).message)
             }
         }
-    }
-}
-
-@Composable
-private fun CarvedOtpField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    error: String?
-) {
-    var isFocused by remember { mutableStateOf(false) }
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(
-                    color = onBackground.copy(alpha = 0.6f),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .border(
-                    width = 1.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.4f),
-                            Color.White.copy(alpha = 0.05f)
-                        )
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .border(
-                    width = 1.dp,
-                    color = if (isFocused) TertiaryFixedDim.copy(alpha = 0.5f) else Color.Transparent,
-                    shape = RoundedCornerShape(12.dp)
-                ),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            // Input Field (horizontal padding 48.dp to center text and prevent overlap with start/end icons)
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                    color = PrimaryFixed,
-                    textAlign = TextAlign.Center
-                ),
-                cursorBrush = SolidColor(TertiaryFixedDim),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 48.dp)
-                    .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                    },
-                decorationBox = { innerTextField ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (value.isEmpty()) {
-                            Text(
-                                text = UiStrings.Verification.ENTER_6_DIGIT_OTP,
-                                color = OutlineColor.copy(alpha = 0.4f),
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                        innerTextField()
-                    }
-                }
-            )
-
-            // Key lock icon absolute positioned on the left
-            Icon(
-                imageVector = Icons.Outlined.Lock,
-                contentDescription = "OTP Icon",
-                tint = if (isFocused) TertiaryFixedDim else OutlineVariantColor,
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .size(20.dp)
-                    .align(Alignment.CenterStart)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = error ?: "ENTER THE 6-DIGIT CODE SENT TO YOUR PHONE",
-            color = if (error != null) MaterialTheme.colorScheme.error else OutlineVariantColor.copy(alpha = 0.6f),
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Normal,
-                letterSpacing = 1.sp
-            ),
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            textAlign = TextAlign.Center
-        )
     }
 }
