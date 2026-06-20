@@ -27,6 +27,8 @@ class HennaArtistsViewModel(
     private var cachedArtists: List<HennaArtist> = emptyList()
     private var currentCity: String? = null
 
+    val selectedCity: String? get() = currentCity
+
     init {
         loadArtists()
         observeConnectivityRestore()

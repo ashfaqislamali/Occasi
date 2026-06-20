@@ -1,28 +1,42 @@
 package org.occasi.project.presentation.henna
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,34 +44,42 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.occasi.project.presentation.components.SmartImage
-import org.occasi.project.presentation.components.ArtistCoverImage
 import coil3.compose.AsyncImage
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.domain.model.HennaArtist
+import org.occasi.project.domain.model.ItemType
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.platform.ConnectivityMonitor
-import org.occasi.project.presentation.components.AppTopBar
 import org.occasi.project.presentation.components.ErrorStateView
 import org.occasi.project.presentation.components.OfflineBanner
 import org.occasi.project.presentation.components.ShimmerFeaturedMehndiCard
+import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.strings.UiStrings
+import org.occasi.project.theme.BerryRed
+import org.occasi.project.theme.WarmRose
+import org.occasi.project.theme.onSurfaceVariant
+import org.occasi.project.theme.primary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HennaArtistsScreen(
     viewModel: HennaArtistsViewModel = koinViewModel(),
     connectivityMonitor: ConnectivityMonitor = koinInject(),
+    favouritesViewModel: FavouritesViewModel = koinInject(),
     selectionMode: Boolean = false,
     handDesignId: Long? = null,
     feetDesignId: Long? = null,
@@ -67,47 +89,124 @@ fun HennaArtistsScreen(
     designName: String = "",
     designImageUrl: String = ""
 ) {
-    // Collect uiState as Compose state
     val uiState by viewModel.uiState.collectAsState()
     val isOnline by connectivityMonitor.isOnline.collectAsState()
-    
-    val primary = Color(0xFF962D37)
-    val onSurfaceVariant = Color(0xFF524343)
+    val favouritesState by favouritesViewModel.favourites.collectAsState()
+
+    var selectedPriceFilter by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = WarmRose,
         topBar = {
-            AppTopBar(
-                title = if (selectionMode) UiStrings.Henna.CHOOSE_YOUR_ARTIST else UiStrings.Henna.HENNA_ARTISTS,
-                onBack = { AppNavigator.goBack() }
-            )
+            Column {
+                OfflineBanner(isOffline = !isOnline)
+                // Redesigned Header/Top App Bar to match HTML spec precisely
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(WarmRose.copy(alpha = 0.85f))
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        IconButton(
+                            onClick = { AppNavigator.goBack() },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Go back",
+                                tint = BerryRed,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = if (selectionMode) UiStrings.Henna.CHOOSE_YOUR_ARTIST else "Henna Artists",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 22.sp
+                                ),
+                                color = BerryRed
+                            )
+                            Text(
+                                text = "Top-rated in ${viewModel.selectedCity ?: "Mumbai"}",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Light
+                                ),
+                                color = Color(0xFF775656) // secondary color
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = { /* Open sorting options */ },
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.FilterList,
+                            contentDescription = "Sort and filter options",
+                            tint = Color(0xFF574242)
+                        )
+                    }
+                }
+            }
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(Color.White)
+                .background(WarmRose)
         ) {
-            // Offline banner - auto-dismisses when back online
-            OfflineBanner(isOffline = !isOnline)
-
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = UiStrings.Henna.TOP_RATED,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                fontSize = 14.sp,
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.DarkGray
-            )
+            // Filter/Quick Stats Bar from spec HTML
+            val filterOptions = listOf("Under ₹2000", "Under ₹3000", "₹5000+")
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(filterOptions) { option ->
+                    val isSelected = selectedPriceFilter == option
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (isSelected) Color(0xFFFED2D2) else Color.Transparent)
+                            .border(
+                                width = 1.dp,
+                                color = if (isSelected) Color.Transparent else Color(0xFFDDC0BF),
+                                shape = RoundedCornerShape(20.dp)
+                            )
+                            .clickable {
+                                selectedPriceFilter = if (isSelected) null else option
+                            }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = option,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp
+                            ),
+                            color = if (isSelected) Color(0xFF5D3F3F) else Color(0xFF574242)
+                        )
+                    }
+                }
+            }
 
             when (uiState) {
                 is HennaArtistsUiState.Loading -> {
-                    // Show shimmer loading state
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(5) {
                             ShimmerFeaturedMehndiCard()
@@ -117,7 +216,15 @@ fun HennaArtistsScreen(
                 is HennaArtistsUiState.Success -> {
                     val artists = (uiState as HennaArtistsUiState.Success).artists
 
-                    if (artists.isEmpty()) {
+                    // Filter based on selected quick filter
+                    val filteredArtists = when (selectedPriceFilter) {
+                        "Under ₹2000" -> artists.filter { it.startingPrice < 2000 }
+                        "Under ₹3000" -> artists.filter { it.startingPrice < 3000 }
+                        "₹5000+" -> artists.filter { it.startingPrice >= 5000 }
+                        else -> artists
+                    }
+
+                    if (filteredArtists.isEmpty()) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -155,10 +262,10 @@ fun HennaArtistsScreen(
                         ) {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 48.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                items(artists) { artist ->
+                                items(filteredArtists) { artist ->
                                     val artistPrice = run {
                                         if (selectionMode) {
                                             var totalPrice = 0
@@ -181,10 +288,13 @@ fun HennaArtistsScreen(
 
                                     FeaturedMehndiCard(
                                         artist = artist,
+                                        isLiked = (ItemType.ARTIST to artist.id) in favouritesState,
+                                        onLikeClick = {
+                                            favouritesViewModel.toggle(ItemType.ARTIST, artist.id)
+                                        },
                                         calculatedPrice = if (selectionMode) artistPrice else null,
                                         onClick = {
                                             if (selectionMode) {
-                                                // Design flow: artist selected → go to booking
                                                 AppNavigator.navigateTo(
                                                     Screen.BookingCreation(
                                                         handDesignId = handDesignId,
@@ -199,7 +309,6 @@ fun HennaArtistsScreen(
                                                     )
                                                 )
                                             } else {
-                                                // Browse mode: go to artist detail
                                                 AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
                                             }
                                         }
@@ -223,84 +332,138 @@ fun HennaArtistsScreen(
 @Composable
 fun FeaturedMehndiCard(
     artist: HennaArtist,
+    isLiked: Boolean,
+    onLikeClick: () -> Unit,
     calculatedPrice: Int? = null,
-    onClick: () -> Unit = { AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id)) }
+    onClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(220.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFCEAE9)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            ArtistCoverImage(
-                coverImage = artist.coverImage,
-                contentDescription = artist.name,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            Row(
+        Column {
+            // Relative Image Box with overlay controls
+            Box(
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .background(Color.White)
                     .fillMaxWidth()
-                    .padding(10.dp)
+                    .aspectRatio(4f / 3f)
             ) {
-                Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 2.dp)) {
-                    Text(
-                        text = artist.name,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.Black,
+                if (artist.coverImage.isNotEmpty()) {
+                    AsyncImage(
+                        model = artist.coverImage,
+                        contentDescription = artist.name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.LightGray)
+                    )
+                }
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                // Favorite Heart Button (Top-Right)
+                IconButton(
+                    onClick = onLikeClick,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .size(36.dp)
+                        .background(Color.White.copy(alpha = 0.9f), CircleShape)
+                ) {
+                    Icon(
+                        imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription = if (isLiked) "Unlike" else "Like",
+                        tint = if (isLiked) BerryRed else onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                // Rating Gold Badge (Bottom-Left)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(12.dp)
+                        .background(Color(0xFFFFDDAF), shape = RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = Color(0xFFFFC107),
-                            modifier = Modifier.size(16.dp)
+                            contentDescription = "Rating",
+                            tint = BerryRed,
+                            modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "${artist.rating}",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            modifier = Modifier.padding(start = 4.dp)
-                        )
-                        Text(
-                            text = "(${artist.reviewCount})",
-                            color = Color.Gray,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(start = 4.dp)
+                            text = artist.rating.toString(),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            ),
+                            color = Color(0xFF281800)
                         )
                     }
                 }
-                val displayPrice = calculatedPrice ?: artist.startingPrice
-                Text(
-                    text = "₹ ${displayPrice.formatPrice()}",
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                )
             }
 
-            if (artist.isPopular) {
-                Text(
-                    text = UiStrings.Henna.POPULAR,
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = 60.dp, end = 12.dp)
-                        .background(Color(0xFF962D37), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                )
+            // Info text area
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = artist.name,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 19.sp
+                        ),
+                        color = Color(0xFF221919)
+                    )
+                    val displayPrice = calculatedPrice ?: artist.startingPrice
+                    Text(
+                        text = "From ₹${displayPrice.formatPrice()}",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        ),
+                        color = BerryRed
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = artist.location.ifEmpty { artist.cityName },
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Light
+                        ),
+                        color = onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -317,5 +480,3 @@ fun Int.formatPrice(): String {
     }
     return sb.reverse().toString()
 }
-
-
