@@ -77,8 +77,8 @@ class ArtistProfileViewModelPropertyTest {
     //   - Failure → ArtistProfileUiState.Error(message)
     // -----------------------------------------------------------------------
 
-    private fun simulateMapArtistToSuccessState(artist: HennaArtist): ArtistProfileUiState.Success {
-        return ArtistProfileUiState.Success(
+    private fun simulateMapArtistToSuccessState(artist: HennaArtist): ArtistProfileState {
+        return ArtistProfileState(
             name = artist.name,
             email = artist.email,
             phone = artist.mobileNumber,

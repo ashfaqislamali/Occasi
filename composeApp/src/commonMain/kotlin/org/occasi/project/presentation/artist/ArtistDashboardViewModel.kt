@@ -380,7 +380,7 @@ data class CategorizedBookings(
     val past: List<BookingDetail>
 )
 
-private const val MAX_PORTFOLIO_IMAGES = 6
+private const val MAX_PORTFOLIO_IMAGES = 12
 
 data class ArtistDashboardUiState(
     val artistName: String = "",

@@ -148,7 +148,7 @@ val appModule = module {
     viewModel { OnboardingViewModel(get(), get(), get()) }
     viewModel { ArtistLoginViewModel(get(), get()) }
     viewModel { ArtistDashboardViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { ArtistProfileViewModel(get(), get()) }
+    viewModel { ArtistProfileViewModel(get(), get(), get(), get(), get()) }
     viewModel { ForgotPasswordViewModel(get()) }
 
     // Parameterized ViewModels
