@@ -1,6 +1,7 @@
 package org.occasi.project.presentation.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,9 +37,10 @@ fun PrimaryButton(
         onClick = onClick,
         enabled = enabled,
         colors = colors,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp),
+            .defaultMinSize(minHeight = 50.dp)
+            .then(modifier),
         shape = shape,
     ) {
         Box(contentAlignment = Alignment.Center) {

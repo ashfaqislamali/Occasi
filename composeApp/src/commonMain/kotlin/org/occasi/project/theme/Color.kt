@@ -36,3 +36,15 @@ val inverseOnSurface = Color(0xFFFFEDEC)
 val inversePrimary = Color(0xFFFFB3B4)
 val surfaceDim = Color(0xFFE8D6D5)
 
+// Theme colors from login screen design spec
+val BerryRed = Color(0xFF962D37)
+val WarmRose = Color(0xFFFFF8F7)
+val PrimaryFixed = Color(0xFFFFDAD9)
+val PrimaryFixedDim = Color(0xFFFFB3B4)
+val OnPrimaryFixed = Color(0xFF40000A)
+val TertiaryFixedDim = Color(0xFFE5C18D)
+val OutlineVariantColor = Color(0xFFDDC0BF)
+val OutlineColor = Color(0xFF8A7171)
+val GoldAccent = Color(0xAFFFDDAF)
+
+
