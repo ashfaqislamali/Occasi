@@ -97,7 +97,7 @@ fun MyServicesScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 16.dp, end = 16.dp, bottom = 16.dp
+                        start = 16.dp, end = 16.dp, bottom = 120.dp
                     )
                 ) {
                     items(items = bookings, key = { it.id }) { booking ->
@@ -215,7 +215,7 @@ private fun ShimmerBookingCards() {
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, bottom = 16.dp
+            start = 16.dp, end = 16.dp, bottom = 120.dp
         )
     ) {
         items(5) {

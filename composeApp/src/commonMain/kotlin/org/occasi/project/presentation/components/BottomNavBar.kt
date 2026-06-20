@@ -118,9 +118,9 @@ fun BrandBottomNavBar(
     modifier: Modifier = Modifier,
 ) {
     // Theme-aware color tokens
-    val navBarColor = MaterialTheme.colorScheme.onPrimary
+    val navBarColor = MaterialTheme.colorScheme.primary
     val goldRing = MaterialTheme.colorScheme.tertiary
-    val logoTextColor = MaterialTheme.colorScheme.primary
+    val logoTextColor = MaterialTheme.colorScheme.onPrimary
 
     val logoSize  = 72.dp
     val gap       = 8.dp        // uniform gap around logo inside arc

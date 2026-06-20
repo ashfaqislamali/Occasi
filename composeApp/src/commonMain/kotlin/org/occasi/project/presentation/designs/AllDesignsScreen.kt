@@ -161,7 +161,7 @@ fun AllDesignsScreen(
                             } else {
                                 LazyVerticalGrid(
                                     columns = GridCells.Fixed(2),
-                                    contentPadding = PaddingValues(8.dp),
+                                    contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 120.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier.weight(1f)

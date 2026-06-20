@@ -44,7 +44,7 @@ fun MainScaffold() {
             }
         }
     ) { paddingValues ->
-        Box(modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding())) {
+        Box(modifier = Modifier) {
             NavHost()
         }
     }

@@ -81,6 +81,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .padding(bottom = 120.dp)
         ) {
             // Header
             Text(
