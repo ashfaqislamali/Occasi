@@ -73,6 +73,7 @@ import org.occasi.project.presentation.components.PrimaryButton
 import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
 import org.occasi.project.theme.onBackground
+import org.occasi.project.theme.onPrimary
 import org.occasi.project.theme.BerryRed
 import org.occasi.project.theme.OnPrimaryFixed
 import org.occasi.project.theme.OutlineColor
@@ -207,28 +208,28 @@ fun AuthScreen(
                 )
             }
 
-            // Sophisticated Content Panel (Glassmorphism)
+            // Sophisticated Content Panel (Glassmorphism with white transparent look)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        color = onBackground.copy(alpha = 0.4f),
+                        color = Color.White.copy(alpha = 0.05f),
                         shape = RoundedCornerShape(24.dp)
                     )
                     .border(
                         width = 1.dp,
-                        color = Color.White.copy(alpha = 0.05f),
+                        color = Color.White.copy(alpha = 0.10f),
                         shape = RoundedCornerShape(24.dp)
                     )
                     .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 // Header
                 Text(
                     text = UiStrings.Login.LOG_IN_SIGN_UP,
                     color = PrimaryFixedDim,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(bottom = 24.dp)
+                    style = MaterialTheme.typography.titleMedium
                 )
 
                 // Phone Input (Carved Text Field)
@@ -239,15 +240,13 @@ fun AuthScreen(
                     onFocusLost = { viewModel.onPhoneBlur() }
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
-
                 // Action Button (Continue)
                 PrimaryButton(
                     text = "", // Set to empty to avoid overlapping with content Row
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = BerryRed,
+                        containerColor = onPrimary,
                         contentColor = Color.White,
-                        disabledContainerColor = Color(0xFF451F21),
+                        disabledContainerColor = Color(0xFF652E2E),
                         disabledContentColor = Color.White.copy(alpha = 0.3f)
                     ),
                     onClick = {
@@ -298,8 +297,6 @@ fun AuthScreen(
                     }
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
-
                 // OR Divider
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -320,8 +317,6 @@ fun AuthScreen(
                         color = OutlineColor.copy(alpha = 0.2f)
                     )
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
 
                 // Google Sign In
                 Button(
@@ -355,8 +350,6 @@ fun AuthScreen(
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
 
                 // Footer (Continue as Artist)
                 Text(
@@ -403,93 +396,83 @@ private fun CarvedPhoneField(
     var isFocused by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Phone Number",
+            color = Color.White.copy(alpha = 0.7f),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .background(
-                    color = onBackground.copy(alpha = 0.6f),
+                    color = Color.White.copy(alpha = 0.10f),
                     shape = RoundedCornerShape(12.dp)
                 )
                 .border(
                     width = 1.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.4f),
-                            Color.White.copy(alpha = 0.05f)
-                        )
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .border(
-                    width = 1.dp,
-                    color = if (isFocused) TertiaryFixedDim.copy(alpha = 0.5f) else Color.Transparent,
+                    color = if (isFocused) onPrimary else Color.White.copy(alpha = 0.20f),
                     shape = RoundedCornerShape(12.dp)
                 ),
             contentAlignment = Alignment.CenterStart
         ) {
-            // Input Field (horizontal padding 48.dp to center text and prevent overlap with start/end icons)
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                    color = PrimaryFixed,
-                    textAlign = TextAlign.Center
-                ),
-                cursorBrush = SolidColor(TertiaryFixedDim),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 48.dp)
-                    .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                        if (!focusState.isFocused) {
-                            onFocusLost()
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp)
+            ) {
+                // Leading Icon (Call)
+                Icon(
+                    imageVector = Icons.Default.Call,
+                    contentDescription = null,
+                    tint = if (isFocused) onPrimary else Color.White.copy(alpha = 0.4f),
+                    modifier = Modifier.size(20.dp)
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // Input Field
+                BasicTextField(
+                    value = value,
+                    onValueChange = { newValue ->
+                        if (newValue.length <= 10 && newValue.all { it.isDigit() }) {
+                            onValueChange(newValue)
                         }
                     },
-                decorationBox = { innerTextField ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (value.isEmpty()) {
-                            Text(
-                                text = "Phone Number",
-                                color = OutlineColor.copy(alpha = 0.4f),
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center
-                            )
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = Color.White
+                    ),
+                    cursorBrush = SolidColor(onPrimary),
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { focusState ->
+                            isFocused = focusState.isFocused
+                            if (!focusState.isFocused) {
+                                onFocusLost()
+                            }
+                        },
+                    decorationBox = { innerTextField ->
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (value.isEmpty()) {
+                                Text(
+                                    text = "10-digit mobile number",
+                                    color = Color.White.copy(alpha = 0.3f),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                            innerTextField()
                         }
-                        innerTextField()
                     }
-                }
-            )
-
-            // Phone icon absolute positioned on the left
-            Icon(
-                imageVector = Icons.Default.Call,
-                contentDescription = "Phone Number Icon",
-                tint = if (isFocused) TertiaryFixedDim else OutlineVariantColor,
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .size(20.dp)
-                    .align(Alignment.CenterStart)
-            )
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = error ?: "PHONE NUMBER MUST BE EXACTLY 10 DIGITS",
-            color = if (error != null) MaterialTheme.colorScheme.error else OutlineVariantColor.copy(alpha = 0.6f),
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Normal,
-                letterSpacing = 1.sp
-            ),
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            textAlign = TextAlign.Center
-        )
     }
 }
 
