@@ -62,10 +62,18 @@ fun SearchableCityDropdown(
             placeholder = { Text("Search city...") },
             singleLine = true,
             isError = isError,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
                 focusedBorderColor = primary,
-                focusedLabelColor = primary
+                unfocusedBorderColor = Color(0xFF857373),
+                errorBorderColor = MaterialTheme.colorScheme.error,
+                focusedLabelColor = primary,
+                unfocusedLabelColor = Color(0xFF857373),
+                focusedTextColor = Color(0xFF221919),
+                unfocusedTextColor = Color(0xFF221919),
+                errorLabelColor = MaterialTheme.colorScheme.error,
             ),
             modifier = Modifier
                 .fillMaxWidth()

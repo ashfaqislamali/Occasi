@@ -1,35 +1,62 @@
 package org.occasi.project.presentation.onboarding
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.BackHand
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import org.occasi.project.presentation.components.PrimaryButton
+import androidx.compose.ui.unit.sp
+import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.presentation.components.SearchableCityDropdown
-import org.occasi.project.presentation.components.ValidatedTextField
-import org.occasi.project.presentation.onboarding.components.CustomTextField
-import org.occasi.project.presentation.onboarding.components.StepProgressIndicator
 import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
+import org.occasi.project.theme.BerryRed
+import org.occasi.project.theme.OutlineColor
+import org.occasi.project.theme.OutlineVariantColor
+import org.occasi.project.theme.WarmRose
+import org.occasi.project.theme.onSurfaceVariant
 import org.occasi.project.theme.primary
 
 /**
@@ -40,13 +67,13 @@ import org.occasi.project.theme.primary
 fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
     val state by viewModel.state.collectAsState()
 
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
+    Box(modifier = Modifier.fillMaxSize().background(WarmRose)) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Header
-            Step1Header()
+            Step1Header(onBackClick = { AppNavigator.goBack() })
 
-            // Step Progress Indicator
-            StepProgressIndicator(currentStep = 1, totalSteps = 3)
+            // Step Progress Tracker
+            OnboardingStepTracker(currentStep = 1)
 
             // Scrollable form content
             LazyColumn(
@@ -54,174 +81,297 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(bottom = 80.dp)
+                contentPadding = PaddingValues(bottom = 140.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Full Name
                 item {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    ValidatedTextField(
+                    OnboardingTextField(
                         value = state.fullName,
                         onValueChange = viewModel::onNameChanged,
-                        label = UiStrings.Onboarding.FULL_NAME,
+                        label = "Full Name *",
+                        placeholder = "Full Name",
                         error = state.fieldErrors[FieldKeys.NAME],
                         keyboardType = KeyboardType.Text,
-                        onFocusLost = viewModel::onNameBlur,
-                        modifier = Modifier.fillMaxWidth()
+                        onFocusLost = viewModel::onNameBlur
                     )
                 }
 
                 // Email
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ValidatedTextField(
+                    OnboardingTextField(
                         value = state.email,
                         onValueChange = viewModel::onEmailChanged,
-                        label = UiStrings.Onboarding.EMAIL_ADDRESS,
+                        label = "Email Address *",
+                        placeholder = "Email Address",
                         error = state.fieldErrors[FieldKeys.EMAIL],
                         keyboardType = KeyboardType.Email,
-                        onFocusLost = viewModel::onEmailBlur,
-                        modifier = Modifier.fillMaxWidth()
+                        onFocusLost = viewModel::onEmailBlur
                     )
                 }
 
                 // Phone Number
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ValidatedTextField(
+                    OnboardingTextField(
                         value = state.phoneNumber,
-                        onValueChange = viewModel::onPhoneChanged,
-                        label = UiStrings.Onboarding.PHONE_NUMBER,
-                        error = state.fieldErrors[FieldKeys.PHONE],
+                        onValueChange = { newValue ->
+                            if (newValue.length <= 10 && newValue.all { it.isDigit() }) {
+                                viewModel.onPhoneChanged(newValue)
+                            }
+                        },
+                        label = "Phone Number *",
+                        placeholder = "00000 00000",
+                        error = null, // Suppress exact 10 digits warning text display per user request
                         keyboardType = KeyboardType.Number,
-                        onFocusLost = viewModel::onPhoneBlur,
-                        modifier = Modifier.fillMaxWidth()
+                        prefix = {
+                            Text(
+                                text = "+91 ",
+                                color = onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        },
+                        onFocusLost = viewModel::onPhoneBlur
                     )
-                }
-
-                // Password
-                item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    CustomTextField(
-                        label = UiStrings.Onboarding.PASSWORD,
-                        value = state.password,
-                        onValueChange = { viewModel.onEvent(OnboardingEvent.UpdatePassword(it)) },
-                        placeholder = UiStrings.Onboarding.PASSWORD_PLACEHOLDER,
-                        visualTransformation = PasswordVisualTransformation()
-                    )
-                }
-
-                // Confirm Password
-                item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    CustomTextField(
-                        label = UiStrings.Onboarding.CONFIRM_PASSWORD,
-                        value = state.confirmPassword,
-                        onValueChange = { viewModel.onEvent(OnboardingEvent.UpdateConfirmPassword(it)) },
-                        placeholder = UiStrings.Onboarding.CONFIRM_PASSWORD_PLACEHOLDER,
-                        visualTransformation = PasswordVisualTransformation()
-                    )
-                    if (state.passwordError != null) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = state.passwordError ?: "",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 4.dp)
-                        )
-                    }
                 }
 
                 // City (Required)
                 item {
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text(
-                        text = UiStrings.Onboarding.OPTIONAL_INFORMATION,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
                     SearchableCityDropdown(
                         selectedCity = state.city,
                         onCitySelected = { viewModel.onEvent(OnboardingEvent.UpdateCity(it)) },
-                        label = UiStrings.Onboarding.CITY_LABEL,
+                        label = "City *",
+                        isError = state.error?.contains("city", ignoreCase = true) == true,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
 
-                // Pricing Tiers (Optional)
+                // Password Fields Section
                 item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(OutlineVariantColor.copy(alpha = 0.5f)))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = UiStrings.Onboarding.PRICING_TIERS_LABEL,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.Black
+                        text = "Set a password for your account",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            lineHeight = 28.sp
+                        ),
+                        color = Color(0xFF221919)
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = UiStrings.Onboarding.PRICING_DESCRIPTION,
+                        text = "Secure your artist profile",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
+                        color = onSurfaceVariant
                     )
                 }
 
+                // Password Input
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ValidatedTextField(
-                        value = state.pricingSimple,
-                        onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_simple", it) },
-                        label = UiStrings.Onboarding.SIMPLE_LABEL,
-                        error = state.fieldErrors["${FieldKeys.PRICE}_simple"],
-                        keyboardType = KeyboardType.Number,
-                        onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_simple") },
-                        modifier = Modifier.fillMaxWidth()
+                    OnboardingTextField(
+                        value = state.password,
+                        onValueChange = { viewModel.onEvent(OnboardingEvent.UpdatePassword(it)) },
+                        label = "Password *",
+                        placeholder = "Password",
+                        error = state.passwordError,
+                        keyboardType = KeyboardType.Password,
+                        visualTransformation = PasswordVisualTransformation()
                     )
                 }
 
+                // Confirm Password Input
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ValidatedTextField(
-                        value = state.pricingMid,
-                        onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_mid", it) },
-                        label = UiStrings.Onboarding.MID_LABEL,
-                        error = state.fieldErrors["${FieldKeys.PRICE}_mid"],
-                        keyboardType = KeyboardType.Number,
-                        onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_mid") },
-                        modifier = Modifier.fillMaxWidth()
+                    OnboardingTextField(
+                        value = state.confirmPassword,
+                        onValueChange = { viewModel.onEvent(OnboardingEvent.UpdateConfirmPassword(it)) },
+                        label = "Confirm Password *",
+                        placeholder = "Confirm Password",
+                        error = state.passwordError,
+                        keyboardType = KeyboardType.Password,
+                        visualTransformation = PasswordVisualTransformation()
                     )
                 }
 
+                // Pricing Tiers (₹) Section
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ValidatedTextField(
-                        value = state.pricingComplex,
-                        onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_complex", it) },
-                        label = UiStrings.Onboarding.COMPLEX_LABEL,
-                        error = state.fieldErrors["${FieldKeys.PRICE}_complex"],
-                        keyboardType = KeyboardType.Number,
-                        onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_complex") },
-                        modifier = Modifier.fillMaxWidth()
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(OutlineVariantColor.copy(alpha = 0.5f)))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Pricing Tiers (₹)",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            lineHeight = 28.sp
+                        ),
+                        color = Color(0xFF221919)
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Set your rate for each complexity level",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = onSurfaceVariant
                     )
                 }
 
+                // Hand Designs Sub-heading & Inputs
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ValidatedTextField(
-                        value = state.pricingBridal,
-                        onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_bridal", it) },
-                        label = UiStrings.Onboarding.BRIDAL_LABEL,
-                        error = state.fieldErrors["${FieldKeys.PRICE}_bridal"],
-                        keyboardType = KeyboardType.Number,
-                        onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_bridal") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.BackHand,
+                                contentDescription = null,
+                                tint = BerryRed,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "Hand Designs",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = BerryRed
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OnboardingTextField(
+                                value = state.pricingSimple,
+                                onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_simple", it) },
+                                label = "Simple (₹)",
+                                placeholder = "500",
+                                error = state.fieldErrors["${FieldKeys.PRICE}_simple"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_simple") },
+                                modifier = Modifier.weight(1f)
+                            )
+                            OnboardingTextField(
+                                value = state.pricingMid,
+                                onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_mid", it) },
+                                label = "Mid (₹)",
+                                placeholder = "1200",
+                                error = state.fieldErrors["${FieldKeys.PRICE}_mid"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_mid") },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OnboardingTextField(
+                                value = state.pricingComplex,
+                                onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_complex", it) },
+                                label = "Complex (₹)",
+                                placeholder = "2500",
+                                error = state.fieldErrors["${FieldKeys.PRICE}_complex"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_complex") },
+                                modifier = Modifier.weight(1f)
+                            )
+                            OnboardingTextField(
+                                value = state.pricingBridal,
+                                onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_bridal", it) },
+                                label = "Bridal (₹)",
+                                placeholder = "5000",
+                                error = state.fieldErrors["${FieldKeys.PRICE}_bridal"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_bridal") },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                // Feet Designs Sub-heading & Inputs
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DirectionsWalk,
+                                contentDescription = null,
+                                tint = BerryRed,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "Feet Designs",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = BerryRed
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OnboardingTextField(
+                                value = state.pricingFeetSimple,
+                                onValueChange = { viewModel.onPriceChanged("price_feet_simple", it) },
+                                label = "Simple (₹)",
+                                placeholder = "500",
+                                error = state.fieldErrors["price_feet_simple"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("price_feet_simple") },
+                                modifier = Modifier.weight(1f)
+                            )
+                            OnboardingTextField(
+                                value = state.pricingFeetMid,
+                                onValueChange = { viewModel.onPriceChanged("price_feet_mid", it) },
+                                label = "Mid (₹)",
+                                placeholder = "1200",
+                                error = state.fieldErrors["price_feet_mid"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("price_feet_mid") },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OnboardingTextField(
+                                value = state.pricingFeetComplex,
+                                onValueChange = { viewModel.onPriceChanged("price_feet_complex", it) },
+                                label = "Complex (₹)",
+                                placeholder = "2500",
+                                error = state.fieldErrors["price_feet_complex"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("price_feet_complex") },
+                                modifier = Modifier.weight(1f)
+                            )
+                            OnboardingTextField(
+                                value = state.pricingFeetBridal,
+                                onValueChange = { viewModel.onPriceChanged("price_feet_bridal", it) },
+                                label = "Bridal (₹)",
+                                placeholder = "5000",
+                                error = state.fieldErrors["price_feet_bridal"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("price_feet_bridal") },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 }
 
                 // General error message
                 if (state.error != null) {
                     item {
-                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = state.error ?: "",
                             color = MaterialTheme.colorScheme.error,
@@ -233,47 +383,236 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
             }
         }
 
-        // Bottom "Next" button
-        Box(
+        // Bottom "Next" sticky action bar
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(Color.White)
-                .padding(16.dp)
+                .background(WarmRose.copy(alpha = 0.8f))
+                .padding(horizontal = 16.dp, vertical = 20.dp)
         ) {
-            PrimaryButton(
-                text = UiStrings.Onboarding.NEXT,
+            Button(
                 onClick = { viewModel.proceedToStep2() },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
                 enabled = !state.isLoading,
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primary
-                )
+                    containerColor = BerryRed,
+                    contentColor = Color.White,
+                    disabledContainerColor = BerryRed.copy(alpha = 0.5f)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Next",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            // Home Indicator Bar
+            Box(
+                modifier = Modifier
+                    .width(128.dp)
+                    .height(6.dp)
+                    .background(Color(0xFF221919).copy(alpha = 0.1f), shape = CircleShape)
+                    .align(Alignment.CenterHorizontally)
             )
         }
     }
 }
 
 @Composable
-private fun Step1Header() {
+private fun Step1Header(onBackClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(top = 48.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
+            .background(primary)
+            .padding(top = 48.dp, bottom = 24.dp, start = 16.dp, end = 16.dp)
     ) {
         Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Back",
+                        tint = Color.White
+                    )
+                }
+                Text(
+                    text = "Artist Onboarding",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 32.sp
+                    ),
+                    color = Color.White
+                )
+                IconButton(onClick = { /* Help action */ }) {
+                    Icon(
+                        imageVector = Icons.Default.HelpOutline,
+                        contentDescription = "Help",
+                        tint = Color.White
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = UiStrings.Onboarding.YOUR_INFORMATION,
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = UiStrings.Onboarding.FILL_IN_YOUR_DETAILS,
+                text = "Fill in your details to get started",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f)
+                color = Color.White.copy(alpha = 0.8f),
+                modifier = Modifier.padding(start = 12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun OnboardingStepTracker(
+    currentStep: Int,
+    modifier: Modifier = Modifier
+) {
+    val steps = listOf("Details", "Portfolio", "Verify")
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.Top
+    ) {
+        steps.forEachIndexed { index, label ->
+            val stepNum = index + 1
+            val isActive = stepNum == currentStep
+            val isCompleted = stepNum < currentStep
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.width(64.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(
+                            color = if (isActive || isCompleted) BerryRed else Color.Transparent,
+                            shape = CircleShape
+                        )
+                        .then(
+                            if (!isActive && !isCompleted) {
+                                Modifier.border(1.dp, OutlineColor, CircleShape)
+                            } else Modifier
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "$stepNum",
+                        color = if (isActive || isCompleted) Color.White else onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = label,
+                    color = if (isActive || isCompleted) BerryRed else onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
+
+            if (index < steps.size - 1) {
+                // Connecting line
+                Box(
+                    modifier = Modifier
+                        .width(48.dp)
+                        .height(1.dp)
+                        .padding(top = 16.dp)
+                        .background(if (currentStep > index + 1) BerryRed else OutlineVariantColor.copy(alpha = 0.5f))
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun OnboardingTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    error: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    prefix: @Composable (() -> Unit)? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    onFocusLost: (() -> Unit)? = null,
+    singleLine: Boolean = true
+) {
+    Column(modifier = modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label) },
+            placeholder = placeholder?.let { { Text(it) } },
+            isError = error != null,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            visualTransformation = visualTransformation,
+            singleLine = singleLine,
+            prefix = prefix,
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedBorderColor = BerryRed,
+                unfocusedBorderColor = Color(0xFF857373),
+                errorBorderColor = MaterialTheme.colorScheme.error,
+                focusedLabelColor = BerryRed,
+                unfocusedLabelColor = Color(0xFF857373),
+                focusedTextColor = Color(0xFF221919),
+                unfocusedTextColor = Color(0xFF221919),
+                errorLabelColor = MaterialTheme.colorScheme.error,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { focusState ->
+                    if (!focusState.isFocused) {
+                        onFocusLost?.invoke()
+                    }
+                }
+        )
+        AnimatedVisibility(
+            visible = error != null,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Text(
+                text = error ?: "",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .padding(start = 16.dp, top = 4.dp)
             )
         }
     }

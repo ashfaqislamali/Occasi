@@ -88,6 +88,18 @@ class OnboardingViewModel(
             is OnboardingEvent.UpdatePricingBridal -> {
                 _state.update { it.copy(pricingBridal = event.price) }
             }
+            is OnboardingEvent.UpdatePricingFeetSimple -> {
+                _state.update { it.copy(pricingFeetSimple = event.price) }
+            }
+            is OnboardingEvent.UpdatePricingFeetMid -> {
+                _state.update { it.copy(pricingFeetMid = event.price) }
+            }
+            is OnboardingEvent.UpdatePricingFeetComplex -> {
+                _state.update { it.copy(pricingFeetComplex = event.price) }
+            }
+            is OnboardingEvent.UpdatePricingFeetBridal -> {
+                _state.update { it.copy(pricingFeetBridal = event.price) }
+            }
             is OnboardingEvent.AddPortfolioImage -> {
                 _state.update { it.copy(portfolioImages = it.portfolioImages + event.imageUri) }
             }
@@ -321,6 +333,12 @@ class OnboardingViewModel(
                 return@launch
             }
 
+            // After successful registration, update all pricing tiers (including Feet designs) in the database
+            val fullPricingMap = buildFullPricingTiers(currentState)
+            if (fullPricingMap.isNotEmpty()) {
+                repo.updatePricing(fullPricingMap)
+            }
+
             // Phase 2: Upload cover image
             if (currentState.profilePhoto != null) {
                 _state.update { it.copy(registrationPhase = RegistrationPhase.UPLOADING_PORTFOLIO) }
@@ -521,6 +539,19 @@ class OnboardingViewModel(
         return tiers.ifEmpty { null }
     }
 
+    private fun buildFullPricingTiers(state: OnboardingState): Map<String, Int> {
+        return buildMap {
+            state.pricingSimple.toIntOrNull()?.let { put("HAND_SIMPLE", it) }
+            state.pricingMid.toIntOrNull()?.let { put("HAND_MID", it) }
+            state.pricingComplex.toIntOrNull()?.let { put("HAND_COMPLEX", it) }
+            state.pricingBridal.toIntOrNull()?.let { put("HAND_BRIDAL", it) }
+            state.pricingFeetSimple.toIntOrNull()?.let { put("FEET_SIMPLE", it) }
+            state.pricingFeetMid.toIntOrNull()?.let { put("FEET_MID", it) }
+            state.pricingFeetComplex.toIntOrNull()?.let { put("FEET_COMPLEX", it) }
+            state.pricingFeetBridal.toIntOrNull()?.let { put("FEET_BRIDAL", it) }
+        }
+    }
+
     // --- Validated field change handlers ---
 
     fun onNameChanged(value: String) {
@@ -584,6 +615,10 @@ class OnboardingViewModel(
             "${FieldKeys.PRICE}_mid" -> _state.update { it.copy(pricingMid = value) }
             "${FieldKeys.PRICE}_complex" -> _state.update { it.copy(pricingComplex = value) }
             "${FieldKeys.PRICE}_bridal" -> _state.update { it.copy(pricingBridal = value) }
+            "price_feet_simple" -> _state.update { it.copy(pricingFeetSimple = value) }
+            "price_feet_mid" -> _state.update { it.copy(pricingFeetMid = value) }
+            "price_feet_complex" -> _state.update { it.copy(pricingFeetComplex = value) }
+            "price_feet_bridal" -> _state.update { it.copy(pricingFeetBridal = value) }
         }
 
         if (_state.value.touchedFields.contains(fieldKey)) {
@@ -645,6 +680,10 @@ class OnboardingViewModel(
             "${FieldKeys.PRICE}_mid" -> _state.value.pricingMid
             "${FieldKeys.PRICE}_complex" -> _state.value.pricingComplex
             "${FieldKeys.PRICE}_bridal" -> _state.value.pricingBridal
+            "price_feet_simple" -> _state.value.pricingFeetSimple
+            "price_feet_mid" -> _state.value.pricingFeetMid
+            "price_feet_complex" -> _state.value.pricingFeetComplex
+            "price_feet_bridal" -> _state.value.pricingFeetBridal
             else -> ""
         }
         if (value.isEmpty()) {
@@ -683,7 +722,11 @@ class OnboardingViewModel(
             "${FieldKeys.PRICE}_simple",
             "${FieldKeys.PRICE}_mid",
             "${FieldKeys.PRICE}_complex",
-            "${FieldKeys.PRICE}_bridal"
+            "${FieldKeys.PRICE}_bridal",
+            "price_feet_simple",
+            "price_feet_mid",
+            "price_feet_complex",
+            "price_feet_bridal"
         )
         _state.update {
             it.copy(
@@ -721,6 +764,26 @@ class OnboardingViewModel(
         } else {
             updateFieldError("${FieldKeys.PRICE}_bridal", null)
         }
+        if (current.pricingFeetSimple.isNotEmpty()) {
+            updateFieldError("price_feet_simple", ValidationEngine.validatePrice(current.pricingFeetSimple))
+        } else {
+            updateFieldError("price_feet_simple", null)
+        }
+        if (current.pricingFeetMid.isNotEmpty()) {
+            updateFieldError("price_feet_mid", ValidationEngine.validatePrice(current.pricingFeetMid))
+        } else {
+            updateFieldError("price_feet_mid", null)
+        }
+        if (current.pricingFeetComplex.isNotEmpty()) {
+            updateFieldError("price_feet_complex", ValidationEngine.validatePrice(current.pricingFeetComplex))
+        } else {
+            updateFieldError("price_feet_complex", null)
+        }
+        if (current.pricingFeetBridal.isNotEmpty()) {
+            updateFieldError("price_feet_bridal", ValidationEngine.validatePrice(current.pricingFeetBridal))
+        } else {
+            updateFieldError("price_feet_bridal", null)
+        }
     }
 
     fun validatePassword(): Boolean {
@@ -743,7 +806,11 @@ class OnboardingViewModel(
             currentState.pricingSimple,
             currentState.pricingMid,
             currentState.pricingComplex,
-            currentState.pricingBridal
+            currentState.pricingBridal,
+            currentState.pricingFeetSimple,
+            currentState.pricingFeetMid,
+            currentState.pricingFeetComplex,
+            currentState.pricingFeetBridal
         )
         for (field in pricingFields) {
             if (field.isNotBlank()) {

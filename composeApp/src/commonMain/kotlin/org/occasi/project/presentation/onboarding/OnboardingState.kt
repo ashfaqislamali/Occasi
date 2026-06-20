@@ -30,6 +30,10 @@ data class OnboardingState(
     val pricingMid: String = "",
     val pricingComplex: String = "",
     val pricingBridal: String = "",
+    val pricingFeetSimple: String = "",
+    val pricingFeetMid: String = "",
+    val pricingFeetComplex: String = "",
+    val pricingFeetBridal: String = "",
     val portfolioImages: List<String> = emptyList(),
     val fieldErrors: Map<String, String> = emptyMap(),
     val touchedFields: Set<String> = emptySet(),
@@ -73,6 +77,10 @@ data class OnboardingState(
             if (pricingMid.isNotEmpty() && ValidationEngine.validatePrice(pricingMid) != null) return false
             if (pricingComplex.isNotEmpty() && ValidationEngine.validatePrice(pricingComplex) != null) return false
             if (pricingBridal.isNotEmpty() && ValidationEngine.validatePrice(pricingBridal) != null) return false
+            if (pricingFeetSimple.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetSimple) != null) return false
+            if (pricingFeetMid.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetMid) != null) return false
+            if (pricingFeetComplex.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetComplex) != null) return false
+            if (pricingFeetBridal.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetBridal) != null) return false
             return true
         }
 }
@@ -89,6 +97,10 @@ sealed interface OnboardingEvent {
     data class UpdatePricingMid(val price: String) : OnboardingEvent
     data class UpdatePricingComplex(val price: String) : OnboardingEvent
     data class UpdatePricingBridal(val price: String) : OnboardingEvent
+    data class UpdatePricingFeetSimple(val price: String) : OnboardingEvent
+    data class UpdatePricingFeetMid(val price: String) : OnboardingEvent
+    data class UpdatePricingFeetComplex(val price: String) : OnboardingEvent
+    data class UpdatePricingFeetBridal(val price: String) : OnboardingEvent
     data class AddPortfolioImage(val imageUri: String) : OnboardingEvent
     data class RemovePortfolioImage(val imageUri: String) : OnboardingEvent
     data class UpdateIdFront(val image: String) : OnboardingEvent
