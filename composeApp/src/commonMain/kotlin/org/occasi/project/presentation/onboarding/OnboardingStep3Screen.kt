@@ -1,9 +1,13 @@
 package org.occasi.project.presentation.onboarding
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,11 +16,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -29,22 +42,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Icon
+import androidx.compose.ui.unit.sp
 import org.occasi.project.platform.rememberImagePicker
 import org.occasi.project.presentation.components.Base64Image
-import org.occasi.project.presentation.components.PrimaryButton
-import org.occasi.project.presentation.onboarding.components.CustomTextField
-import org.occasi.project.presentation.onboarding.components.StepProgressIndicator
 import org.occasi.project.presentation.strings.UiStrings
+import org.occasi.project.theme.BerryRed
+import org.occasi.project.theme.OutlineVariantColor
+import org.occasi.project.theme.WarmRose
+import org.occasi.project.theme.onSurfaceVariant
 import org.occasi.project.theme.primary
 
 /**
@@ -64,373 +76,730 @@ fun OnboardingStep3Screen(viewModel: OnboardingViewModel) {
         viewModel.sendEmailOtp()
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Header
-            Step3Header()
+    // Auto-send phone OTP when email is verified and phone OTP hasn't been sent yet
+    if (state.emailVerified && !state.phoneVerified && !state.phoneOtpSent) {
+        LaunchedEffect(state.emailVerified) {
+            viewModel.sendPhoneOtp()
+        }
+    }
 
-            // Step Progress Indicator
-            StepProgressIndicator(currentStep = 3, totalSteps = 3)
+    Box(modifier = Modifier.fillMaxSize().background(WarmRose)) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Header matching Step 2 Style
+            Step3Header(onBackClick = { viewModel.goBackToStep(2) })
+
+            // Step Progress Tracker (using shared tracker with all steps active)
+            OnboardingStepTracker(currentStep = 3)
 
             // Scrollable content
-            Column(
+            LazyColumn(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(bottom = 200.dp)
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // --- Email OTP Section ---
-                Text(
-                    text = UiStrings.Verification.VERIFY_EMAIL_SECTION,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = UiStrings.Verification.otpSentToEmail(state.email),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                if (!state.emailVerified) {
-                    CustomTextField(
-                        label = UiStrings.Verification.EMAIL_OTP_LABEL,
-                        value = emailOtp,
-                        onValueChange = { emailOtp = it },
-                        placeholder = UiStrings.Verification.ENTER_6_DIGIT_OTP,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Resend button with cooldown
-                        OutlinedButton(
-                            onClick = { viewModel.sendEmailOtp() },
-                            enabled = state.otpCooldownSeconds == 0 && !state.isLoading,
-                            modifier = Modifier.weight(1f).height(50.dp),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Text(
-                                if (state.otpCooldownSeconds > 0)
-                                    UiStrings.resendCountdown(state.otpCooldownSeconds)
-                                else
-                                    UiStrings.Verification.RESEND
-                            )
-                        }
-
-                        // Verify button
-                        PrimaryButton(
-                            text = UiStrings.Verification.VERIFY,
-                            onClick = { viewModel.verifyEmailOtp(emailOtp) },
-                            modifier = Modifier.weight(1f).height(50.dp),
-                            enabled = emailOtp.isNotBlank() && !state.isLoading,
-                            colors = ButtonDefaults.buttonColors(containerColor = primary)
-                        )
-                    }
-                } else {
-                    Text(
-                        text = UiStrings.Verification.EMAIL_VERIFIED_CHECK,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF2E7D32),
-                        fontWeight = FontWeight.SemiBold
+                // Email Verification Card
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    VerifyEmailCard(
+                        email = state.email,
+                        emailVerified = state.emailVerified,
+                        emailOtp = emailOtp,
+                        onEmailOtpChange = { emailOtp = it },
+                        onVerifyClick = { viewModel.verifyEmailOtp(emailOtp) },
+                        onResendClick = { viewModel.sendEmailOtp() },
+                        cooldownSeconds = state.otpCooldownSeconds,
+                        isLoading = state.isLoading
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // --- Phone OTP Section (shown after email verified) ---
-                if (state.emailVerified) {
-                    Text(
-                        text = UiStrings.Verification.VERIFY_PHONE_SECTION,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
+                // Phone Verification Card
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    VerifyPhoneCard(
+                        phoneNumber = state.phoneNumber,
+                        emailVerified = state.emailVerified,
+                        phoneVerified = state.phoneVerified,
+                        phoneOtp = phoneOtp,
+                        onPhoneOtpChange = { phoneOtp = it },
+                        onVerifyClick = { viewModel.verifyPhoneOtp(phoneOtp) },
+                        onResendClick = { viewModel.sendPhoneOtp() },
+                        cooldownSeconds = state.otpCooldownSeconds,
+                        isLoading = state.isLoading
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = UiStrings.Verification.otpSentToPhone(state.phoneNumber),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
+                }
 
-                    if (!state.phoneVerified) {
-                        // Auto-send phone OTP when section first appears
-                        if (!state.phoneOtpSent) {
-                            LaunchedEffect(state.emailVerified) {
-                                viewModel.sendPhoneOtp()
+                // ID Verification Card
+                if (state.emailVerified && state.phoneVerified) {
+                    item {
+                        val pickIdFront = rememberImagePicker(onImagePicked = { base64: String? ->
+                            if (base64 != null) {
+                                viewModel.onEvent(OnboardingEvent.UpdateIdFront(base64))
                             }
-                        }
+                        })
 
-                        CustomTextField(
-                            label = UiStrings.Verification.PHONE_OTP_LABEL,
-                            value = phoneOtp,
-                            onValueChange = { phoneOtp = it },
-                            placeholder = UiStrings.Verification.ENTER_6_DIGIT_OTP,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                        val pickIdBack = rememberImagePicker(onImagePicked = { base64: String? ->
+                            if (base64 != null) {
+                                viewModel.onEvent(OnboardingEvent.UpdateIdBack(base64))
+                            }
+                        })
+
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Text(
+                            text = "ID Verification *",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = Color(0xFF221919)
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Upload front and back of your government ID",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            // Resend button with cooldown
-                            OutlinedButton(
-                                onClick = { viewModel.sendPhoneOtp() },
-                                enabled = state.otpCooldownSeconds == 0 && !state.isLoading,
-                                modifier = Modifier.weight(1f).height(50.dp),
-                                shape = RoundedCornerShape(10.dp)
+                            // Front ID slot
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(100.dp)
+                                    .background(Color.White, shape = RoundedCornerShape(12.dp))
+                                    .border(1.dp, OutlineVariantColor, RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { pickIdFront() },
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    if (state.otpCooldownSeconds > 0)
-                                        UiStrings.resendCountdown(state.otpCooldownSeconds)
-                                    else
-                                        UiStrings.Verification.RESEND
-                                )
-                            }
-
-                            // Verify button
-                            PrimaryButton(
-                                text = UiStrings.Verification.VERIFY,
-                                onClick = { viewModel.verifyPhoneOtp(phoneOtp) },
-                                modifier = Modifier.weight(1f).height(50.dp),
-                                enabled = phoneOtp.isNotBlank() && !state.isLoading,
-                                colors = ButtonDefaults.buttonColors(containerColor = primary)
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = UiStrings.Verification.PHONE_VERIFIED_CHECK,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF2E7D32),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
-
-                // --- ID Verification & Register Button (shown after both verified) ---
-                if (state.emailVerified && state.phoneVerified) {
-                    val pickIdFront = rememberImagePicker(onImagePicked = { base64: String? ->
-                        if (base64 != null) {
-                            viewModel.onEvent(OnboardingEvent.UpdateIdFront(base64))
-                        }
-                    })
-
-                    val pickIdBack = rememberImagePicker(onImagePicked = { base64: String? ->
-                        if (base64 != null) {
-                            viewModel.onEvent(OnboardingEvent.UpdateIdBack(base64))
-                        }
-                    })
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = "ID Verification *",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Upload front and back of your government ID",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Front
-                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (state.idFrontImage != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(100.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                ) {
+                                if (state.idFrontImage != null) {
                                     Base64Image(
                                         base64String = state.idFrontImage!!,
-                                        contentDescription = "ID Front",
+                                        contentDescription = "ID Front Image",
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Crop
                                     )
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text("Front ✓", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50))
-                            } else {
-                                OutlinedButton(
-                                    onClick = pickIdFront,
-                                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                                    shape = RoundedCornerShape(8.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = primary)
-                                ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Black.copy(alpha = 0.2f))
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Uploaded",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                } else {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Default.Add,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(20.dp)
+                                            contentDescription = "Add",
+                                            tint = BerryRed,
+                                            modifier = Modifier.size(24.dp)
                                         )
-                                        Text("Front", style = MaterialTheme.typography.labelSmall)
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = "Front",
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.Medium
+                                            ),
+                                            color = onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
-                        }
 
-                        // Back
-                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (state.idBackImage != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(100.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                ) {
+                            // Back ID slot
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(100.dp)
+                                    .background(Color.White, shape = RoundedCornerShape(12.dp))
+                                    .border(1.dp, OutlineVariantColor, RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { pickIdBack() },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (state.idBackImage != null) {
                                     Base64Image(
                                         base64String = state.idBackImage!!,
-                                        contentDescription = "ID Back",
+                                        contentDescription = "ID Back Image",
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Crop
                                     )
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text("Back ✓", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50))
-                            } else {
-                                OutlinedButton(
-                                    onClick = pickIdBack,
-                                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                                    shape = RoundedCornerShape(8.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = primary)
-                                ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Black.copy(alpha = 0.2f))
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Uploaded",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                } else {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Default.Add,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(20.dp)
+                                            contentDescription = "Add",
+                                            tint = BerryRed,
+                                            modifier = Modifier.size(24.dp)
                                         )
-                                        Text("Back", style = MaterialTheme.typography.labelSmall)
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = "Back",
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.Medium
+                                            ),
+                                            color = onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    if (state.registrationPhase == RegistrationPhase.IDLE) {
-                        PrimaryButton(
-                            text = UiStrings.Verification.REGISTER,
-                            onClick = { viewModel.register() },
-                            modifier = Modifier.fillMaxWidth().height(50.dp),
-                            enabled = !state.isLoading && state.idFrontImage != null && state.idBackImage != null,
-                            colors = ButtonDefaults.buttonColors(containerColor = primary)
-                        )
-                    }
                 }
 
-                // --- Registration Phase Progress ---
+                // Registration Phase Progress Indicator
                 if (state.registrationPhase != RegistrationPhase.IDLE) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(40.dp),
-                            color = primary,
-                            strokeWidth = 3.dp
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = when (state.registrationPhase) {
-                                RegistrationPhase.REGISTERING -> UiStrings.Verification.REGISTERING
-                                RegistrationPhase.UPLOADING_PORTFOLIO -> UiStrings.Verification.UPLOADING_PORTFOLIO
-                                RegistrationPhase.ASSOCIATING_PORTFOLIO -> UiStrings.Verification.ASSOCIATING_PORTFOLIO
-                                RegistrationPhase.COMPLETE -> UiStrings.Verification.COMPLETE
-                                RegistrationPhase.IDLE -> ""
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.Gray,
-                            fontWeight = FontWeight.Medium
-                        )
+                    item {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(40.dp),
+                                color = BerryRed,
+                                strokeWidth = 3.dp
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = when (state.registrationPhase) {
+                                    RegistrationPhase.REGISTERING -> UiStrings.Verification.REGISTERING
+                                    RegistrationPhase.UPLOADING_PORTFOLIO -> UiStrings.Verification.UPLOADING_PORTFOLIO
+                                    RegistrationPhase.ASSOCIATING_PORTFOLIO -> UiStrings.Verification.ASSOCIATING_PORTFOLIO
+                                    RegistrationPhase.COMPLETE -> UiStrings.Verification.COMPLETE
+                                    RegistrationPhase.IDLE -> ""
+                                },
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                color = Color.Gray
+                            )
+                        }
                     }
                 }
 
-                // --- Error Display ---
+                // Error Display
                 if (state.error != null) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = state.error ?: "",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 4.dp)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { viewModel.register() },
-                        modifier = Modifier.fillMaxWidth().height(44.dp),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(UiStrings.Verification.RETRY)
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = state.error ?: "",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = { viewModel.register() },
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(UiStrings.Verification.RETRY)
+                        }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(80.dp))
             }
         }
 
-        // Bottom "Back" button
+        // Bottom Actions Container (Sticky Footer)
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(Color.White)
-                .padding(16.dp)
+                .background(WarmRose.copy(alpha = 0.8f))
+                .padding(horizontal = 16.dp, vertical = 20.dp)
         ) {
-            OutlinedButton(
-                onClick = { viewModel.goBackToStep(2) },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(10.dp)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(UiStrings.Verification.BACK)
+                if (state.emailVerified && state.phoneVerified) {
+                    Button(
+                        onClick = { viewModel.register() },
+                        enabled = !state.isLoading && state.idFrontImage != null && state.idBackImage != null,
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = BerryRed,
+                            contentColor = Color.White,
+                            disabledContainerColor = BerryRed.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Text(
+                            text = "Register",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                OutlinedButton(
+                    onClick = { viewModel.goBackToStep(2) },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(2.dp, BerryRed),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = BerryRed
+                    )
+                ) {
+                    Text(
+                        text = "Back",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                // Home Indicator Bar
+                Box(
+                    modifier = Modifier
+                        .width(128.dp)
+                        .height(6.dp)
+                        .background(Color(0xFF221919).copy(alpha = 0.1f), shape = CircleShape)
+                )
             }
         }
     }
 }
 
 @Composable
-private fun Step3Header() {
+private fun Step3Header(onBackClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(top = 48.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
+            .background(primary)
+            .padding(top = 48.dp, bottom = 24.dp, start = 16.dp, end = 16.dp)
     ) {
         Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Back",
+                        tint = Color.White
+                    )
+                }
+                Text(
+                    text = "Artist Onboarding",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 32.sp
+                    ),
+                    color = Color.White
+                )
+                IconButton(onClick = { /* Help action */ }) {
+                    Icon(
+                        imageVector = Icons.Default.HelpOutline,
+                        contentDescription = "Help",
+                        tint = Color.White
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = UiStrings.Onboarding.VERIFY,
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
+                text = "Verify your details to complete registration",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.8f),
+                modifier = Modifier.padding(start = 12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun VerifyEmailCard(
+    email: String,
+    emailVerified: Boolean,
+    emailOtp: String,
+    onEmailOtpChange: (String) -> Unit,
+    onVerifyClick: () -> Unit,
+    onResendClick: () -> Unit,
+    cooldownSeconds: Int,
+    isLoading: Boolean
+) {
+    if (emailVerified) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFF4DDDD), shape = RoundedCornerShape(12.dp))
+                .border(1.dp, OutlineVariantColor.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                .padding(20.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = "Verified",
+                tint = Color(0xFF2E7D32),
+                modifier = Modifier.size(24.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Verify Email",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = Color(0xFF221919)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "An OTP was sent to $email",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Email verified",
+                    color = Color(0xFF2E7D32),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+            }
+        }
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White, shape = RoundedCornerShape(12.dp))
+                .border(1.dp, OutlineVariantColor, RoundedCornerShape(12.dp))
+                .padding(20.dp)
+        ) {
+            Text(
+                text = "Verify Email",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = Color(0xFF221919)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = UiStrings.Onboarding.VERIFY_SUBTITLE,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f)
+                text = "An OTP has been sent to $email",
+                style = MaterialTheme.typography.bodySmall,
+                color = onSurfaceVariant
             )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            OnboardingTextField(
+                value = emailOtp,
+                onValueChange = { if (it.length <= 6 && it.all { char -> char.isDigit() }) onEmailOtpChange(it) },
+                label = "Email OTP *",
+                placeholder = "Enter 6-digit OTP",
+                keyboardType = KeyboardType.Number
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val hasCooldown = cooldownSeconds > 0
+                Button(
+                    onClick = onResendClick,
+                    enabled = !hasCooldown && !isLoading,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (hasCooldown) Color(0xFFF0DEDE) else Color(0xFFFED2D2),
+                        contentColor = if (hasCooldown) Color(0xFF8A7171).copy(alpha = 0.6f) else Color(0xFF7A5858),
+                        disabledContainerColor = Color(0xFFF0DEDE),
+                        disabledContentColor = Color(0xFF8A7171).copy(alpha = 0.6f)
+                    ),
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = if (hasCooldown) "Resend in ${cooldownSeconds}s" else "Resend OTP",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
+
+                Button(
+                    onClick = onVerifyClick,
+                    enabled = emailOtp.length == 6 && !isLoading,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BerryRed,
+                        contentColor = Color.White,
+                        disabledContainerColor = BerryRed.copy(alpha = 0.5f),
+                        disabledContentColor = Color.White.copy(alpha = 0.5f)
+                    ),
+                    modifier = Modifier.weight(1f).height(50.dp)
+                ) {
+                    Text(
+                        text = "Verify",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VerifyPhoneCard(
+    phoneNumber: String,
+    emailVerified: Boolean,
+    phoneVerified: Boolean,
+    phoneOtp: String,
+    onPhoneOtpChange: (String) -> Unit,
+    onVerifyClick: () -> Unit,
+    onResendClick: () -> Unit,
+    cooldownSeconds: Int,
+    isLoading: Boolean
+) {
+    fun maskPhone(phone: String): String {
+        if (phone.length >= 10) {
+            return "•••••• " + phone.substring(phone.length - 3)
+        }
+        return phone
+    }
+
+    if (!emailVerified) {
+        Box(modifier = Modifier.alpha(0.5f)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White, shape = RoundedCornerShape(12.dp))
+                    .border(1.dp, OutlineVariantColor, RoundedCornerShape(12.dp))
+                    .padding(20.dp)
+            ) {
+                Text(
+                    text = "Verify Phone",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = Color(0xFF221919)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "We'll send an OTP to $phoneNumber",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+
+                OnboardingTextField(
+                    value = "",
+                    onValueChange = {},
+                    label = "Phone OTP *",
+                    placeholder = "Enter 6-digit OTP",
+                    keyboardType = KeyboardType.Number,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(
+                        onClick = {},
+                        enabled = false,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFF0DEDE),
+                            contentColor = Color(0xFF8A7171).copy(alpha = 0.6f)
+                        ),
+                        modifier = Modifier.weight(1f).height(50.dp)
+                    ) {
+                        Text(
+                            text = "Resend OTP",
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+
+                    Button(
+                        onClick = {},
+                        enabled = false,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = BerryRed.copy(alpha = 0.5f),
+                            contentColor = Color.White.copy(alpha = 0.5f)
+                        ),
+                        modifier = Modifier.weight(1f).height(50.dp)
+                    ) {
+                        Text(
+                            text = "Verify",
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    } else if (phoneVerified) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFF4DDDD), shape = RoundedCornerShape(12.dp))
+                .border(1.dp, OutlineVariantColor.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                .padding(20.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = "Verified",
+                tint = Color(0xFF2E7D32),
+                modifier = Modifier.size(24.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Verify Phone",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = Color(0xFF221919)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "An OTP was sent to $phoneNumber",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Phone verified",
+                    color = Color(0xFF2E7D32),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+            }
+        }
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White, shape = RoundedCornerShape(12.dp))
+                .border(1.dp, OutlineVariantColor, RoundedCornerShape(12.dp))
+                .padding(20.dp)
+        ) {
+            Text(
+                text = "Verify Phone",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = Color(0xFF221919)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "We've sent a 6-digit code to ${maskPhone(phoneNumber)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            OnboardingTextField(
+                value = phoneOtp,
+                onValueChange = { if (it.length <= 6 && it.all { char -> char.isDigit() }) onPhoneOtpChange(it) },
+                label = "Phone OTP *",
+                placeholder = "000000",
+                keyboardType = KeyboardType.Number
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val hasCooldown = cooldownSeconds > 0
+                Button(
+                    onClick = onResendClick,
+                    enabled = !hasCooldown && !isLoading,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (hasCooldown) Color(0xFFF0DEDE) else Color(0xFFFED2D2),
+                        contentColor = if (hasCooldown) Color(0xFF8A7171).copy(alpha = 0.6f) else Color(0xFF7A5858),
+                        disabledContainerColor = Color(0xFFF0DEDE),
+                        disabledContentColor = Color(0xFF8A7171).copy(alpha = 0.6f)
+                    ),
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = if (hasCooldown) "Resend in ${cooldownSeconds}s" else "Resend OTP",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
+
+                Button(
+                    onClick = onVerifyClick,
+                    enabled = phoneOtp.length == 6 && !isLoading,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BerryRed,
+                        contentColor = Color.White,
+                        disabledContainerColor = BerryRed.copy(alpha = 0.5f),
+                        disabledContentColor = Color.White.copy(alpha = 0.5f)
+                    ),
+                    modifier = Modifier.weight(1f).height(50.dp)
+                ) {
+                    Text(
+                        text = "Verify",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
+            }
         }
     }
 }
