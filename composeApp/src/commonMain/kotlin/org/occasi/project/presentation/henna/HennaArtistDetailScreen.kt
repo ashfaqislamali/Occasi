@@ -46,6 +46,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -212,9 +214,7 @@ fun ArtistDetailScreen(
             }
         }
     }
-}
-
-@Composable
+}@Composable
 private fun ArtistDetailContent(
     artist: HennaArtist,
     catalogDesigns: List<HennaDesign>,
@@ -224,115 +224,138 @@ private fun ArtistDetailContent(
 ) {
     val heroImageHeight = 397.dp
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Scrollable Canvas content
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        val topBarHeight = 56.dp + 32.dp
+        val maxScrollDp = (heroImageHeight - 48.dp - topBarHeight).coerceAtLeast(0.dp)
+        val maxScrollPx = with(density) { maxScrollDp.toPx() }
+
+        LaunchedEffect(scrollState.value) {
+            if (scrollState.value > maxScrollPx) {
+                scrollState.scrollTo(maxScrollPx.toInt())
+            }
+        }
+
+        // Hero Photo Section (behind the scrollable column)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(heroImageHeight)
+        ) {
+            ArtistCoverImage(
+                coverImage = artist.coverImage,
+                contentDescription = "${artist.name} cover",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable {
+                        if (artist.coverImage.isNotBlank()) {
+                            AppNavigator.navigateTo(Screen.ImageViewer(artist.coverImage))
+                        }
+                    }
+            )
+
+            // Top-to-Bottom Gradient Overlay
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Black.copy(alpha = 0.3f),
+                            0.3f to Color.Transparent,
+                            0.7f to Color.Transparent,
+                            1.0f to Color.Black.copy(alpha = 0.4f)
+                        )
+                    )
+            )
+        }
+
+        // Scrollable Canvas content on top of cover image
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
         ) {
-            // Hero Photo Section
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(heroImageHeight)
-            ) {
-                ArtistCoverImage(
-                    coverImage = artist.coverImage,
-                    contentDescription = "${artist.name} cover",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clickable {
-                            if (artist.coverImage.isNotBlank()) {
-                                AppNavigator.navigateTo(Screen.ImageViewer(artist.coverImage))
-                            }
-                        }
-                )
-
-                // Top-to-Bottom Gradient Overlay
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0.0f to Color.Black.copy(alpha = 0.3f),
-                                0.3f to Color.Transparent,
-                                0.7f to Color.Transparent,
-                                1.0f to Color.Black.copy(alpha = 0.4f)
-                            )
-                        )
-                )
-            }
+            Spacer(modifier = Modifier.height(heroImageHeight - 48.dp))
 
             // Details Container
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(WarmRose, shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                    .background(WarmRose)
                     .padding(horizontal = 16.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
-                // Info Summary Box
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                // Info Summary Box (wrapped in White card)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White, RoundedCornerShape(16.dp))
+                        .padding(16.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = artist.name,
-                            color = Color(0xFF221919),
-                            style = MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp
-                            )
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = null,
-                                tint = Color(0xFFFFC107),
-                                modifier = Modifier.size(18.dp)
-                            )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${artist.rating}",
+                                text = artist.name,
                                 color = Color(0xFF221919),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 22.sp
+                                )
                             )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = null,
+                                    tint = Color(0xFFFFC107),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = "${artist.rating}",
+                                    color = Color(0xFF221919),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                                )
+                                Text(
+                                    text = "(${artist.reviewCount} Reviews)",
+                                    color = Color(0xFF775656),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+
+                        Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = "(${artist.reviewCount} Reviews)",
+                                text = "Starting from",
                                 color = Color(0xFF775656),
                                 style = MaterialTheme.typography.bodySmall
                             )
-                        }
-                    }
-
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = "Starting from",
-                            color = Color(0xFF775656),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "₹${artist.startingPrice}",
-                            color = BerryRed,
-                            style = MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "₹${artist.startingPrice}",
+                                color = BerryRed,
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 22.sp
+                                )
                             )
-                        )
+                        }
                     }
                 }
 
-                // Service Pricing Section
+                // Service Pricing Section (wrapped in White card)
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
@@ -460,9 +483,12 @@ private fun ArtistDetailContent(
                     }
                 }
 
-                // Artist Portfolio
+                // Artist Portfolio (wrapped in White card)
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Row(
@@ -527,9 +553,12 @@ private fun ArtistDetailContent(
                     }
                 }
 
-                // Customer Reviews
+                // Customer Reviews (wrapped in White card)
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
@@ -654,9 +683,12 @@ private fun ArtistDetailContent(
                     }
                 }
 
-                // Browse Other Artists Section
+                // Browse Other Artists Section (wrapped in White card)
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(

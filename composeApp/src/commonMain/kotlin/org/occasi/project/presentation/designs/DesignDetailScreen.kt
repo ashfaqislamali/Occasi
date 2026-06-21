@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -110,6 +113,10 @@ fun DesignDetailScreen(
     val isLiked = (ItemType.DESIGN to designId) in favouritesState
     val share = rememberShareAction()
 
+    val scrollState = rememberScrollState()
+    val isScrolled = scrollState.value > 100
+    val headerBgColor = if (isScrolled) WarmRose.copy(alpha = 0.8f) else Color.Transparent
+
     Scaffold(
         containerColor = WarmRose
     ) { _ ->
@@ -118,6 +125,7 @@ fun DesignDetailScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(headerBgColor)
                     .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .zIndex(10f),
@@ -205,7 +213,8 @@ fun DesignDetailScreen(
                         similarDesigns = state.similarDesigns,
                         artistsForComplexity = state.artistsForComplexity,
                         artistId = artistId,
-                        isComplementarySelection = isComplementarySelection
+                        isComplementarySelection = isComplementarySelection,
+                        scrollState = scrollState
                     )
                 }
             }
@@ -219,10 +228,21 @@ private fun DesignDetailContent(
     similarDesigns: List<HennaDesign>,
     artistsForComplexity: List<ArtistWithPriceDto>,
     artistId: Long?,
-    isComplementarySelection: Boolean
+    isComplementarySelection: Boolean,
+    scrollState: ScrollState
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val maxImageHeight = maxHeight * 0.45f
+        val density = LocalDensity.current
+        val topBarHeight = 56.dp + 32.dp
+        val maxScrollDp = (maxImageHeight - 48.dp - topBarHeight).coerceAtLeast(0.dp)
+        val maxScrollPx = with(density) { maxScrollDp.toPx() }
+
+        LaunchedEffect(scrollState.value) {
+            if (scrollState.value > maxScrollPx) {
+                scrollState.scrollTo(maxScrollPx.toInt())
+            }
+        }
 
         // Hero Image
         Box(
@@ -262,7 +282,7 @@ private fun DesignDetailContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             Spacer(modifier = Modifier.height(maxImageHeight - 48.dp))
 
