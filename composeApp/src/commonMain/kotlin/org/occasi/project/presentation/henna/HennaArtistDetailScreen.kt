@@ -330,13 +330,13 @@ private fun ArtistDetailContent(
                     }
                 }
 
-                // Pricing Section
+                // Service Pricing Section
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = "Pricing",
+                        text = "Service Pricing",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF221919)
                     )
@@ -344,13 +344,22 @@ private fun ArtistDetailContent(
                     var selectedPricingTierKey by remember { mutableStateOf<String?>(null) }
                     val tierOrder = listOf(Complexity.SIMPLE, Complexity.MID, Complexity.COMPLEX, Complexity.BRIDAL)
 
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val hasHandPricing = tierOrder.any { artist.pricingTiers.containsKey("HAND_${it.name}") }
-                        if (hasHandPricing) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Hand Designs Column
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             Text(
-                                text = "Hands",
-                                color = Color(0xFF775656),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                text = "HAND DESIGNS",
+                                color = Color(0xFF574242).copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.sp
+                                ),
                                 modifier = Modifier.padding(bottom = 4.dp)
                             )
                             tierOrder.forEach { complexity ->
@@ -372,32 +381,40 @@ private fun ArtistDetailContent(
                                                 shape = RoundedCornerShape(12.dp)
                                             )
                                             .clickable { selectedPricingTierKey = tierKey }
-                                            .padding(16.dp),
+                                            .padding(horizontal = 12.dp, vertical = 14.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
                                             text = complexity.displayName,
-                                            color = if (isSelected) BerryRed else Color(0xFF221919),
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+                                            color = if (isSelected) BerryRed else Color(0xFF574242),
+                                            style = androidx.compose.ui.text.TextStyle(
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Medium
+                                            )
                                         )
                                         Text(
                                             text = price.formatAsPrice(),
                                             color = BerryRed,
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                                         )
                                     }
                                 }
                             }
                         }
 
-                        val hasFeetPricing = tierOrder.any { artist.pricingTiers.containsKey("FEET_${it.name}") }
-                        if (hasFeetPricing) {
-                            Spacer(modifier = Modifier.height(8.dp))
+                        // Feet Designs Column
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             Text(
-                                text = "Feet / Legs",
-                                color = Color(0xFF775656),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                text = "FEET DESIGNS",
+                                color = Color(0xFF574242).copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.sp
+                                ),
                                 modifier = Modifier.padding(bottom = 4.dp)
                             )
                             tierOrder.forEach { complexity ->
@@ -419,19 +436,22 @@ private fun ArtistDetailContent(
                                                 shape = RoundedCornerShape(12.dp)
                                             )
                                             .clickable { selectedPricingTierKey = tierKey }
-                                            .padding(16.dp),
+                                            .padding(horizontal = 12.dp, vertical = 14.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
                                             text = complexity.displayName,
-                                            color = if (isSelected) BerryRed else Color(0xFF221919),
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+                                            color = if (isSelected) BerryRed else Color(0xFF574242),
+                                            style = androidx.compose.ui.text.TextStyle(
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Medium
+                                            )
                                         )
                                         Text(
                                             text = price.formatAsPrice(),
                                             color = BerryRed,
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                                         )
                                     }
                                 }
