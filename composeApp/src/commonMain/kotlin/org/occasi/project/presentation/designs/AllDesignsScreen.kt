@@ -122,9 +122,9 @@ fun AllDesignsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
                     .background(WarmRose)
                     .statusBarsPadding()
+                    .height(64.dp)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -311,8 +311,12 @@ fun AllDesignsScreen(
 
                         // Final list filter logic based on Category Tab and route parameters
                         val filteredDesigns = state.filteredDesigns.filter { design ->
-                            // Route parameter check
-                            val matchesRoute = if (designType != null) design.designType == designType else true
+                            // Route parameter check ONLY when in complementary selection mode
+                            val matchesRoute = if (isComplementarySelection && designType != null) {
+                                design.designType == designType
+                            } else {
+                                true
+                            }
                             // Tab Category selection check
                             val matchesTab = when (selectedCategory) {
                                 "Hand" -> design.designType == DesignType.HAND
@@ -323,8 +327,37 @@ fun AllDesignsScreen(
                             matchesRoute && matchesTab
                         }
 
-                        // Get sections grouped by complexity
-                        val sections = viewModel.getDesignsByComplexity(filteredDesigns)
+                        // Get sections dynamically based on selectedCategory
+                        val sections = when (selectedCategory) {
+                            "All" -> {
+                                listOf(
+                                    DesignSection("Simple designs", filteredDesigns.filter { it.complexity == Complexity.SIMPLE }),
+                                    DesignSection("Mid designs", filteredDesigns.filter { it.complexity == Complexity.MID }),
+                                    DesignSection("Complex designs", filteredDesigns.filter { it.complexity == Complexity.COMPLEX }),
+                                    DesignSection("Bridal designs", filteredDesigns.filter { it.complexity == Complexity.BRIDAL })
+                                )
+                            }
+                            "Hand" -> {
+                                listOf(
+                                    DesignSection("Simple designs", filteredDesigns.filter { it.complexity == Complexity.SIMPLE }),
+                                    DesignSection("Mid designs", filteredDesigns.filter { it.complexity == Complexity.MID }),
+                                    DesignSection("Complex designs", filteredDesigns.filter { it.complexity == Complexity.COMPLEX })
+                                )
+                            }
+                            "Feet" -> {
+                                listOf(
+                                    DesignSection("Simple designs", filteredDesigns.filter { it.complexity == Complexity.SIMPLE }),
+                                    DesignSection("Mid designs", filteredDesigns.filter { it.complexity == Complexity.MID }),
+                                    DesignSection("Complex designs", filteredDesigns.filter { it.complexity == Complexity.COMPLEX })
+                                )
+                            }
+                            "Bridal" -> {
+                                listOf(
+                                    DesignSection("Bridal designs", filteredDesigns.filter { it.complexity == Complexity.BRIDAL })
+                                )
+                            }
+                            else -> emptyList()
+                        }.filter { it.designs.isNotEmpty() }
 
                         if (sections.isEmpty()) {
                             Box(
