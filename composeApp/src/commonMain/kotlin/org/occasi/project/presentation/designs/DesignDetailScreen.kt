@@ -307,6 +307,18 @@ private fun DesignDetailContent(
                     return Offset.Zero
                 }
 
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    val delta = available.y
+                    // Catch unconsumed downward scroll (e.g. ScrollState hit 0) and use it to expand the header
+                    if (delta > 0 && currentHeaderHeightPx.value < maxHeaderHeightPx) {
+                        val newHeight = (currentHeaderHeightPx.value + delta).coerceAtMost(maxHeaderHeightPx)
+                        val consumedDelta = newHeight - currentHeaderHeightPx.value
+                        coroutineScope.launch { currentHeaderHeightPx.snapTo(newHeight) }
+                        return Offset(0f, consumedDelta)
+                    }
+                    return Offset.Zero
+                }
+
                 override suspend fun onPreFling(available: Velocity): Velocity {
                     // If the header stretched past maxHeaderHeightPx, animate it back on release
                     if (currentHeaderHeightPx.value > maxHeaderHeightPx) {
@@ -319,6 +331,21 @@ private fun DesignDetailContent(
                         )
                     }
                     return super.onPreFling(available)
+                }
+
+                override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                    // If there's remaining upward fling velocity and header is still collapsed, animate it open
+                    if (available.y > 0f && currentHeaderHeightPx.value < maxHeaderHeightPx) {
+                        currentHeaderHeightPx.animateTo(
+                            targetValue = maxHeaderHeightPx,
+                            animationSpec = spring(
+                                stiffness = Spring.StiffnessMediumLow,
+                                dampingRatio = Spring.DampingRatioNoBouncy
+                            )
+                        )
+                        return available
+                    }
+                    return super.onPostFling(consumed, available)
                 }
             }
         }
