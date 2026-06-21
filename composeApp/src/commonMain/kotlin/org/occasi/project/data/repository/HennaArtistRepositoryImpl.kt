@@ -51,37 +51,39 @@ class HennaArtistRepositoryImpl(
         }
     ).map { result -> result.map { dtos -> dtos.toDomain() } }
 
-    override suspend fun getHennaArtistById(id: Long): Result<HennaArtist> {
+    override suspend fun getHennaArtistById(id: Long, forceReload: Boolean): Result<HennaArtist> {
         val cacheKey = CacheKeys.hennaArtistDetail(id)
 
         // 1. Check cache first
-        val cacheEntry = cacheManager.get(cacheKey)
-        if (cacheEntry != null) {
-            val cached = json.decodeFromString<HennaArtistDto>(cacheEntry.json_data)
-            val cachedResult = Result.success(cached.toDomain())
+        if (!forceReload) {
+            val cacheEntry = cacheManager.get(cacheKey)
+            if (cacheEntry != null) {
+                val cached = json.decodeFromString<HennaArtistDto>(cacheEntry.json_data)
+                val cachedResult = Result.success(cached.toDomain())
 
-            // 2. If offline, return cached data only (regardless of TTL)
-            if (!connectivityMonitor.isOnline.value) return cachedResult
+                // 2. If offline, return cached data only (regardless of TTL)
+                if (!connectivityMonitor.isOnline.value) return cachedResult
 
-            // 3. Background revalidate — update cache for next access
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    val freshDto: HennaArtistDto? = apiClient.getWithEtag(
-                        endpoint = ApiEndpoints.HennaArtists.byId(id),
-                        etag = cacheEntry.etag
-                    )
-                    if (freshDto != null) {
-                        val freshJson = json.encodeToString(freshDto)
-                        cacheManager.put(cacheKey, freshJson, CacheTtl.DETAIL_TTL_MS)
-                    } else {
-                        cacheManager.resetTtl(cacheKey)
+                // 3. Background revalidate — update cache for next access
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val freshDto: HennaArtistDto? = apiClient.getWithEtag(
+                            endpoint = ApiEndpoints.HennaArtists.byId(id),
+                            etag = cacheEntry.etag
+                        )
+                        if (freshDto != null) {
+                            val freshJson = json.encodeToString(freshDto)
+                            cacheManager.put(cacheKey, freshJson, CacheTtl.DETAIL_TTL_MS)
+                        } else {
+                            cacheManager.resetTtl(cacheKey)
+                        }
+                    } catch (_: Exception) {
+                        // Silently swallow — cached data already returned
                     }
-                } catch (_: Exception) {
-                    // Silently swallow — cached data already returned
                 }
-            }
 
-            return cachedResult
+                return cachedResult
+            }
         }
 
         // Cache miss

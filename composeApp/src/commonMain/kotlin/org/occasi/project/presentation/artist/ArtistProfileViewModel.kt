@@ -63,7 +63,7 @@ class ArtistProfileViewModel(
         loadProfile()
     }
 
-    fun loadProfile() {
+    fun loadProfile(forceReload: Boolean = false) {
         val artistId = artistTokenStore.getArtistId()
         if (artistId == null) {
             _uiState.update { it.copy(error = "Artist not authenticated", isLoading = false) }
@@ -73,7 +73,7 @@ class ArtistProfileViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            hennaArtistRepository.getHennaArtistById(artistId)
+            hennaArtistRepository.getHennaArtistById(artistId, forceReload = forceReload)
                 .onSuccess { artist ->
                     _uiState.update { state ->
                         state.copy(
@@ -279,7 +279,7 @@ class ArtistProfileViewModel(
             artistAuthRepository.updatePricing(pricingTiers)
                 .onSuccess {
                     _uiState.update { it.copy(isSaving = false, saveSuccess = true) }
-                    loadProfile()
+                    loadProfile(forceReload = true)
                 }
                 .onFailure { error ->
                     _uiState.update { it.copy(isSaving = false, error = error.message ?: "Failed to update pricing") }
