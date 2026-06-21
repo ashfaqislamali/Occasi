@@ -251,10 +251,8 @@ private fun DesignDetailContent(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0.0f to Color.Black.copy(alpha = 0.3f),
-                            0.3f to Color.Transparent,
-                            0.7f to Color.Transparent,
-                            1.0f to WarmRose.copy(alpha = 0.9f)
+                            0.0f to Color.Black.copy(alpha = 0.4f),
+                            0.3f to Color.Transparent
                         )
                     )
             )
@@ -271,7 +269,7 @@ private fun DesignDetailContent(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(WarmRose, shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                    .background(WarmRose)
                     .padding(horizontal = 16.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
