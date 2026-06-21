@@ -1,5 +1,6 @@
 package org.occasi.project.data.remote
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
@@ -61,6 +62,8 @@ fun <T> safeApiFlow(
             } else {
                 cacheManager.resetTtl(cacheKey)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             // Silently swallow — cached data already served
         }
@@ -76,6 +79,8 @@ fun <T> safeApiFlow(
             val jsonStr = serialize(data)
             cacheManager.put(cacheKey, jsonStr, ttlMillis)
             emit(Result.success(data))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: ApiException) {
             CrashlyticsReporter.logException(e)
             emit(Result.failure(Exception(ErrorMapper.mapCode(e.errorCode))))
