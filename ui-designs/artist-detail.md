@@ -1,4 +1,4 @@
-<!DOCTYPE html><html class="light" lang="en"><head>
+<!DOCTYPE html><html class="light" lang="en" style=""><head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
 <title>Rekha Henna Art - Occasi</title>
@@ -177,31 +177,7 @@
 </div>
 </div>
 <!-- Pricing Section -->
-<section class="mt-stack-lg">
-<h2 class="font-title-lg text-title-lg text-on-surface mb-stack-md">Pricing</h2>
-<div class="space-y-3">
-<!-- Simple -->
-<div class="flex items-center justify-between p-4 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group">
-<span class="font-title-md text-title-md text-on-surface group-hover:text-berry-red">Simple</span>
-<span class="font-title-md text-title-md text-berry-red">₹ 100</span>
-</div>
-<!-- Mid -->
-<div class="flex items-center justify-between p-4 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group">
-<span class="font-title-md text-title-md text-on-surface group-hover:text-berry-red">Mid</span>
-<span class="font-title-md text-title-md text-berry-red">₹ 200</span>
-</div>
-<!-- Complex -->
-<div class="flex items-center justify-between p-4 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group">
-<span class="font-title-md text-title-md text-on-surface group-hover:text-berry-red">Complex</span>
-<span class="font-title-md text-title-md text-berry-red">₹ 300</span>
-</div>
-<!-- Bridal -->
-<div class="flex items-center justify-between p-4 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group">
-<span class="font-title-md text-title-md text-on-surface group-hover:text-berry-red">Bridal</span>
-<span class="font-title-md text-title-md text-berry-red">₹ 800</span>
-</div>
-</div>
-</section>
+<section class="mt-stack-lg"><h2 class="font-title-lg text-title-lg text-on-surface mb-stack-md">Service Pricing</h2><div class="grid grid-cols-2 gap-4"><div class="space-y-3"><h3 class="font-label-md text-label-md text-on-surface-variant/70 uppercase tracking-wider mb-2">Hand Designs</h3><div class="space-y-2"><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Simple</span><span class="font-title-md text-berry-red">₹100</span></div><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Mid</span><span class="font-title-md text-berry-red">₹200</span></div><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Complex</span><span class="font-title-md text-berry-red">₹300</span></div><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Bridal</span><span class="font-title-md text-berry-red">₹800</span></div></div></div><div class="space-y-3"><h3 class="font-label-md text-label-md text-on-surface-variant/70 uppercase tracking-wider mb-2">Feet Designs</h3><div class="space-y-2"><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Simple</span><span class="font-title-md text-berry-red">₹150</span></div><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Mid</span><span class="font-title-md text-berry-red">₹250</span></div><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Complex</span><span class="font-title-md text-berry-red">₹400</span></div><div class="flex items-center justify-between p-3 rounded-xl bg-blush-surface/30 border border-blush-surface hover:border-berry-red transition-all cursor-pointer group"><span class="text-[12px] font-medium text-on-surface-variant">Bridal</span><span class="font-title-md text-berry-red">₹1000</span></div></div></div></div></section>
 <!-- Portfolio Section -->
 <section class="mt-stack-lg">
 <div class="flex justify-between items-end mb-stack-md">
@@ -375,6 +351,8 @@
       });
     });
   </script>
+
+
 
 
 

@@ -310,7 +310,7 @@ class OnboardingViewModel(
             // Phase 1: Register
             _state.update { it.copy(registrationPhase = RegistrationPhase.REGISTERING, isLoading = true, error = null) }
 
-            val pricingTiers = buildPricingTiers(currentState)
+            val pricingTiers = buildFullPricingTiers(currentState).ifEmpty { null }
 
             val registerRequest = ArtistRegisterRequestDto(
                 name = currentState.fullName,
