@@ -390,12 +390,15 @@ fun AllDesignsScreen(
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                                     )
 
-                                    // 2-Row Horizontal Scroll Grid
+                                    val rowCount = if (section.designs.size <= 2) 1 else 2
+                                    val gridHeight = if (section.designs.size <= 2) 275.dp else 550.dp
+
+                                    // Horizontal Scroll Grid
                                     LazyHorizontalGrid(
-                                        rows = GridCells.Fixed(2),
+                                        rows = GridCells.Fixed(rowCount),
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(550.dp),
+                                            .height(gridHeight),
                                         contentPadding = PaddingValues(horizontal = 16.dp),
                                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                                         verticalArrangement = Arrangement.spacedBy(16.dp)
