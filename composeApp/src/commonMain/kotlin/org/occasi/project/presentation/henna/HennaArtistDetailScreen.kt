@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -104,6 +105,10 @@ fun ArtistDetailScreen(
     val isLiked = (ItemType.ARTIST to artistId) in favouritesState
     val share = rememberShareAction()
 
+    val scrollState = rememberScrollState()
+    val isScrolled = scrollState.value > 100
+    val headerBgColor = if (isScrolled) WarmRose.copy(alpha = 0.8f) else Color.Transparent
+
     Scaffold(
         containerColor = WarmRose
     ) { _ ->
@@ -112,6 +117,7 @@ fun ArtistDetailScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(headerBgColor)
                     .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .zIndex(10f),
@@ -199,7 +205,8 @@ fun ArtistDetailScreen(
                         artist = state.artist,
                         catalogDesigns = state.catalogDesigns,
                         similarArtists = state.similarArtists,
-                        portfolioImages = state.portfolioImages
+                        portfolioImages = state.portfolioImages,
+                        scrollState = scrollState
                     )
                 }
             }
@@ -212,7 +219,8 @@ private fun ArtistDetailContent(
     artist: HennaArtist,
     catalogDesigns: List<HennaDesign>,
     similarArtists: List<HennaArtist>,
-    portfolioImages: List<String>
+    portfolioImages: List<String>,
+    scrollState: ScrollState
 ) {
     val heroImageHeight = 397.dp
 
@@ -221,7 +229,7 @@ private fun ArtistDetailContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             // Hero Photo Section
             Box(
@@ -251,7 +259,7 @@ private fun ArtistDetailContent(
                                 0.0f to Color.Black.copy(alpha = 0.3f),
                                 0.3f to Color.Transparent,
                                 0.7f to Color.Transparent,
-                                1.0f to WarmRose.copy(alpha = 0.9f)
+                                1.0f to Color.Black.copy(alpha = 0.4f)
                             )
                         )
                 )
