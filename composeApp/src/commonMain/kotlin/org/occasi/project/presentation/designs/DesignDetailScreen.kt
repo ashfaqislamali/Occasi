@@ -518,7 +518,6 @@ private fun DesignDetailContent(
                             isComplementarySelection -> {
                                 AppNavigator.selectedComplementaryDesign = design
                                 AppNavigator.goBack()
-                                AppNavigator.goBack()
                             }
                             artistId != null && artistId > 0 -> {
                                 AppNavigator.navigateTo(
