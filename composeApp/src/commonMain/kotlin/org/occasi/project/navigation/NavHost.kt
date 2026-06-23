@@ -178,7 +178,7 @@ fun NavHost() {
                 primaryDesignId = screen.primaryDesignId,
                 artistId = screen.artistId
             )
-            is Screen.MyServices -> MyServicesScreen()
+            is Screen.MyBookings -> MyServicesScreen()
             is Screen.BookingDetailView -> {
                 val viewModel: BookingDetailViewModel = koinViewModel(
                     key = "booking-detail-${screen.bookingId}",

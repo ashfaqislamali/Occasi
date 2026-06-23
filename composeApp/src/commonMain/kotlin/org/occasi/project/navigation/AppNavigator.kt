@@ -28,7 +28,7 @@ object AppNavigator {
     fun goBack() {
         if (screenStack.isNotEmpty()) {
             isNavigatingBack = true
-            currentScreen = screenStack.removeLast()
+            currentScreen = screenStack.removeAt(screenStack.lastIndex)
         }
     }
 
@@ -43,13 +43,13 @@ object AppNavigator {
         if (targetIndex >= 0) {
             // Remove everything above the target and set it as current
             while (screenStack.size > targetIndex + 1) {
-                screenStack.removeLast()
+                screenStack.removeAt(screenStack.lastIndex)
             }
-            currentScreen = screenStack.removeLast()
+            currentScreen = screenStack.removeAt(screenStack.lastIndex)
         } else {
             // Fallback: just go back one
             if (screenStack.isNotEmpty()) {
-                currentScreen = screenStack.removeLast()
+                currentScreen = screenStack.removeAt(screenStack.lastIndex)
             }
         }
     }

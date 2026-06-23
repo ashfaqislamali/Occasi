@@ -108,7 +108,7 @@ private fun LoadingContent() {
             CircularProgressIndicator(color = primary)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = UiStrings.MyServices.LOADING_ORDERS,
+                text = UiStrings.MyBookings.LOADING_ORDERS,
                 fontSize = 14.sp,
                 color = onSurfaceVariant
             )

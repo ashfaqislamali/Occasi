@@ -144,7 +144,6 @@ private fun CustomizeBookingContent(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 200.dp) // Leave room for sticky footer
         ) {
             // Top Bar
             Row(
@@ -325,6 +324,7 @@ private fun CustomizeBookingContent(
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(260.dp))
         }
 
         // Sticky Footer

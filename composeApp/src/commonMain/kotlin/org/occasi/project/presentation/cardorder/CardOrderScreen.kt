@@ -510,7 +510,7 @@ private fun LoadingOverlay() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = primary)
             Spacer(Modifier.height(16.dp))
-            Text(UiStrings.MyServices.CREATING_ORDER, fontSize = 14.sp, color = muted)
+            Text(UiStrings.MyBookings.CREATING_ORDER, fontSize = 14.sp, color = muted)
         }
     }
 }

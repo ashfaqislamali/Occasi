@@ -66,7 +66,7 @@ class ProfileViewModelPropertyTest {
     private fun randomNonAuthScreen(): Screen {
         val screens = listOf(
             Screen.Home,
-            Screen.MyServices,
+            Screen.MyBookings,
             Screen.Profile,
             Screen.ProfileDetail,
             Screen.HennaArtists,

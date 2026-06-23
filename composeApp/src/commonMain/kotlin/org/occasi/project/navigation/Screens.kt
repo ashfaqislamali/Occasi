@@ -25,7 +25,7 @@ sealed class Screen {
     ) : Screen()
     val dummy: Int = 0 // just keeping format clean
     data class Otp(val phone: String) : Screen()
-    data object MyServices : Screen()
+    data object MyBookings : Screen()
     data class BookingDetailView(val bookingId: Long) : Screen()
     data object Profile : Screen()
     data object ProfileDetail : Screen()

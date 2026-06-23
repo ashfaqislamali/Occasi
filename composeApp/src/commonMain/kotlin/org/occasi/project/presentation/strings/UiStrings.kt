@@ -344,7 +344,7 @@ object UiStrings {
 
     object Profile {
         const val TITLE = "Profile"
-        const val MY_SERVICES = "My Services"
+        const val MY_BOOKINGS = "My Bookings"
         const val SAVED = "Saved"
         const val LOGOUT = "Logout"
         const val EDIT_PROFILE = "Edit Profile"
@@ -357,8 +357,8 @@ object UiStrings {
         const val VIEW_PROFILE_DETAILS = "View profile details"
     }
 
-    object MyServices {
-        const val TITLE = "My Services"
+    object MyBookings {
+        const val TITLE = "My Bookings"
         const val NO_BOOKINGS_YET = "No bookings yet"
         const val BROWSE_DESIGNS_HINT = "Browse designs and book your first service"
         const val BROWSE_DESIGNS = "Browse Designs"
@@ -419,7 +419,7 @@ object UiStrings {
 
     object Navigation {
         const val HOME = "Home"
-        const val MY_SERVICES = "My Services"
+        const val MY_BOOKINGS = "My Bookings"
         const val PROFILE = "Profile"
     }
 

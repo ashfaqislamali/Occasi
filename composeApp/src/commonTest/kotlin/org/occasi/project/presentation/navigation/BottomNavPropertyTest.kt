@@ -53,7 +53,7 @@ class BottomNavPropertyTest {
         Screen.AllDesigns(),
         Screen.DesignDetailScreen(designId = random.nextLong(1, 10000)),
         Screen.Otp(phone = "1234567890"),
-        Screen.MyServices,
+        Screen.MyBookings,
         Screen.BookingDetailView(bookingId = random.nextLong(1, 10000)),
         Screen.Profile,
         Screen.ProfileDetail
@@ -89,7 +89,7 @@ class BottomNavPropertyTest {
 
             val expected = screen is Screen.Home
                     || screen is Screen.AllDesigns
-                    || screen is Screen.MyServices
+                    || screen is Screen.MyBookings
                     || screen is Screen.Profile
 
             assertEquals(
@@ -102,7 +102,7 @@ class BottomNavPropertyTest {
 
     @Test
     fun `property 2 - bottom bar visible for all four bottom bar screens`() {
-        val screens = listOf(Screen.Home, Screen.AllDesigns(), Screen.MyServices, Screen.Profile)
+        val screens = listOf(Screen.Home, Screen.AllDesigns(), Screen.MyBookings, Screen.Profile)
         screens.forEach { screen ->
             assertTrue(
                 shouldShowBottomBar(screen),
@@ -114,7 +114,7 @@ class BottomNavPropertyTest {
     @Test
     fun `property 2 - bottom bar hidden for all non-bottom bar screens`() {
         val nonTabScreens = allScreens().filter { screen ->
-            screen !is Screen.Home && screen !is Screen.AllDesigns && screen !is Screen.MyServices && screen !is Screen.Profile
+            screen !is Screen.Home && screen !is Screen.AllDesigns && screen !is Screen.MyBookings && screen !is Screen.Profile
         }
         nonTabScreens.forEach { screen ->
             assertFalse(
@@ -165,7 +165,7 @@ class BottomNavPropertyTest {
         BottomNavTab.entries.forEach { tab ->
             val expectedScreen = when (tab) {
                 BottomNavTab.HOME -> Screen.Home
-                BottomNavTab.MY_SERVICES -> Screen.MyServices
+                BottomNavTab.MY_BOOKINGS -> Screen.MyBookings
                 BottomNavTab.PROFILE -> Screen.Profile
             }
             assertEquals(
@@ -205,7 +205,7 @@ class BottomNavPropertyTest {
 
         val tabScreens = tabs.map { it.screen }.toSet()
         assertTrue(Screen.Home in tabScreens, "Home screen should be in tabs")
-        assertTrue(Screen.MyServices in tabScreens, "MyServices screen should be in tabs")
+        assertTrue(Screen.MyBookings in tabScreens, "MyBookings screen should be in tabs")
         assertTrue(Screen.Profile in tabScreens, "Profile screen should be in tabs")
     }
 

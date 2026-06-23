@@ -4,6 +4,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.occasi.project.navigation.Screen
+import org.occasi.project.navigation.AppNavigator
 
 /**
  * Property-Based Tests for back navigation from detail screens.
@@ -59,14 +60,14 @@ class NavigationBackStackPropertyTest {
     // -----------------------------------------------------------------------
 
     @Test
-    fun `property 13 - back from BookingDetailView returns to MyServices`() {
+    fun `property 13 - back from BookingDetailView returns to MyBookings`() {
         val navigator = TestNavigator()
 
         repeat(iterations) { iteration ->
             navigator.reset()
 
-            // Navigate to MyServices
-            navigator.navigateTo(Screen.MyServices)
+            // Navigate to MyBookings
+            navigator.navigateTo(Screen.MyBookings)
 
             // Navigate to BookingDetailView with a random booking ID
             val bookingId = random.nextLong(1, 100000)
@@ -82,10 +83,10 @@ class NavigationBackStackPropertyTest {
             navigator.goBack()
 
             assertEquals(
-                Screen.MyServices,
+                Screen.MyBookings,
                 navigator.currentScreen,
                 "Iteration $iteration: After back from BookingDetailView($bookingId), " +
-                        "should return to MyServices"
+                        "should return to MyBookings"
             )
         }
     }
@@ -124,28 +125,28 @@ class NavigationBackStackPropertyTest {
     @Test
     fun `property 13 - back from BookingDetailView with random starting tab`() {
         val navigator = TestNavigator()
-        val tabScreens = listOf(Screen.Home, Screen.MyServices, Screen.Profile)
+        val tabScreens = listOf(Screen.Home, Screen.MyBookings, Screen.Profile)
 
         repeat(iterations) { iteration ->
             navigator.reset()
 
-            // Navigate through a random tab first, then to MyServices
+            // Navigate through a random tab first, then to MyBookings
             val startTab = tabScreens[random.nextInt(tabScreens.size)]
             navigator.navigateTo(startTab)
-            navigator.navigateTo(Screen.MyServices)
+            navigator.navigateTo(Screen.MyBookings)
 
             // Navigate to BookingDetailView
             val bookingId = random.nextLong(1, 100000)
             navigator.navigateTo(Screen.BookingDetailView(bookingId = bookingId))
 
-            // Press back — should return to MyServices (the immediate parent)
+            // Press back — should return to MyBookings (the immediate parent)
             navigator.goBack()
 
             assertEquals(
-                Screen.MyServices,
+                Screen.MyBookings,
                 navigator.currentScreen,
                 "Iteration $iteration: After back from BookingDetailView, " +
-                        "should return to MyServices regardless of starting tab ($startTab)"
+                        "should return to MyBookings regardless of starting tab ($startTab)"
             )
         }
     }
@@ -153,7 +154,7 @@ class NavigationBackStackPropertyTest {
     @Test
     fun `property 13 - back from ProfileDetail with random starting tab`() {
         val navigator = TestNavigator()
-        val tabScreens = listOf(Screen.Home, Screen.MyServices, Screen.Profile)
+        val tabScreens = listOf(Screen.Home, Screen.MyBookings, Screen.Profile)
 
         repeat(iterations) { iteration ->
             navigator.reset()
@@ -176,5 +177,25 @@ class NavigationBackStackPropertyTest {
                         "should return to Profile regardless of starting tab ($startTab)"
             )
         }
+    }
+
+    @Test
+    fun `test popBackTo CustomizeBooking`() {
+        AppNavigator.reset()
+        // 1. CustomizeBooking
+        AppNavigator.navigateTo(Screen.CustomizeBooking(primaryDesignId = 1L))
+        // 2. ChooseComplementaryDesign
+        AppNavigator.navigateTo(Screen.ChooseComplementaryDesign(
+            designType = org.occasi.project.domain.model.DesignType.FEET,
+            primaryDesignId = 1L,
+            artistId = null
+        ))
+        // 3. DesignDetailScreen
+        AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = 2L, artistId = null, isComplementarySelection = true))
+        
+        // Pop back to CustomizeBooking
+        AppNavigator.popBackTo { it is Screen.CustomizeBooking }
+        
+        assertEquals(Screen.CustomizeBooking(primaryDesignId = 1L), AppNavigator.currentScreen)
     }
 }

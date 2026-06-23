@@ -382,13 +382,13 @@ class MyServicesViewModelPropertyTest {
         repeat(iterations) { iteration ->
             val booking = randomBookingDetail()
 
-            // Start from MyServices screen
+            // Start from MyBookings screen
             AppNavigator.reset()
-            AppNavigator.navigateTo(Screen.MyServices)
+            AppNavigator.navigateTo(Screen.MyBookings)
             assertEquals(
-                Screen.MyServices,
+                Screen.MyBookings,
                 AppNavigator.currentScreen,
-                "Iteration $iteration: Should be on MyServices screen before card tap"
+                "Iteration $iteration: Should be on MyBookings screen before card tap"
             )
 
             // Simulate card tap — navigates to BookingDetailView with booking's ID

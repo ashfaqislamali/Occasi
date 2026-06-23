@@ -12,6 +12,6 @@ enum class BottomNavTab(
     val icon: ImageVector
 ) {
     HOME(Screen.Home, "Home", Icons.Default.Home),
-    MY_SERVICES(Screen.MyServices, "My Services", Icons.Default.DateRange),
+    MY_BOOKINGS(Screen.MyBookings, "My Bookings", Icons.Default.DateRange),
     PROFILE(Screen.Profile, "Profile", Icons.Default.Person)
 }

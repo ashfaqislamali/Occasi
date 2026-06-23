@@ -176,8 +176,8 @@ fun ProfileScreen(
                 Column {
                     ProfileMenuItem(
                         icon = Icons.Default.DateRange,
-                        label = UiStrings.Profile.MY_SERVICES,
-                        onClick = { AppNavigator.navigateTo(Screen.MyServices) }
+                        label = UiStrings.Profile.MY_BOOKINGS,
+                        onClick = { AppNavigator.navigateTo(Screen.MyBookings) }
                     )
 
                     HorizontalDivider(
