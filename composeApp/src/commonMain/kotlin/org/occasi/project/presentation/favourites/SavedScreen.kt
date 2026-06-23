@@ -165,7 +165,7 @@ private fun EmptyState(onExploreClick: () -> Unit) {
             // Circle with favorite border icon
             Box(
                 modifier = Modifier
-                    .size(192.dp)
+                    .size(120.dp)
                     .background(blushSurface, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -173,7 +173,7 @@ private fun EmptyState(onExploreClick: () -> Unit) {
                     imageVector = Icons.Default.FavoriteBorder,
                     contentDescription = null,
                     tint = berryRed,
-                    modifier = Modifier.size(96.dp)
+                    modifier = Modifier.size(56.dp)
                 )
             }
 
@@ -182,7 +182,7 @@ private fun EmptyState(onExploreClick: () -> Unit) {
             Text(
                 text = UiStrings.Favourites.NO_SAVED_ITEMS,
                 style = MaterialTheme.typography.headlineLarge.copy(
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = berryRed
                 ),
@@ -195,14 +195,14 @@ private fun EmptyState(onExploreClick: () -> Unit) {
                 text = UiStrings.Favourites.BROWSE_AND_SAVE,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = onSurfaceVariant,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
                 ),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(280.dp)
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Button(
                 onClick = onExploreClick,
@@ -212,14 +212,15 @@ private fun EmptyState(onExploreClick: () -> Unit) {
                     contentColor = Color.White
                 ),
                 modifier = Modifier
-                    .height(56.dp)
-                    .width(240.dp)
+                    .height(48.dp)
+                    .width(200.dp)
             ) {
                 Text(
                     text = "Explore Artists",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = Color.White,
+                        fontSize = 15.sp
                     )
                 )
             }
