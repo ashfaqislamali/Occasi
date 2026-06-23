@@ -22,17 +22,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,12 +60,12 @@ import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.strings.UiStrings
 
-private val primary = Color(0xFF962D37)
-private val background = Color(0xFFFFF8F7)
-private val onBackground = Color(0xFF221919)
-private val onSurfaceVariant = Color(0xFF524343)
-private val surfaceVariant = Color(0xFFF4DDDD)
-private val priceTagColor = Color(0xFFFFB703)
+private val berryRed = Color(0xFF962D37)
+private val warmRose = Color(0xFFFFF8F7)
+private val onSurface = Color(0xFF221919)
+private val onSurfaceVariant = Color(0xFF574242)
+private val blushSurface = Color(0xFFF4DDDD)
+private val outlineVariant = Color(0xFFDDC0BF)
 
 /**
  * Saved screen displaying all favourited items grouped by type.
@@ -88,15 +91,17 @@ fun SavedScreen(
     var removingItems by remember { mutableStateOf(setOf<Pair<String, Long>>()) }
 
     Scaffold(
-        containerColor = background,
+        containerColor = warmRose,
         topBar = {
-            TopAppBar(
+            CenterAlignedTopAppBar(
                 title = {
                     Text(
                         text = UiStrings.Favourites.TITLE,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = primary
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = onSurface,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 19.sp
+                        )
                     )
                 },
                 navigationIcon = {
@@ -104,11 +109,15 @@ fun SavedScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = UiStrings.Favourites.BACK_CONTENT_DESCRIPTION,
-                            tint = primary
+                            tint = onSurface
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = background)
+                actions = {
+                    // Spacer on the right to align center perfectly
+                    Spacer(modifier = Modifier.width(48.dp))
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = warmRose.copy(alpha = 0.8f))
             )
         }
     ) { paddingValues ->
@@ -118,7 +127,7 @@ fun SavedScreen(
                 .padding(paddingValues)
         ) {
             if (savedItems.isEmpty()) {
-                EmptyState()
+                EmptyState(onExploreClick = { AppNavigator.resetTo(Screen.Home) })
             } else {
                 SavedItemsList(
                     items = savedItems,
@@ -143,31 +152,77 @@ fun SavedScreen(
 }
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(onExploreClick: () -> Unit) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = Icons.Default.FavoriteBorder,
-                contentDescription = null,
-                tint = Color(0xFFCCBBBB),
-                modifier = Modifier.size(64.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            // Circle with favorite border icon
+            Box(
+                modifier = Modifier
+                    .size(192.dp)
+                    .background(blushSurface, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.FavoriteBorder,
+                    contentDescription = null,
+                    tint = berryRed,
+                    modifier = Modifier.size(96.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             Text(
                 text = UiStrings.Favourites.NO_SAVED_ITEMS,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = onSurfaceVariant
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = berryRed
+                ),
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(4.dp))
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = UiStrings.Favourites.BROWSE_AND_SAVE,
-                fontSize = 13.sp,
-                color = onSurfaceVariant
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = onSurfaceVariant,
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(280.dp)
             )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = onExploreClick,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = berryRed,
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .height(56.dp)
+                    .width(240.dp)
+            ) {
+                Text(
+                    text = "Explore Artists",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                )
+            }
         }
     }
 }
@@ -236,9 +291,10 @@ private fun SavedItemsList(
 private fun SectionHeader(title: String) {
     Text(
         text = title,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.Bold,
-        color = primary,
+        style = MaterialTheme.typography.titleMedium.copy(
+            color = berryRed,
+            fontWeight = FontWeight.Bold
+        ),
         modifier = Modifier.padding(vertical = 8.dp)
     )
 }
@@ -287,22 +343,24 @@ private fun SavedItemCard(
             ) {
                 Text(
                     text = item.name,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = onBackground,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = onSurface,
+                        fontWeight = FontWeight.SemiBold
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = priceTagColor
+                    color = blushSurface
                 ) {
                     Text(
                         text = "₹${item.price}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = onBackground,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            color = berryRed,
+                            fontWeight = FontWeight.Bold
+                        ),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -314,12 +372,12 @@ private fun SavedItemCard(
                 modifier = Modifier
                     .size(36.dp)
                     .background(Color.White, CircleShape)
-                    .border(1.dp, surfaceVariant, CircleShape)
+                    .border(1.dp, outlineVariant, CircleShape)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Favorite,
+                    imageVector = Icons.Default.FavoriteBorder, // Outlined icon for the Saved state
                     contentDescription = UiStrings.Favourites.UNLIKE_CONTENT_DESCRIPTION,
-                    tint = primary,
+                    tint = berryRed,
                     modifier = Modifier.size(20.dp)
                 )
             }
