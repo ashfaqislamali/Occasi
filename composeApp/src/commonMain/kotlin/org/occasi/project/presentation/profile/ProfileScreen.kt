@@ -1,6 +1,8 @@
 package org.occasi.project.presentation.profile
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,13 +21,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -49,12 +52,15 @@ import org.occasi.project.navigation.Screen
 import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.strings.UiStrings
 
-private val primary = Color(0xFF962D37)
-private val background = Color(0xFFFFF8F7)
-private val onSurfaceVariant = Color(0xFF524343)
+private val berryRed = Color(0xFF962D37)
+private val warmRose = Color(0xFFFFF8F7)
+private val blushSurface = Color(0xFFF4DDDD)
+private val outlineVariant = Color(0xFFDDC0BF)
+private val onSurface = Color(0xFF221919)
+private val onSurfaceVariant = Color(0xFF574242)
 
 /**
- * Profile screen accessible from the bottom navigation Profile tab.
+ * Profile screen redesigned to match the HTML design layout.
  *
  * Displays a profile card at top with user info, and menu items below.
  * Full-screen composable, no bottom sheet.
@@ -75,7 +81,7 @@ fun ProfileScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = background
+        containerColor = warmRose
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -83,16 +89,17 @@ fun ProfileScreen(
                 .padding(paddingValues)
                 .padding(bottom = 120.dp)
         ) {
-            // Header
+            // Header Section
             Text(
                 text = UiStrings.Profile.TITLE,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = primary,
-                modifier = Modifier.padding(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 12.dp)
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 22.sp,
+                    color = berryRed
+                ),
+                modifier = Modifier.padding(start = 16.dp, top = 48.dp, end = 16.dp, bottom = 24.dp)
             )
 
-            // Profile Card
+            // Profile Info Card
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -105,21 +112,22 @@ fun ProfileScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(24.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Profile Icon
+                    // Profile Icon (Avatar)
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .background(primary.copy(alpha = 0.1f), CircleShape),
+                            .size(64.dp)
+                            .background(blushSurface, CircleShape)
+                            .border(BorderStroke(1.dp, outlineVariant), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = UiStrings.Profile.TITLE,
-                            tint = primary,
-                            modifier = Modifier.size(28.dp)
+                            tint = berryRed,
+                            modifier = Modifier.size(30.dp)
                         )
                     }
 
@@ -129,28 +137,26 @@ fun ProfileScreen(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.Center
                     ) {
-                        if (uiState.name.isNotBlank()) {
-                            Text(
-                                text = uiState.name,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF1C1B1F)
-                            )
+                        val titleText = remember(uiState) {
+                            when {
+                                uiState.mobileNumber.isNotBlank() -> uiState.mobileNumber
+                                uiState.name.isNotBlank() -> uiState.name
+                                uiState.email.isNotBlank() -> uiState.email
+                                else -> "Guest User"
+                            }
                         }
-                        if (uiState.mobileNumber.isNotBlank()) {
-                            Text(
-                                text = uiState.mobileNumber,
-                                fontSize = 13.sp,
+                        Text(
+                            text = titleText,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                color = onSurface
+                            )
+                        )
+                        Text(
+                            text = "Manage personal info",
+                            style = MaterialTheme.typography.bodySmall.copy(
                                 color = onSurfaceVariant
                             )
-                        }
-                        if (uiState.email.isNotBlank()) {
-                            Text(
-                                text = uiState.email,
-                                fontSize = 13.sp,
-                                color = onSurfaceVariant
-                            )
-                        }
+                        )
                     }
 
                     Icon(
@@ -162,9 +168,9 @@ fun ProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            // Menu Items
+            // Menu List Card
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -181,26 +187,26 @@ fun ProfileScreen(
                     )
 
                     HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = Color(0xFFF0F0F0)
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        color = blushSurface
                     )
 
                     ProfileMenuItem(
-                        icon = Icons.Default.Favorite,
+                        icon = Icons.Outlined.FavoriteBorder,
                         label = UiStrings.Profile.SAVED,
                         badge = if (favouritesCount > 0) favouritesCount else null,
                         onClick = { AppNavigator.navigateTo(Screen.Saved) }
                     )
 
                     HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = Color(0xFFF0F0F0)
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        color = blushSurface
                     )
 
                     ProfileMenuItem(
                         icon = Icons.AutoMirrored.Filled.ExitToApp,
                         label = UiStrings.Profile.LOGOUT,
-                        tint = primary,
+                        tint = berryRed,
                         onClick = { viewModel.logout() }
                     )
                 }
@@ -221,7 +227,7 @@ private fun ProfileMenuItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -233,19 +239,22 @@ private fun ProfileMenuItem(
         )
         Text(
             text = label,
-            fontSize = 15.sp,
-            color = Color(0xFF1C1B1F),
+            style = MaterialTheme.typography.titleMedium.copy(
+                color = if (tint == berryRed) berryRed else onSurface
+            ),
             modifier = Modifier.weight(1f)
         )
         if (badge != null) {
             Badge(
-                containerColor = primary,
+                containerColor = berryRed,
                 contentColor = Color.White
             ) {
                 Text(
                     text = badge.toString(),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -253,8 +262,9 @@ private fun ProfileMenuItem(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
             contentDescription = null,
-            tint = onSurfaceVariant.copy(alpha = 0.5f),
+            tint = outlineVariant,
             modifier = Modifier.size(18.dp)
         )
     }
 }
+

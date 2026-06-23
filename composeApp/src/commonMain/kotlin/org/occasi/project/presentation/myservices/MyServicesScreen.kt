@@ -93,7 +93,7 @@ fun MyServicesScreen(
         ) {
             Text(
                 text = UiStrings.MyBookings.TITLE,
-                style = MaterialTheme.typography.headlineSmall.copy(
+                style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp
                 ),
@@ -104,38 +104,44 @@ fun MyServicesScreen(
         // Offline banner - auto-dismisses when back online
         OfflineBanner(isOffline = !isOnline)
 
-        when (uiState) {
-            is MyServicesUiState.Loading -> {
-                ShimmerBookingCards()
-            }
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            when (uiState) {
+                is MyServicesUiState.Loading -> {
+                    ShimmerBookingCards()
+                }
 
-            is MyServicesUiState.Success -> {
-                val bookings = (uiState as MyServicesUiState.Success).bookings
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(
-                        start = 16.dp, end = 16.dp, bottom = 120.dp
-                    )
-                ) {
-                    items(items = bookings, key = { it.id }) { booking ->
-                        BookingCard(
-                            booking = booking,
-                            onClick = {
-                                AppNavigator.navigateTo(Screen.BookingDetailView(booking.id))
-                            }
+                is MyServicesUiState.Success -> {
+                    val bookings = (uiState as MyServicesUiState.Success).bookings
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(
+                            start = 16.dp, end = 16.dp, bottom = 120.dp
                         )
+                    ) {
+                        items(items = bookings, key = { it.id }) { booking ->
+                            BookingCard(
+                                booking = booking,
+                                onClick = {
+                                    AppNavigator.navigateTo(Screen.BookingDetailView(booking.id))
+                                }
+                            )
+                        }
                     }
                 }
-            }
 
-            is MyServicesUiState.Empty -> {
-                EmptyBookingsState()
-            }
+                is MyServicesUiState.Empty -> {
+                    EmptyBookingsState()
+                }
 
-            is MyServicesUiState.Error -> {
-                val message = (uiState as MyServicesUiState.Error).message
-                ErrorState(message = message, onRetry = { viewModel.retry() })
+                is MyServicesUiState.Error -> {
+                    val message = (uiState as MyServicesUiState.Error).message
+                    ErrorState(message = message, onRetry = { viewModel.retry() })
+                }
             }
         }
     }
@@ -173,8 +179,7 @@ private fun BookingCard(
                 Text(
                     text = booking.designName,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontWeight = FontWeight.Bold
                     ),
                     color = onSurface,
                     maxLines = 1,
@@ -219,8 +224,7 @@ private fun BookingCard(
                 Text(
                     text = "₹${booking.price}",
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontWeight = FontWeight.Bold
                     ),
                     color = BerryRed
                 )
@@ -312,7 +316,9 @@ private fun ShimmerBookingCards() {
 @Composable
 private fun EmptyBookingsState() {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = 120.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -340,7 +346,7 @@ private fun EmptyBookingsState() {
             // Headline
             Text(
                 text = UiStrings.MyBookings.NO_BOOKINGS_YET,
-                style = MaterialTheme.typography.headlineSmall.copy(
+                style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp
                 ),
@@ -352,9 +358,7 @@ private fun EmptyBookingsState() {
             // Subtext
             Text(
                 text = UiStrings.MyBookings.BROWSE_DESIGNS_HINT,
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 14.sp
-                ),
+                style = MaterialTheme.typography.bodySmall,
                 color = onSurfaceVariant
             )
 
@@ -372,10 +376,7 @@ private fun EmptyBookingsState() {
             ) {
                 Text(
                     text = UiStrings.MyBookings.BROWSE_DESIGNS,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp
-                    )
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
         }
@@ -389,7 +390,9 @@ private fun EmptyBookingsState() {
 @Composable
 private fun ErrorState(message: String, onRetry: () -> Unit) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = 120.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
