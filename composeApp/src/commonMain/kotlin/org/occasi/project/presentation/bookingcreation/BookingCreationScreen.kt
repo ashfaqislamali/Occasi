@@ -1125,19 +1125,23 @@ private fun SummaryRow(label: String, value: String) {
             .fillMaxWidth()
             .padding(vertical = 3.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant, fontSize = 13.sp)
+            style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant, fontSize = 13.sp),
+            modifier = Modifier.weight(0.3f)
         )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = value,
+            textAlign = TextAlign.End,
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = onSurface,
                 fontWeight = FontWeight.Medium,
                 fontSize = 14.sp
-            )
+            ),
+            modifier = Modifier.weight(0.7f)
         )
     }
 }
