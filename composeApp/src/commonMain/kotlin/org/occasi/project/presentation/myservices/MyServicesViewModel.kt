@@ -13,16 +13,19 @@ import org.occasi.project.domain.usecase.GetUserBookingsUseCase
 import org.occasi.project.platform.ConnectivityMonitor
 import org.occasi.project.platform.CrashlyticsReporter
 
+import org.occasi.project.data.local.TokenStore
+
 class MyServicesViewModel(
     private val getUserBookingsUseCase: GetUserBookingsUseCase,
-    private val connectivityMonitor: ConnectivityMonitor
+    private val connectivityMonitor: ConnectivityMonitor,
+    private val tokenStore: TokenStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MyServicesUiState>(MyServicesUiState.Loading)
     val uiState: StateFlow<MyServicesUiState> = _uiState.asStateFlow()
 
-    // Hardcoded userId — user session management is handled elsewhere
-    private val userId: Long = 1L
+    private val userId: Long
+        get() = tokenStore.getUserId() ?: 1L
 
     init {
         loadBookings()

@@ -343,7 +343,7 @@ fun ProfileDetailScreen(viewModel: ProfileViewModel = koinViewModel()) {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    val emailEditable = s.email.isBlank() && !s.emailVerified
+                    val emailEditable = s.initialEmail.isBlank() && !s.emailVerified
                     if (emailEditable) {
                         val emailError = s.fieldErrors[FieldKeys.EMAIL]
                         val isEmailValid = s.email.trim().matches(Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"))

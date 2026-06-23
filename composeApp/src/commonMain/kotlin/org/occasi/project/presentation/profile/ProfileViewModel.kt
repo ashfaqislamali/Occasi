@@ -35,9 +35,11 @@ class ProfileViewModel(
     fun refresh() { loadUserData() }
 
     private fun loadUserData() {
+        val emailVal = tokenStore.getUserEmail() ?: ""
         _uiState.value = ProfileUiState(
             name = tokenStore.getUserName() ?: "",
-            email = tokenStore.getUserEmail() ?: "",
+            email = emailVal,
+            initialEmail = emailVal,
             mobileNumber = tokenStore.getUserPhone() ?: "",
             isLoading = false
         )
@@ -186,6 +188,7 @@ class ProfileViewModel(
                     _uiState.update { it.copy(
                         name = user.name,
                         email = user.email,
+                        initialEmail = user.email,
                         mobileNumber = user.phone
                     ) }
                 }
@@ -282,7 +285,7 @@ class ProfileViewModel(
                 .onSuccess {
                     _uiState.value = _uiState.value.copy(
                         emailOtpVerifying = false, emailVerified = true,
-                        email = email, emailOtpSent = false
+                        email = email, initialEmail = email, emailOtpSent = false
                     )
                     tokenStore.saveUserEmail(email)
                     val userId = tokenStore.getUserId()

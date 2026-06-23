@@ -5,6 +5,7 @@ import org.occasi.project.domain.validation.ValidationEngine
 data class ProfileUiState(
     val name: String = "",
     val email: String = "",
+    val initialEmail: String = "",
     val mobileNumber: String = "",
     val isLoading: Boolean = false,
     val isLogoutLoading: Boolean = false,
