@@ -1,7 +1,12 @@
 package org.occasi.project.presentation.bookingcreation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,13 +20,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,16 +43,17 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -52,9 +65,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -68,19 +85,21 @@ import occasi.composeapp.generated.resources.mehndi_designer_banner
 import org.jetbrains.compose.resources.painterResource
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
-import org.occasi.project.presentation.components.PrimaryButton
-import org.occasi.project.presentation.components.ValidatedTextField
 import org.occasi.project.presentation.strings.UiStrings
 import org.occasi.project.presentation.util.FieldKeys
 
-private val primary = Color(0xFF962D37)
-private val background = Color(0xFFFFF8F7)
-private val onSurfaceVariant = Color(0xFF524343)
-private val errorColor = Color(0xFFF44336)
+private val berryRed = Color(0xFF962D37)
+private val warmRose = Color(0xFFFFF8F7)
+private val outlineColor = Color(0xFF857373)
+private val onSurface = Color(0xFF221919)
+private val onSurfaceVariant = Color(0xFF574242)
+private val outlineVariant = Color(0xFFDDC0BF)
+private val blushSurface = Color(0xFFF4DDDD)
+private val errorRed = Color(0xFFBA1A1A)
 private val successColor = Color(0xFF4CAF50)
 
 /**
- * 3-step booking creation screen.
+ * 3-step booking creation screen redesigned to match layout, theme, and typography standards.
  * Step 1: Date/Time, Step 2: User Details, Step 3: Payment Summary.
  * Displays context header (design, artist, complexity, price) across all steps.
  *
@@ -92,9 +111,9 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
     val state by viewModel.state.collectAsState()
 
     Scaffold(
-        containerColor = background,
+        containerColor = warmRose,
         topBar = {
-            TopAppBar(
+            CenterAlignedTopAppBar(
                 title = {
                     Text(
                         text = when (state.currentStep) {
@@ -102,9 +121,12 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
                             BookingStep.USER_DETAILS -> UiStrings.Booking.YOUR_DETAILS
                             BookingStep.PAYMENT_SUMMARY -> UiStrings.Booking.CONFIRM_BOOKING
                         },
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = primary
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = berryRed,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 19.sp,
+                            letterSpacing = (-0.5).sp
+                        )
                     )
                 },
                 navigationIcon = {
@@ -118,11 +140,25 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = UiStrings.Components.BACK_CONTENT_DESCRIPTION,
-                            tint = primary
+                            tint = berryRed
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = background)
+                actions = {
+                    Text(
+                        text = when (state.currentStep) {
+                            BookingStep.DATE_TIME -> "Step 1 of 3"
+                            BookingStep.USER_DETAILS -> "Step 2 of 3"
+                            BookingStep.PAYMENT_SUMMARY -> "Step 3 of 3"
+                        },
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            color = onSurfaceVariant,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        modifier = Modifier.padding(end = 16.dp)
+                    )
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = warmRose.copy(alpha = 0.8f))
             )
         }
     ) { paddingValues ->
@@ -139,25 +175,21 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(16.dp)
+                            .padding(horizontal = 16.dp, vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
                         // Context header — visible on all steps
                         ContextHeader(state)
 
-                        Spacer(modifier = Modifier.height(8.dp))
-
                         // Step indicator
                         StepIndicator(currentStep = state.currentStep)
-
-                        Spacer(modifier = Modifier.height(16.dp))
 
                         // Error banner
                         if (state.error != null) {
                             Text(
                                 text = state.error!!,
-                                color = errorColor,
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(bottom = 12.dp)
+                                style = MaterialTheme.typography.bodySmall.copy(color = errorRed, fontSize = 13.sp),
+                                modifier = Modifier.padding(horizontal = 4.dp)
                             )
                         }
 
@@ -174,13 +206,12 @@ fun BookingCreationScreen(viewModel: BookingCreationViewModel) {
     }
 }
 
-
 // --- Context Header ---
 
 @Composable
 private fun ContextHeader(state: BookingCreationState) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         val handDesign = state.handDesign
@@ -194,7 +225,8 @@ private fun ContextHeader(state: BookingCreationState) {
                 complexity = handDesign.complexity.displayName,
                 designId = handDesign.id,
                 artistName = state.artistName,
-                artistId = state.artistId
+                artistId = state.artistId,
+                price = handDesign.startingPrice
             )
             // Render Feet Design Card
             SingleDesignContextCard(
@@ -203,7 +235,8 @@ private fun ContextHeader(state: BookingCreationState) {
                 complexity = feetDesign.complexity.displayName,
                 designId = feetDesign.id,
                 artistName = state.artistName,
-                artistId = state.artistId
+                artistId = state.artistId,
+                price = feetDesign.startingPrice
             )
         } else {
             // Render single card
@@ -213,7 +246,8 @@ private fun ContextHeader(state: BookingCreationState) {
                 complexity = state.complexity,
                 designId = state.handDesignId ?: state.feetDesignId ?: 0L,
                 artistName = state.artistName,
-                artistId = state.artistId
+                artistId = state.artistId,
+                price = state.price
             )
         }
     }
@@ -226,26 +260,28 @@ private fun SingleDesignContextCard(
     complexity: String,
     designId: Long,
     artistName: String,
-    artistId: Long
+    artistId: Long,
+    price: Int
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = BorderStroke(1.dp, outlineColor.copy(alpha = 0.2f))
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Design thumbnail (64×64dp, rounded corners)
+            // Design thumbnail (80×80dp, rounded corners)
             if (imageUrl.isNotBlank()) {
                 AsyncImage(
                     model = imageUrl,
                     contentDescription = "$name preview",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(64.dp)
+                        .size(80.dp)
                         .clip(RoundedCornerShape(8.dp))
                 )
             } else {
@@ -254,101 +290,104 @@ private fun SingleDesignContextCard(
                     contentDescription = "Design placeholder",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(64.dp)
+                        .size(80.dp)
                         .clip(RoundedCornerShape(8.dp))
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+
+            Spacer(modifier = Modifier.width(16.dp))
+
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = name,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1C1B1F)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = onSurface,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "₹$price",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = berryRed,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                    )
+                }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = UiStrings.byArtist(artistName),
-                    fontSize = 14.sp,
-                    color = onSurfaceVariant
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = onSurfaceVariant,
+                        fontSize = 14.sp
+                    )
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFFF0F0FF)
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFFFED2D2)
                     ) {
                         Text(
-                            text = complexity,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF3F51B5),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            text = complexity.uppercase(),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = Color(0xFF7A5858),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp,
+                                letterSpacing = 1.sp
+                            ),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    if (designId > 0) {
-                        Text(
-                            text = UiStrings.Booking.VIEW_DESIGN,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = primary,
-                            modifier = Modifier.clickable {
-                                AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = designId))
-                            }
-                        )
-                    }
-                    if (artistId > 0) {
-                        Text(
-                            text = UiStrings.Booking.VIEW_ARTIST_PROFILE,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = primary,
-                            modifier = Modifier.clickable {
-                                AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artistId))
-                            }
-                        )
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (designId > 0) {
+                            Text(
+                                text = UiStrings.Booking.VIEW_DESIGN,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = berryRed,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                ),
+                                modifier = Modifier
+                                    .clickable {
+                                        AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = designId))
+                                    }
+                            )
+                        }
+                        Text(text = "|", style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant.copy(alpha = 0.3f)))
+                        if (artistId > 0) {
+                            Text(
+                                text = UiStrings.Booking.VIEW_ARTIST_PROFILE,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = berryRed,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                ),
+                                modifier = Modifier
+                                    .clickable {
+                                        AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artistId))
+                                    }
+                            )
+                        }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun TotalPriceCard(price: Int) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F1)),
-        border = BorderStroke(1.dp, Color(0xFFFFD1D1))
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Total Booking Price",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = primary
-            )
-            Text(
-                text = "₹$price",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = primary
-            )
         }
     }
 }
@@ -361,19 +400,24 @@ private fun StepIndicator(currentStep: BookingStep) {
     val currentIndex = currentStep.ordinal
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
         steps.forEachIndexed { index, label ->
             val isCompleted = index < currentIndex
             val isCurrent = index == currentIndex
             val isActive = isCompleted || isCurrent
+
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Surface(
-                    shape = RoundedCornerShape(50),
-                    color = if (isActive) primary else Color(0xFFE0E0E0),
-                    modifier = Modifier.size(28.dp)
+                    shape = CircleShape,
+                    color = if (isActive) berryRed else Color(0xFFF0DEDE),
+                    modifier = Modifier
+                        .size(32.dp)
+                        .then(
+                            if (!isActive) Modifier.border(1.dp, outlineVariant, CircleShape) else Modifier
+                        )
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         if (isCompleted) {
@@ -386,24 +430,41 @@ private fun StepIndicator(currentStep: BookingStep) {
                         } else {
                             Text(
                                 text = "${index + 1}",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isActive) Color.White else onSurfaceVariant
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = if (isActive) Color.White else onSurfaceVariant,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
                             )
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = label,
-                    fontSize = 11.sp,
-                    color = if (isActive) primary else onSurfaceVariant
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = if (isActive) berryRed else onSurfaceVariant,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp
+                    )
                 )
+            }
+
+            if (index < steps.size - 1) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .width(48.dp)
+                        .height(1.dp)
+                        .background(if (index < currentIndex) berryRed.copy(alpha = 0.3f) else outlineVariant)
+                        .align(Alignment.CenterVertically)
+                        .padding(bottom = 16.dp) // Offset to align with circles vertically
+                )
+                Spacer(modifier = Modifier.width(8.dp))
             }
         }
     }
 }
-
 
 // --- Step 1: Date/Time ---
 
@@ -413,7 +474,6 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
 
-    // Compute today's start-of-day millis for disabling past dates
     val todayMillis = remember {
         val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
         today.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
@@ -429,67 +489,122 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
 
     val timePickerState = rememberTimePickerState()
 
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text(
             text = UiStrings.Booking.WHEN_APPOINTMENT,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(0xFF1C1B1F)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Date field — read-only, opens DatePickerDialog on tap
-        OutlinedTextField(
-            value = state.selectedDate,
-            onValueChange = {},
-            label = { Text(UiStrings.Booking.DATE_LABEL) },
-            placeholder = { Text(UiStrings.Booking.TAP_TO_SELECT_DATE) },
-            isError = state.dateError != null,
-            readOnly = true,
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { showDatePicker = true }
-        )
-        if (state.dateError != null) {
-            Text(
-                text = state.dateError!!,
-                color = errorColor,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = onSurface
             )
+        )
+
+        // Date Field (Label Outside)
+        Column {
+            Text(
+                text = UiStrings.Booking.DATE_LABEL,
+                style = MaterialTheme.typography.labelMedium.copy(color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = state.selectedDate,
+                onValueChange = {},
+                placeholder = {
+                    Text(
+                        text = UiStrings.Booking.TAP_TO_SELECT_DATE,
+                        style = MaterialTheme.typography.bodyMedium.copy(color = onSurfaceVariant.copy(alpha = 0.4f))
+                    )
+                },
+                isError = state.dateError != null,
+                readOnly = true,
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .clickable { showDatePicker = true },
+                enabled = false, // Prevents keyboard input but maintains clickability on wrapper
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledBorderColor = if (state.dateError != null) errorRed else outlineColor,
+                    disabledTextColor = onSurface,
+                    disabledContainerColor = Color.White
+                )
+            )
+            AnimatedVisibility(
+                visible = state.dateError != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    text = state.dateError ?: "",
+                    style = MaterialTheme.typography.bodySmall.copy(color = errorRed, fontSize = 12.sp),
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Time field — read-only, opens TimePickerDialog on tap
-        OutlinedTextField(
-            value = state.selectedTime,
-            onValueChange = {},
-            label = { Text(UiStrings.Booking.TIME_LABEL) },
-            placeholder = { Text(UiStrings.Booking.TAP_TO_SELECT_TIME) },
-            isError = state.timeError != null,
-            readOnly = true,
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { showTimePicker = true }
-        )
-        if (state.timeError != null) {
+        // Time Field (Label Outside)
+        Column {
             Text(
-                text = state.timeError!!,
-                color = errorColor,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                text = UiStrings.Booking.TIME_LABEL,
+                style = MaterialTheme.typography.labelMedium.copy(color = onSurfaceVariant, fontWeight = FontWeight.Medium)
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = state.selectedTime,
+                onValueChange = {},
+                placeholder = {
+                    Text(
+                        text = UiStrings.Booking.TAP_TO_SELECT_TIME,
+                        style = MaterialTheme.typography.bodyMedium.copy(color = onSurfaceVariant.copy(alpha = 0.4f))
+                    )
+                },
+                isError = state.timeError != null,
+                readOnly = true,
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .clickable { showTimePicker = true },
+                enabled = false,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledBorderColor = if (state.timeError != null) errorRed else outlineColor,
+                    disabledTextColor = onSurface,
+                    disabledContainerColor = Color.White
+                )
+            )
+            AnimatedVisibility(
+                visible = state.timeError != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    text = state.timeError ?: "",
+                    style = MaterialTheme.typography.bodySmall.copy(color = errorRed, fontSize = 12.sp),
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        PrimaryButton(
-            text = UiStrings.Booking.NEXT,
-            onClick = { viewModel.validateAndAdvance() }
-        )
+        Button(
+            onClick = { viewModel.validateAndAdvance() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = berryRed,
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                text = UiStrings.Booking.NEXT,
+                style = MaterialTheme.typography.titleMedium.copy(color = Color.White, fontWeight = FontWeight.Bold)
+            )
+        }
     }
 
     // --- Date Picker Dialog ---
@@ -510,12 +625,12 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
                     }
                     showDatePicker = false
                 }) {
-                    Text(UiStrings.Dialogs.OK)
+                    Text(UiStrings.Dialogs.OK, color = berryRed)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text(UiStrings.Dialogs.CANCEL)
+                    Text(UiStrings.Dialogs.CANCEL, color = onSurfaceVariant)
                 }
             }
         ) {
@@ -527,7 +642,7 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
     if (showTimePicker) {
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text(UiStrings.Dialogs.SELECT_TIME) },
+            title = { Text(UiStrings.Dialogs.SELECT_TIME, style = MaterialTheme.typography.titleMedium.copy(color = berryRed)) },
             text = {
                 TimePicker(state = timePickerState)
             },
@@ -540,12 +655,12 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
                     viewModel.updateTime(formatted)
                     showTimePicker = false
                 }) {
-                    Text(UiStrings.Dialogs.OK)
+                    Text(UiStrings.Dialogs.OK, color = berryRed)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) {
-                    Text(UiStrings.Dialogs.CANCEL)
+                    Text(UiStrings.Dialogs.CANCEL, color = onSurfaceVariant)
                 }
             }
         )
@@ -556,112 +671,287 @@ private fun DateTimeStep(state: BookingCreationState, viewModel: BookingCreation
 
 @Composable
 private fun UserDetailsStep(state: BookingCreationState, viewModel: BookingCreationViewModel) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text(
             text = UiStrings.Booking.TELL_US_ABOUT_YOURSELF,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(0xFF1C1B1F)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        ValidatedTextField(
-            value = state.customerName,
-            onValueChange = { viewModel.onNameChanged(it) },
-            label = UiStrings.Booking.FULL_NAME,
-            error = state.fieldErrors[FieldKeys.NAME],
-            keyboardType = KeyboardType.Text,
-            onFocusLost = { viewModel.onNameBlur() },
-            modifier = Modifier.fillMaxWidth()
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = onSurface
+            )
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        // Full Name Field
+        Column {
+            Text(
+                text = UiStrings.Booking.FULL_NAME,
+                style = MaterialTheme.typography.labelMedium.copy(color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            val nameErr = state.fieldErrors[FieldKeys.NAME]
+            OutlinedTextField(
+                value = state.customerName,
+                onValueChange = { viewModel.onNameChanged(it) },
+                placeholder = {
+                    Text(
+                        text = "Full Name",
+                        style = MaterialTheme.typography.bodyMedium.copy(color = onSurfaceVariant.copy(alpha = 0.4f))
+                    )
+                },
+                singleLine = true,
+                isError = nameErr != null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .onFocusChanged { if (!it.isFocused) viewModel.onNameBlur() },
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    errorContainerColor = Color.White,
+                    focusedBorderColor = berryRed,
+                    unfocusedBorderColor = outlineColor,
+                    errorBorderColor = errorRed,
+                    cursorColor = berryRed
+                ),
+                textStyle = MaterialTheme.typography.bodyMedium
+            )
+            AnimatedVisibility(
+                visible = nameErr != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    text = nameErr ?: "",
+                    style = MaterialTheme.typography.bodySmall.copy(color = errorRed, fontSize = 12.sp),
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                )
+            }
+        }
 
-        ValidatedTextField(
-            value = state.customerPhone,
-            onValueChange = { viewModel.onPhoneChanged(it) },
-            label = UiStrings.Booking.PHONE_NUMBER,
-            error = state.fieldErrors[FieldKeys.PHONE],
-            keyboardType = KeyboardType.Number,
-            onFocusLost = { viewModel.onPhoneBlur() },
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Phone Number Field
+        Column {
+            Text(
+                text = UiStrings.Booking.PHONE_NUMBER,
+                style = MaterialTheme.typography.labelMedium.copy(color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            val phoneErr = state.fieldErrors[FieldKeys.PHONE]
+            OutlinedTextField(
+                value = state.customerPhone,
+                onValueChange = { viewModel.onPhoneChanged(it) },
+                placeholder = {
+                    Text(
+                        text = "Phone Number",
+                        style = MaterialTheme.typography.bodyMedium.copy(color = onSurfaceVariant.copy(alpha = 0.4f))
+                    )
+                },
+                singleLine = true,
+                isError = phoneErr != null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .onFocusChanged { if (!it.isFocused) viewModel.onPhoneBlur() },
+                shape = RoundedCornerShape(12.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    errorContainerColor = Color.White,
+                    focusedBorderColor = berryRed,
+                    unfocusedBorderColor = outlineColor,
+                    errorBorderColor = errorRed,
+                    cursorColor = berryRed
+                ),
+                textStyle = MaterialTheme.typography.bodyMedium
+            )
+            AnimatedVisibility(
+                visible = phoneErr != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    text = phoneErr ?: "",
+                    style = MaterialTheme.typography.bodySmall.copy(color = errorRed, fontSize = 12.sp),
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        // Email Field (Optional)
+        Column {
+            Text(
+                text = UiStrings.Booking.EMAIL_OPTIONAL,
+                style = MaterialTheme.typography.labelMedium.copy(color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            val emailErr = state.fieldErrors[FieldKeys.EMAIL]
+            OutlinedTextField(
+                value = state.customerEmail,
+                onValueChange = { viewModel.onEmailChanged(it) },
+                placeholder = {
+                    Text(
+                        text = "Email (optional)",
+                        style = MaterialTheme.typography.bodyMedium.copy(color = onSurfaceVariant.copy(alpha = 0.4f))
+                    )
+                },
+                singleLine = true,
+                isError = emailErr != null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .onFocusChanged { if (!it.isFocused) viewModel.onEmailBlur() },
+                shape = RoundedCornerShape(12.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    errorContainerColor = Color.White,
+                    focusedBorderColor = berryRed,
+                    unfocusedBorderColor = outlineColor,
+                    errorBorderColor = errorRed,
+                    cursorColor = berryRed
+                ),
+                textStyle = MaterialTheme.typography.bodyMedium
+            )
+            AnimatedVisibility(
+                visible = emailErr != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    text = emailErr ?: "",
+                    style = MaterialTheme.typography.bodySmall.copy(color = errorRed, fontSize = 12.sp),
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                )
+            }
+        }
 
-        ValidatedTextField(
-            value = state.customerEmail,
-            onValueChange = { viewModel.onEmailChanged(it) },
-            label = UiStrings.Booking.EMAIL_OPTIONAL,
-            error = state.fieldErrors[FieldKeys.EMAIL],
-            keyboardType = KeyboardType.Email,
-            onFocusLost = { viewModel.onEmailBlur() },
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Service Address Field
+        Column {
+            Text(
+                text = UiStrings.Booking.SERVICE_ADDRESS,
+                style = MaterialTheme.typography.labelMedium.copy(color = onSurfaceVariant, fontWeight = FontWeight.Medium)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            val addressErr = state.fieldErrors[FieldKeys.ADDRESS]
+            OutlinedTextField(
+                value = state.serviceAddress,
+                onValueChange = { viewModel.onAddressChanged(it) },
+                placeholder = {
+                    Text(
+                        text = "Service Address",
+                        style = MaterialTheme.typography.bodyMedium.copy(color = onSurfaceVariant.copy(alpha = 0.4f))
+                    )
+                },
+                singleLine = false,
+                maxLines = 3,
+                isError = addressErr != null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp)
+                    .onFocusChanged { if (!it.isFocused) viewModel.onAddressBlur() },
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    errorContainerColor = Color.White,
+                    focusedBorderColor = berryRed,
+                    unfocusedBorderColor = outlineColor,
+                    errorBorderColor = errorRed,
+                    cursorColor = berryRed
+                ),
+                textStyle = MaterialTheme.typography.bodyMedium
+            )
+            AnimatedVisibility(
+                visible = addressErr != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    text = addressErr ?: "",
+                    style = MaterialTheme.typography.bodySmall.copy(color = errorRed, fontSize = 12.sp),
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ValidatedTextField(
-            value = state.serviceAddress,
-            onValueChange = { viewModel.onAddressChanged(it) },
-            label = UiStrings.Booking.SERVICE_ADDRESS,
-            error = state.fieldErrors[FieldKeys.ADDRESS],
-            keyboardType = KeyboardType.Text,
-            onFocusLost = { viewModel.onAddressBlur() },
-            singleLine = false,
-            maxLines = 3,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            TextButton(
+            Button(
                 onClick = { viewModel.goBack() },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(2.dp, Color(0xFF775656)),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = Color(0xFF775656)
+                )
             ) {
-                Text("Back", color = primary)
+                Text(
+                    text = "Back",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
             }
-            PrimaryButton(
-                text = UiStrings.Booking.NEXT,
+
+            Button(
                 onClick = { viewModel.validateAndAdvance() },
                 enabled = state.isFormValid,
-                modifier = Modifier.weight(1f)
-            )
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = berryRed,
+                    contentColor = Color.White,
+                    disabledContainerColor = berryRed.copy(alpha = 0.4f),
+                    disabledContentColor = Color.White.copy(alpha = 0.7f)
+                )
+            ) {
+                Text(
+                    text = UiStrings.Booking.NEXT,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            }
         }
     }
 }
-
 
 // --- Step 3: Payment Summary ---
 
 @Composable
 private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCreationViewModel) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         // Booking summary card
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            border = BorderStroke(1.dp, outlineVariant.copy(alpha = 0.3f))
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = UiStrings.Booking.BOOKING_SUMMARY,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1C1B1F)
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp
+                    )
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 SummaryRow("Date", state.selectedDate)
                 SummaryRow("Time", state.selectedTime)
 
                 HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
+                    modifier = Modifier.padding(vertical = 12.dp),
                     color = Color(0xFFEEE8E8)
                 )
 
@@ -673,17 +963,20 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                 SummaryRow("Address", state.serviceAddress)
 
                 HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
+                    modifier = Modifier.padding(vertical = 12.dp),
                     color = Color(0xFFEEE8E8)
                 )
 
-                // Design image + details row
+                // Design details row
                 if (state.handDesign != null && state.feetDesign != null) {
-                    DesignSummaryRow(design = state.handDesign, artistName = state.artistName)
-                    Spacer(modifier = Modifier.height(12.dp))
-                    DesignSummaryRow(design = state.feetDesign, artistName = state.artistName)
+                    DesignSummaryRow(design = state.handDesign, artistName = state.artistName, artistId = state.artistId)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    DesignSummaryRow(design = state.feetDesign, artistName = state.artistName, artistId = state.artistId)
                 } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         if (state.designImageUrl.isNotBlank()) {
                             AsyncImage(
                                 model = state.designImageUrl,
@@ -703,8 +996,8 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                                     .clip(RoundedCornerShape(8.dp))
                             )
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             SummaryRow("Design", state.designName ?: "")
                             SummaryRow("Artist", state.artistName)
                             SummaryRow("Complexity", state.complexity)
@@ -712,70 +1005,115 @@ private fun PaymentSummaryStep(state: BookingCreationState, viewModel: BookingCr
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = Color(0xFFEEE8E8)
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = UiStrings.Booking.TOTAL,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1C1B1F)
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = onSurface,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
                     )
                     Text(
                         text = "₹${state.price}",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = primary
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = berryRed,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp
+                        )
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         // Payment method selection
-        Text(
-            text = UiStrings.Booking.PAYMENT_METHOD_LABEL,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(0xFF1C1B1F)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = UiStrings.Booking.PAYMENT_METHOD_LABEL,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    color = onSurface,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 19.sp
+                ),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
 
-        PaymentOptionCard(
-            label = UiStrings.Booking.PAY_ONLINE,
-            description = UiStrings.Booking.PAY_ONLINE_DESC,
-            isSelected = state.paymentMethod == "ONLINE",
-            onClick = { viewModel.updatePaymentMethod("ONLINE") }
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        PaymentOptionCard(
-            label = UiStrings.Booking.PAY_AFTER_SERVICE,
-            description = UiStrings.Booking.PAY_AFTER_SERVICE_DESC,
-            isSelected = state.paymentMethod == "PAY_AFTER_SERVICE",
-            onClick = { viewModel.updatePaymentMethod("PAY_AFTER_SERVICE") }
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
+            PaymentOptionCard(
+                label = UiStrings.Booking.PAY_ONLINE,
+                description = UiStrings.Booking.PAY_ONLINE_DESC,
+                isSelected = state.paymentMethod == "ONLINE",
+                isOnline = true,
+                onClick = { viewModel.updatePaymentMethod("ONLINE") }
+            )
+            PaymentOptionCard(
+                label = UiStrings.Booking.PAY_AFTER_SERVICE,
+                description = UiStrings.Booking.PAY_AFTER_SERVICE_DESC,
+                isSelected = state.paymentMethod == "PAY_AFTER_SERVICE",
+                isOnline = false,
+                onClick = { viewModel.updatePaymentMethod("PAY_AFTER_SERVICE") }
+            )
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            TextButton(
+            Button(
                 onClick = { viewModel.goBack() },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(2.dp, Color(0xFF775656)),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = Color(0xFF775656)
+                )
             ) {
-                Text("Back", color = primary)
+                Text(
+                    text = "Back",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
             }
-            PrimaryButton(
-                text = UiStrings.Booking.CONFIRM_BOOKING,
+
+            Button(
                 onClick = { viewModel.validateAndAdvance() },
-                modifier = Modifier.weight(1f)
-            )
+                modifier = Modifier
+                    .weight(2f)
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = berryRed,
+                    contentColor = Color.White
+                )
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = UiStrings.Booking.CONFIRM_BOOKING,
+                        style = MaterialTheme.typography.titleMedium.copy(color = Color.White, fontWeight = FontWeight.Bold)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -786,14 +1124,20 @@ private fun SummaryRow(label: String, value: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, fontSize = 13.sp, color = onSurfaceVariant)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant, fontSize = 13.sp)
+        )
         Text(
             text = value,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(0xFF1C1B1F)
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = onSurface,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp
+            )
         )
     }
 }
@@ -803,6 +1147,7 @@ private fun PaymentOptionCard(
     label: String,
     description: String,
     isSelected: Boolean,
+    isOnline: Boolean,
     onClick: () -> Unit
 ) {
     Card(
@@ -810,35 +1155,55 @@ private fun PaymentOptionCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) Color(0xFFFFF0F0) else Color.White
+            containerColor = Color.White
         ),
         border = BorderStroke(
             width = if (isSelected) 2.dp else 1.dp,
-            color = if (isSelected) primary else Color(0xFFD7C1C1)
-        )
+            color = if (isSelected) berryRed else outlineVariant.copy(alpha = 0.5f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 1.dp)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(blushSurface, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isOnline) Icons.Filled.Payments else Icons.Filled.Handshake,
+                    contentDescription = null,
+                    tint = if (isOnline) berryRed else Color(0xFF775656),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = label,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1C1B1F)
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = onSurface,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = description,
-                    fontSize = 12.sp,
-                    color = onSurfaceVariant
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = onSurfaceVariant,
+                        fontSize = 11.sp
+                    )
                 )
             }
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = UiStrings.Components.SELECTED_CONTENT_DESCRIPTION,
-                    tint = primary,
+                    tint = berryRed,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -854,13 +1219,15 @@ private fun LoadingContent() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = primary)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            CircularProgressIndicator(color = berryRed)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = UiStrings.Booking.CREATING_BOOKING,
-                fontSize = 14.sp,
-                color = onSurfaceVariant
+                style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant, fontSize = 14.sp)
             )
         }
     }
@@ -874,6 +1241,7 @@ private fun SuccessContent(bookingId: Long?) {
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier.padding(32.dp)
         ) {
             Icon(
@@ -885,43 +1253,137 @@ private fun SuccessContent(bookingId: Long?) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = UiStrings.Booking.BOOKING_CONFIRMED,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1C1B1F)
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = onSurface
+                )
             )
             if (bookingId != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = UiStrings.Booking.bookingId(bookingId),
-                    fontSize = 14.sp,
-                    color = onSurfaceVariant
+                    style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant, fontSize = 14.sp)
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))
-            PrimaryButton(
-                text = "Done",
-                onClick = { AppNavigator.goBack() }
-            )
+            Button(
+                onClick = { AppNavigator.goBack() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = berryRed,
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "Done",
+                    style = MaterialTheme.typography.titleMedium.copy(color = Color.White, fontWeight = FontWeight.Bold)
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun DesignSummaryRow(design: org.occasi.project.domain.model.HennaDesign, artistName: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun DesignSummaryRow(design: org.occasi.project.domain.model.HennaDesign, artistName: String, artistId: Long) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
         AsyncImage(
             model = design.imageUrl,
             contentDescription = "${design.name} preview",
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(60.dp)
+                .size(80.dp)
                 .clip(RoundedCornerShape(8.dp))
         )
-        Spacer(modifier = Modifier.width(12.dp))
-        Column {
-            SummaryRow("Design", design.name)
-            SummaryRow("Artist", artistName)
-            SummaryRow("Complexity", design.complexity.displayName)
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = design.name,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = onSurface,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "₹${design.startingPrice}",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = berryRed,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Artist: $artistName",
+                    style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant, fontSize = 12.sp)
+                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFFED2D2)
+                ) {
+                    Text(
+                        text = design.complexity.name.uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = Color(0xFF7A5858),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.sp,
+                            letterSpacing = 1.sp
+                        ),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = UiStrings.Booking.VIEW_DESIGN,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = berryRed,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    ),
+                    modifier = Modifier
+                        .clickable {
+                            AppNavigator.navigateTo(Screen.DesignDetailScreen(designId = design.id))
+                        }
+                )
+                Text(text = "|", style = MaterialTheme.typography.bodySmall.copy(color = onSurfaceVariant.copy(alpha = 0.3f)))
+                Text(
+                    text = UiStrings.Booking.VIEW_ARTIST_PROFILE,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = berryRed,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    ),
+                    modifier = Modifier
+                        .clickable {
+                            AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artistId))
+                        }
+                )
+            }
         }
     }
 }
