@@ -32,6 +32,28 @@ object AppNavigator {
         }
     }
 
+    /**
+     * Pops the navigation stack until a screen matching [predicate] is found.
+     * If no match is found, falls back to a single goBack().
+     */
+    fun popBackTo(predicate: (Screen) -> Boolean) {
+        isNavigatingBack = true
+        // Walk the stack from top to find the target
+        val targetIndex = screenStack.indexOfLast { predicate(it) }
+        if (targetIndex >= 0) {
+            // Remove everything above the target and set it as current
+            while (screenStack.size > targetIndex + 1) {
+                screenStack.removeLast()
+            }
+            currentScreen = screenStack.removeLast()
+        } else {
+            // Fallback: just go back one
+            if (screenStack.isNotEmpty()) {
+                currentScreen = screenStack.removeLast()
+            }
+        }
+    }
+
     fun reset() {
         screenStack.clear()
         isNavigatingBack = false

@@ -517,7 +517,7 @@ private fun DesignDetailContent(
                         when {
                             isComplementarySelection -> {
                                 AppNavigator.selectedComplementaryDesign = design
-                                AppNavigator.goBack()
+                                AppNavigator.popBackTo { it is Screen.CustomizeBooking }
                             }
                             artistId != null && artistId > 0 -> {
                                 AppNavigator.navigateTo(
