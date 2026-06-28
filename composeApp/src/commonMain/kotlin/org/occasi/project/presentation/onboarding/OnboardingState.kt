@@ -33,7 +33,6 @@ data class OnboardingState(
     val pricingFeetSimple: String = "",
     val pricingFeetMid: String = "",
     val pricingFeetComplex: String = "",
-    val pricingFeetBridal: String = "",
     val portfolioImages: List<String> = emptyList(),
     val fieldErrors: Map<String, String> = emptyMap(),
     val touchedFields: Set<String> = emptySet(),
@@ -80,7 +79,6 @@ data class OnboardingState(
             if (pricingFeetSimple.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetSimple) != null) return false
             if (pricingFeetMid.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetMid) != null) return false
             if (pricingFeetComplex.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetComplex) != null) return false
-            if (pricingFeetBridal.isNotEmpty() && ValidationEngine.validatePrice(pricingFeetBridal) != null) return false
             return true
         }
 }
@@ -100,7 +98,6 @@ sealed interface OnboardingEvent {
     data class UpdatePricingFeetSimple(val price: String) : OnboardingEvent
     data class UpdatePricingFeetMid(val price: String) : OnboardingEvent
     data class UpdatePricingFeetComplex(val price: String) : OnboardingEvent
-    data class UpdatePricingFeetBridal(val price: String) : OnboardingEvent
     data class AddPortfolioImage(val imageUri: String) : OnboardingEvent
     data class RemovePortfolioImage(val imageUri: String) : OnboardingEvent
     data class UpdateIdFront(val image: String) : OnboardingEvent

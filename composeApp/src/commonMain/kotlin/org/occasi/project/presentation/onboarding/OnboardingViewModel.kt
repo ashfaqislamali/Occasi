@@ -97,9 +97,6 @@ class OnboardingViewModel(
             is OnboardingEvent.UpdatePricingFeetComplex -> {
                 _state.update { it.copy(pricingFeetComplex = event.price) }
             }
-            is OnboardingEvent.UpdatePricingFeetBridal -> {
-                _state.update { it.copy(pricingFeetBridal = event.price) }
-            }
             is OnboardingEvent.AddPortfolioImage -> {
                 _state.update { it.copy(portfolioImages = it.portfolioImages + event.imageUri) }
             }
@@ -617,7 +614,6 @@ class OnboardingViewModel(
             "price_feet_simple" -> _state.update { it.copy(pricingFeetSimple = value) }
             "price_feet_mid" -> _state.update { it.copy(pricingFeetMid = value) }
             "price_feet_complex" -> _state.update { it.copy(pricingFeetComplex = value) }
-            "price_feet_bridal" -> _state.update { it.copy(pricingFeetBridal = value) }
         }
 
         if (_state.value.touchedFields.contains(fieldKey)) {
@@ -682,7 +678,6 @@ class OnboardingViewModel(
             "price_feet_simple" -> _state.value.pricingFeetSimple
             "price_feet_mid" -> _state.value.pricingFeetMid
             "price_feet_complex" -> _state.value.pricingFeetComplex
-            "price_feet_bridal" -> _state.value.pricingFeetBridal
             else -> ""
         }
         if (value.isEmpty()) {
@@ -724,8 +719,7 @@ class OnboardingViewModel(
             "${FieldKeys.PRICE}_bridal",
             "price_feet_simple",
             "price_feet_mid",
-            "price_feet_complex",
-            "price_feet_bridal"
+            "price_feet_complex"
         )
         _state.update {
             it.copy(
@@ -778,11 +772,6 @@ class OnboardingViewModel(
         } else {
             updateFieldError("price_feet_complex", null)
         }
-        if (current.pricingFeetBridal.isNotEmpty()) {
-            updateFieldError("price_feet_bridal", ValidationEngine.validatePrice(current.pricingFeetBridal))
-        } else {
-            updateFieldError("price_feet_bridal", null)
-        }
     }
 
     fun validatePassword(): Boolean {
@@ -808,8 +797,7 @@ class OnboardingViewModel(
             currentState.pricingBridal,
             currentState.pricingFeetSimple,
             currentState.pricingFeetMid,
-            currentState.pricingFeetComplex,
-            currentState.pricingFeetBridal
+            currentState.pricingFeetComplex
         )
         for (field in pricingFields) {
             if (field.isNotBlank()) {

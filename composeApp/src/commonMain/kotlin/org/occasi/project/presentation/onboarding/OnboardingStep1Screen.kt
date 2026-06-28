@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.BackHand
+import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.HelpOutline
@@ -264,31 +265,16 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                             )
                         }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            OnboardingTextField(
-                                value = state.pricingComplex,
-                                onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_complex", it) },
-                                label = "Complex (₹)",
-                                placeholder = "2500",
-                                error = state.fieldErrors["${FieldKeys.PRICE}_complex"],
-                                keyboardType = KeyboardType.Number,
-                                onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_complex") },
-                                modifier = Modifier.weight(1f)
-                            )
-                            OnboardingTextField(
-                                value = state.pricingBridal,
-                                onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_bridal", it) },
-                                label = "Bridal (₹)",
-                                placeholder = "5000",
-                                error = state.fieldErrors["${FieldKeys.PRICE}_bridal"],
-                                keyboardType = KeyboardType.Number,
-                                onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_bridal") },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                        OnboardingTextField(
+                            value = state.pricingComplex,
+                            onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_complex", it) },
+                            label = "Complex (₹)",
+                            placeholder = "2500",
+                            error = state.fieldErrors["${FieldKeys.PRICE}_complex"],
+                            keyboardType = KeyboardType.Number,
+                            onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_complex") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
 
@@ -341,31 +327,52 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                             )
                         }
 
+                        OnboardingTextField(
+                            value = state.pricingFeetComplex,
+                            onValueChange = { viewModel.onPriceChanged("price_feet_complex", it) },
+                            label = "Complex (₹)",
+                            placeholder = "2500",
+                            error = state.fieldErrors["price_feet_complex"],
+                            keyboardType = KeyboardType.Number,
+                            onFocusLost = { viewModel.onPriceBlur("price_feet_complex") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                // Bridal Package Sub-heading & Inputs
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OnboardingTextField(
-                                value = state.pricingFeetComplex,
-                                onValueChange = { viewModel.onPriceChanged("price_feet_complex", it) },
-                                label = "Complex (₹)",
-                                placeholder = "2500",
-                                error = state.fieldErrors["price_feet_complex"],
-                                keyboardType = KeyboardType.Number,
-                                onFocusLost = { viewModel.onPriceBlur("price_feet_complex") },
-                                modifier = Modifier.weight(1f)
+                            Icon(
+                                imageVector = Icons.Filled.CardGiftcard,
+                                contentDescription = null,
+                                tint = BerryRed,
+                                modifier = Modifier.size(20.dp)
                             )
-                            OnboardingTextField(
-                                value = state.pricingFeetBridal,
-                                onValueChange = { viewModel.onPriceChanged("price_feet_bridal", it) },
-                                label = "Bridal (₹)",
-                                placeholder = "5000",
-                                error = state.fieldErrors["price_feet_bridal"],
-                                keyboardType = KeyboardType.Number,
-                                onFocusLost = { viewModel.onPriceBlur("price_feet_bridal") },
-                                modifier = Modifier.weight(1f)
+                            Text(
+                                text = "Bridal Package (All-Inclusive)",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = BerryRed
                             )
                         }
+
+                        OnboardingTextField(
+                            value = state.pricingBridal,
+                            onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_bridal", it) },
+                            label = "Bridal Price (₹)",
+                            placeholder = "5000",
+                            error = state.fieldErrors["${FieldKeys.PRICE}_bridal"],
+                            keyboardType = KeyboardType.Number,
+                            onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_bridal") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
 
