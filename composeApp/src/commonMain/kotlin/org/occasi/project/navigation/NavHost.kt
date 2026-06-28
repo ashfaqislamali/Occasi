@@ -60,6 +60,7 @@ import org.occasi.project.presentation.myservices.MyServicesScreen
 import org.occasi.project.presentation.profile.ProfileDetailScreen
 import org.occasi.project.presentation.profile.ProfileScreen
 import org.occasi.project.presentation.splash.SplashScreen
+import org.occasi.project.presentation.search.SearchScreen
 
 @Composable
 fun NavHost() {
@@ -286,6 +287,9 @@ fun NavHost() {
                         AppNavigator.goBack()
                     }
                 )
+            }
+            is Screen.Search -> {
+                SearchScreen()
             }
         }
     }

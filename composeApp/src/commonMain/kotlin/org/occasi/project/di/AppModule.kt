@@ -77,6 +77,7 @@ import org.occasi.project.platform.ImageCompressor
 import org.occasi.project.presentation.onboarding.OnboardingViewModel
 import org.occasi.project.presentation.profile.ProfileViewModel
 import org.occasi.project.presentation.splash.SplashViewModel
+import org.occasi.project.presentation.search.SearchViewModel
 
 val appModule = module {
     // Serialization
@@ -140,6 +141,7 @@ val appModule = module {
     viewModelOf(::SplashViewModel)
     viewModelOf(::MyServicesViewModel)
     viewModelOf(::ProfileViewModel)
+    viewModelOf(::SearchViewModel)
 
     // Shared ViewModel — single instance so all screens observe the same favourite state
     single { FavouritesViewModel(get(), get(), get()) }

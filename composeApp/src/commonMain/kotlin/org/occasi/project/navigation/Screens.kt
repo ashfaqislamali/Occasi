@@ -71,4 +71,5 @@ sealed class Screen {
     data object Saved : Screen()
     data class ImageViewer(val imageUrl: String) : Screen()
     data object ForgotPassword : Screen()
+    data object Search : Screen()
 }
