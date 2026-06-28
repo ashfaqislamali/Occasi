@@ -10,6 +10,7 @@ data class HennaArtist(
     val rating: Float,
     val reviewCount: Int,
     val startingPrice: Int,
+    val bridalPrice: Int = 0,
     val coverImage: String,
     val isPopular: Boolean,
     val portfolioImageUrls: List<String> = emptyList(),

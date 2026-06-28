@@ -11,7 +11,7 @@ interface ArtistAuthRepository {
     suspend fun sendPhoneOtp(phone: String): Result<Unit>
     suspend fun verifyPhoneOtp(phone: String, otp: String): Result<Unit>
     suspend fun associatePortfolio(imageUrls: List<String>): Result<Unit>
-    suspend fun updatePricing(pricingTiers: Map<String, Int>): Result<Unit>
+    suspend fun updatePricing(pricingTiers: Map<String, Int>, bridalPrice: Int = 0): Result<Unit>
     suspend fun updateCoverImage(coverImageUrl: String): Result<Unit>
     suspend fun forgotPassword(email: String): Result<Unit>
     suspend fun resetPassword(email: String, otp: String, newPassword: String): Result<Unit>

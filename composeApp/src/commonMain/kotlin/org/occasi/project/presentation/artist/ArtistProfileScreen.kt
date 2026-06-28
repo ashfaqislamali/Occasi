@@ -232,24 +232,22 @@ fun ArtistProfileScreen(
                             Spacer(modifier = Modifier.height(24.dp))
 
                             // Service pricing settings
-                            ServicePricingCard(
-                                priceHandSimple = uiState.priceHandSimple,
-                                priceHandMid = uiState.priceHandMid,
-                                priceHandComplex = uiState.priceHandComplex,
-                                priceHandBridal = uiState.priceHandBridal,
-                                priceFeetSimple = uiState.priceFeetSimple,
-                                priceFeetMid = uiState.priceFeetMid,
-                                priceFeetComplex = uiState.priceFeetComplex,
-                                priceFeetBridal = uiState.priceFeetBridal,
-                                onHandSimpleChanged = { viewModel.onPriceSimpleChanged(it) },
-                                onHandMidChanged = { viewModel.onPriceMidChanged(it) },
-                                onHandComplexChanged = { viewModel.onPriceComplexChanged(it) },
-                                onHandBridalChanged = { viewModel.onPriceBridalChanged(it) },
-                                onFeetSimpleChanged = { viewModel.onPriceFeetSimpleChanged(it) },
-                                onFeetMidChanged = { viewModel.onPriceFeetMidChanged(it) },
-                                onFeetComplexChanged = { viewModel.onPriceFeetComplexChanged(it) },
-                                onFeetBridalChanged = { viewModel.onPriceFeetBridalChanged(it) }
-                            )
+                             ServicePricingCard(
+                                 priceHandSimple = uiState.priceHandSimple,
+                                 priceHandMid = uiState.priceHandMid,
+                                 priceHandComplex = uiState.priceHandComplex,
+                                 priceFeetSimple = uiState.priceFeetSimple,
+                                 priceFeetMid = uiState.priceFeetMid,
+                                 priceFeetComplex = uiState.priceFeetComplex,
+                                 bridalPrice = uiState.bridalPrice,
+                                 onHandSimpleChanged = { viewModel.onPriceSimpleChanged(it) },
+                                 onHandMidChanged = { viewModel.onPriceMidChanged(it) },
+                                 onHandComplexChanged = { viewModel.onPriceComplexChanged(it) },
+                                 onFeetSimpleChanged = { viewModel.onPriceFeetSimpleChanged(it) },
+                                 onFeetMidChanged = { viewModel.onPriceFeetMidChanged(it) },
+                                 onFeetComplexChanged = { viewModel.onPriceFeetComplexChanged(it) },
+                                 onBridalPriceChanged = { viewModel.onPriceBridalChanged(it) }
+                             )
 
                             Spacer(modifier = Modifier.height(24.dp))
 
@@ -479,19 +477,17 @@ private fun ServicePricingCard(
     priceHandSimple: String,
     priceHandMid: String,
     priceHandComplex: String,
-    priceHandBridal: String,
     priceFeetSimple: String,
     priceFeetMid: String,
     priceFeetComplex: String,
-    priceFeetBridal: String,
+    bridalPrice: String,
     onHandSimpleChanged: (String) -> Unit,
     onHandMidChanged: (String) -> Unit,
     onHandComplexChanged: (String) -> Unit,
-    onHandBridalChanged: (String) -> Unit,
     onFeetSimpleChanged: (String) -> Unit,
     onFeetMidChanged: (String) -> Unit,
     onFeetComplexChanged: (String) -> Unit,
-    onFeetBridalChanged: (String) -> Unit
+    onBridalPriceChanged: (String) -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -565,12 +561,7 @@ private fun ServicePricingCard(
                     onValueChange = onHandComplexChanged,
                     modifier = Modifier.weight(1f)
                 )
-                PricingInput(
-                    label = "Bridal",
-                    value = priceHandBridal,
-                    onValueChange = onHandBridalChanged,
-                    modifier = Modifier.weight(1f)
-                )
+                Spacer(modifier = Modifier.weight(1f))
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -616,12 +607,33 @@ private fun ServicePricingCard(
                     onValueChange = onFeetComplexChanged,
                     modifier = Modifier.weight(1f)
                 )
+                Spacer(modifier = Modifier.weight(1f))
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Bridal designs complexity pricing
+            Text(
+                text = "Bridal Package",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = BerryRed,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 PricingInput(
-                    label = "Bridal",
-                    value = priceFeetBridal,
-                    onValueChange = onFeetBridalChanged,
+                    label = "Bridal Price",
+                    value = bridalPrice,
+                    onValueChange = onBridalPriceChanged,
                     modifier = Modifier.weight(1f)
                 )
+                Spacer(modifier = Modifier.weight(1f))
             }
 
             Spacer(modifier = Modifier.height(16.dp))

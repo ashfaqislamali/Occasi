@@ -14,6 +14,7 @@ data class HennaArtistDto(
     val reviews: Int,
     val coverImage: String? = null,
     val startingPrice: Int,
+    val bridalPrice: Int = 0,
     val portfolioImages: List<PortfolioImageDto> = emptyList(),
     val pricingTiers: List<ArtistPricingDto> = emptyList()
 )

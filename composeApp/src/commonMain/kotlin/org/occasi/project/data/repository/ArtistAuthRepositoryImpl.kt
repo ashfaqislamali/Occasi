@@ -100,11 +100,11 @@ class ArtistAuthRepositoryImpl(
             Unit
         }
 
-    override suspend fun updatePricing(pricingTiers: Map<String, Int>): Result<Unit> =
+    override suspend fun updatePricing(pricingTiers: Map<String, Int>, bridalPrice: Int): Result<Unit> =
         safeApiCall(connectivityMonitor) {
             apiClient.put<UpdatePricingRequestDto, MessageResponseDto>(
                 ApiEndpoints.ArtistAuth.PRICING,
-                UpdatePricingRequestDto(pricingTiers = pricingTiers)
+                UpdatePricingRequestDto(pricingTiers = pricingTiers, bridalPrice = bridalPrice)
             )
             Unit
         }

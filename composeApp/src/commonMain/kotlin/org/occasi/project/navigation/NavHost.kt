@@ -100,7 +100,15 @@ fun NavHost() {
             is Screen.HennaArtists -> HennaArtistsScreen()
             is Screen.InvitationCards -> InvitationCardsScreen()
             is Screen.HennaArtistDetailScreen -> ArtistDetailScreen(
-                artistId = screen.artistId
+                artistId = screen.artistId,
+                selectionMode = screen.selectionMode,
+                handDesignId = screen.handDesignId,
+                feetDesignId = screen.feetDesignId,
+                handCoverage = screen.handCoverage,
+                handComplexity = screen.handComplexity,
+                feetComplexity = screen.feetComplexity,
+                designName = screen.designName,
+                designImageUrl = screen.designImageUrl
             )
             is Screen.BookingDetails -> {
                 val bookingViewModel: BookingViewModel = koinViewModel(

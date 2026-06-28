@@ -335,8 +335,9 @@ class OnboardingViewModel(
 
             // After successful registration, update all pricing tiers (including Feet designs) in the database
             val fullPricingMap = buildFullPricingTiers(currentState)
-            if (fullPricingMap.isNotEmpty()) {
-                repo.updatePricing(fullPricingMap)
+            val bridalPrice = currentState.pricingBridal.toIntOrNull() ?: 0
+            if (fullPricingMap.isNotEmpty() || bridalPrice > 0) {
+                repo.updatePricing(fullPricingMap, bridalPrice)
             }
 
             // Phase 2: Upload cover image
@@ -544,11 +545,9 @@ class OnboardingViewModel(
             state.pricingSimple.toIntOrNull()?.let { put("HAND_SIMPLE", it) }
             state.pricingMid.toIntOrNull()?.let { put("HAND_MID", it) }
             state.pricingComplex.toIntOrNull()?.let { put("HAND_COMPLEX", it) }
-            state.pricingBridal.toIntOrNull()?.let { put("HAND_BRIDAL", it) }
             state.pricingFeetSimple.toIntOrNull()?.let { put("FEET_SIMPLE", it) }
             state.pricingFeetMid.toIntOrNull()?.let { put("FEET_MID", it) }
             state.pricingFeetComplex.toIntOrNull()?.let { put("FEET_COMPLEX", it) }
-            state.pricingFeetBridal.toIntOrNull()?.let { put("FEET_BRIDAL", it) }
         }
     }
 

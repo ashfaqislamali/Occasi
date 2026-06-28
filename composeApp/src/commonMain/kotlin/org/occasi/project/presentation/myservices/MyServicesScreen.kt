@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -75,6 +76,9 @@ fun MyServicesScreen(
     viewModel: MyServicesViewModel = koinViewModel(),
     connectivityMonitor: ConnectivityMonitor = koinInject()
 ) {
+    LaunchedEffect(Unit) {
+        viewModel.loadBookings()
+    }
     val uiState by viewModel.uiState.collectAsState()
     val isOnline by connectivityMonitor.isOnline.collectAsState()
 

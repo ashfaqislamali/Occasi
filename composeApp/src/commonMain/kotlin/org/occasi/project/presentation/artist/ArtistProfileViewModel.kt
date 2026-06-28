@@ -41,11 +41,10 @@ data class ArtistProfileState(
     val priceHandSimple: String = "",
     val priceHandMid: String = "",
     val priceHandComplex: String = "",
-    val priceHandBridal: String = "",
     val priceFeetSimple: String = "",
     val priceFeetMid: String = "",
     val priceFeetComplex: String = "",
-    val priceFeetBridal: String = ""
+    val bridalPrice: String = ""
 )
 
 class ArtistProfileViewModel(
@@ -90,11 +89,10 @@ class ArtistProfileViewModel(
                             priceHandSimple = artist.pricingTiers["HAND_SIMPLE"]?.toString() ?: "",
                             priceHandMid = artist.pricingTiers["HAND_MID"]?.toString() ?: "",
                             priceHandComplex = artist.pricingTiers["HAND_COMPLEX"]?.toString() ?: "",
-                            priceHandBridal = artist.pricingTiers["HAND_BRIDAL"]?.toString() ?: "",
                             priceFeetSimple = artist.pricingTiers["FEET_SIMPLE"]?.toString() ?: "",
                             priceFeetMid = artist.pricingTiers["FEET_MID"]?.toString() ?: "",
                             priceFeetComplex = artist.pricingTiers["FEET_COMPLEX"]?.toString() ?: "",
-                            priceFeetBridal = artist.pricingTiers["FEET_BRIDAL"]?.toString() ?: "",
+                            bridalPrice = (if (artist.bridalPrice > 0) artist.bridalPrice else (artist.pricingTiers["HAND_BRIDAL"] ?: artist.pricingTiers["FEET_BRIDAL"] ?: 0)).toString(),
                             isLoading = false,
                             error = null
                         )
@@ -129,7 +127,7 @@ class ArtistProfileViewModel(
     }
 
     fun onPriceBridalChanged(value: String) {
-        if (value.all { it.isDigit() }) _uiState.update { it.copy(priceHandBridal = value) }
+        if (value.all { it.isDigit() }) _uiState.update { it.copy(bridalPrice = value) }
     }
 
     fun onPriceFeetSimpleChanged(value: String) {
@@ -142,10 +140,6 @@ class ArtistProfileViewModel(
 
     fun onPriceFeetComplexChanged(value: String) {
         if (value.all { it.isDigit() }) _uiState.update { it.copy(priceFeetComplex = value) }
-    }
-
-    fun onPriceFeetBridalChanged(value: String) {
-        if (value.all { it.isDigit() }) _uiState.update { it.copy(priceFeetBridal = value) }
     }
 
     @OptIn(ExperimentalEncodingApi::class)
@@ -269,14 +263,13 @@ class ArtistProfileViewModel(
                 currentState.priceHandSimple.toIntOrNull()?.let { put("HAND_SIMPLE", it) }
                 currentState.priceHandMid.toIntOrNull()?.let { put("HAND_MID", it) }
                 currentState.priceHandComplex.toIntOrNull()?.let { put("HAND_COMPLEX", it) }
-                currentState.priceHandBridal.toIntOrNull()?.let { put("HAND_BRIDAL", it) }
                 currentState.priceFeetSimple.toIntOrNull()?.let { put("FEET_SIMPLE", it) }
                 currentState.priceFeetMid.toIntOrNull()?.let { put("FEET_MID", it) }
                 currentState.priceFeetComplex.toIntOrNull()?.let { put("FEET_COMPLEX", it) }
-                currentState.priceFeetBridal.toIntOrNull()?.let { put("FEET_BRIDAL", it) }
             }
+            val bridalPrice = currentState.bridalPrice.toIntOrNull() ?: 0
 
-            artistAuthRepository.updatePricing(pricingTiers)
+            artistAuthRepository.updatePricing(pricingTiers, bridalPrice)
                 .onSuccess {
                     _uiState.update { it.copy(isSaving = false, saveSuccess = true) }
                     loadProfile(forceReload = true)

@@ -269,16 +269,20 @@ fun HennaArtistsScreen(
                                     val artistPrice = run {
                                         if (selectionMode) {
                                             var totalPrice = 0
-                                            if (handDesignId != null && handComplexity != null) {
-                                                val complexityStr = handComplexity.uppercase()
-                                                val rate = artist.pricingTiers["HAND_$complexityStr"] ?: artist.startingPrice
-                                                val multiplier = if (handCoverage == "BOTH") 2 else 1
-                                                totalPrice += rate * multiplier
-                                            }
-                                            if (feetDesignId != null && feetComplexity != null) {
-                                                val complexityStr = feetComplexity.uppercase()
-                                                val rate = artist.pricingTiers["FEET_$complexityStr"] ?: artist.startingPrice
-                                                totalPrice += rate
+                                            if (handComplexity == "BRIDAL" || feetComplexity == "BRIDAL") {
+                                                totalPrice = artist.bridalPrice
+                                            } else {
+                                                if (handDesignId != null && handComplexity != null) {
+                                                    val complexityStr = handComplexity.uppercase()
+                                                    val rate = artist.pricingTiers["HAND_$complexityStr"] ?: artist.startingPrice
+                                                    val multiplier = if (handCoverage == "BOTH") 2 else 1
+                                                    totalPrice += rate * multiplier
+                                                }
+                                                if (feetDesignId != null && feetComplexity != null) {
+                                                    val complexityStr = feetComplexity.uppercase()
+                                                    val rate = artist.pricingTiers["FEET_$complexityStr"] ?: artist.startingPrice
+                                                    totalPrice += rate
+                                                }
                                             }
                                             if (totalPrice == 0) artist.startingPrice else totalPrice
                                         } else {
@@ -296,20 +300,22 @@ fun HennaArtistsScreen(
                                         onClick = {
                                             if (selectionMode) {
                                                 AppNavigator.navigateTo(
-                                                    Screen.BookingCreation(
+                                                    Screen.HennaArtistDetailScreen(
+                                                        artistId = artist.id,
+                                                        selectionMode = true,
                                                         handDesignId = handDesignId,
                                                         feetDesignId = feetDesignId,
                                                         handCoverage = handCoverage,
-                                                        artistId = artist.id,
-                                                        price = artistPrice,
+                                                        handComplexity = handComplexity,
+                                                        feetComplexity = feetComplexity,
                                                         designName = designName,
-                                                        artistName = artist.name,
-                                                        complexity = handComplexity ?: feetComplexity ?: "",
                                                         designImageUrl = designImageUrl
                                                     )
                                                 )
                                             } else {
-                                                AppNavigator.navigateTo(Screen.HennaArtistDetailScreen(artistId = artist.id))
+                                                AppNavigator.navigateTo(
+                                                    Screen.HennaArtistDetailScreen(artistId = artist.id)
+                                                )
                                             }
                                         }
                                     )

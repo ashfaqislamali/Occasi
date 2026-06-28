@@ -112,6 +112,14 @@ import org.occasi.project.theme.WarmRose
 @Composable
 fun ArtistDetailScreen(
     artistId: Long,
+    selectionMode: Boolean = false,
+    handDesignId: Long? = null,
+    feetDesignId: Long? = null,
+    handCoverage: String? = null,
+    handComplexity: String? = null,
+    feetComplexity: String? = null,
+    designName: String? = null,
+    designImageUrl: String? = null,
     favouritesViewModel: FavouritesViewModel = koinInject()
 ) {
     val viewModel: ArtistDetailViewModel = koinViewModel(
@@ -241,7 +249,15 @@ fun ArtistDetailScreen(
                         similarArtists = state.similarArtists,
                         portfolioImages = state.portfolioImages,
                         scrollState = scrollState,
-                        onHeaderHeightPxChange = { headerHeightPx = it }
+                        onHeaderHeightPxChange = { headerHeightPx = it },
+                        selectionMode = selectionMode,
+                        handDesignId = handDesignId,
+                        feetDesignId = feetDesignId,
+                        handCoverage = handCoverage,
+                        handComplexity = handComplexity,
+                        feetComplexity = feetComplexity,
+                        designName = designName,
+                        designImageUrl = designImageUrl
                     )
                 }
             }
@@ -255,7 +271,15 @@ private fun ArtistDetailContent(
     similarArtists: List<HennaArtist>,
     portfolioImages: List<String>,
     scrollState: ScrollState,
-    onHeaderHeightPxChange: (Float) -> Unit
+    onHeaderHeightPxChange: (Float) -> Unit,
+    selectionMode: Boolean,
+    handDesignId: Long?,
+    feetDesignId: Long?,
+    handCoverage: String?,
+    handComplexity: String?,
+    feetComplexity: String?,
+    designName: String?,
+    designImageUrl: String?
 ) {
     val heroImageHeight = 397.dp
 
@@ -483,7 +507,7 @@ private fun ArtistDetailContent(
                     )
 
                     var selectedPricingTierKey by remember { mutableStateOf<String?>(null) }
-                    val tierOrder = listOf(Complexity.SIMPLE, Complexity.MID, Complexity.COMPLEX, Complexity.BRIDAL)
+                    val tierOrder = listOf(Complexity.SIMPLE, Complexity.MID, Complexity.COMPLEX)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -597,6 +621,55 @@ private fun ArtistDetailContent(
                                     }
                                 }
                             }
+                        }
+                    }
+
+                    // Bridal Price Section
+                    if (artist.bridalPrice > 0) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "BRIDAL SPECIAL",
+                            color = Color(0xFF574242).copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp
+                            )
+                        )
+                        val isSelected = selectedPricingTierKey == "BRIDAL"
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    color = if (isSelected) Color(0xFFF4DDDD).copy(alpha = 0.5f) else Color(0xFFF4DDDD).copy(alpha = 0.3f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isSelected) BerryRed else Color(0xFFF4DDDD),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .clickable { selectedPricingTierKey = "BRIDAL" }
+                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "All-inclusive Bridal Package",
+                                    color = if (isSelected) BerryRed else Color(0xFF221919),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                )
+                                Text(
+                                    text = "Covers hands, feet, full bridal package",
+                                    color = Color(0xFF775656),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Text(
+                                text = artist.bridalPrice.formatAsPrice(),
+                                color = BerryRed,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                            )
                         }
                     }
                 }
@@ -902,6 +975,9 @@ private fun ArtistDetailContent(
             }
         }
 
+        val isButtonEnabled = selectionMode || catalogDesigns.isNotEmpty()
+        val buttonText = if (selectionMode) "Select Artist" else if (catalogDesigns.isNotEmpty()) UiStrings.Henna.BOOK_APPOINTMENT else UiStrings.Henna.NO_DESIGNS_FOR_COMPLEXITIES
+
         // Sticky Book Now Button Container
         Box(
             modifier = Modifier
@@ -913,7 +989,39 @@ private fun ArtistDetailContent(
         ) {
             Button(
                 onClick = {
-                    if (catalogDesigns.isNotEmpty()) {
+                    if (selectionMode) {
+                        var totalPrice = 0
+                        if (handComplexity == "BRIDAL" || feetComplexity == "BRIDAL") {
+                            totalPrice = artist.bridalPrice
+                        } else {
+                            if (handDesignId != null && handComplexity != null) {
+                                val complexityStr = handComplexity.uppercase()
+                                val rate = artist.pricingTiers["HAND_$complexityStr"] ?: artist.startingPrice
+                                val multiplier = if (handCoverage == "BOTH") 2 else 1
+                                totalPrice += rate * multiplier
+                            }
+                            if (feetDesignId != null && feetComplexity != null) {
+                                val complexityStr = feetComplexity.uppercase()
+                                val rate = artist.pricingTiers["FEET_$complexityStr"] ?: artist.startingPrice
+                                totalPrice += rate
+                            }
+                        }
+                        val finalPrice = if (totalPrice == 0) artist.startingPrice else totalPrice
+
+                        AppNavigator.navigateTo(
+                            Screen.BookingCreation(
+                                handDesignId = handDesignId,
+                                feetDesignId = feetDesignId,
+                                handCoverage = handCoverage,
+                                artistId = artist.id,
+                                price = finalPrice,
+                                designName = designName,
+                                artistName = artist.name,
+                                complexity = handComplexity ?: feetComplexity ?: "",
+                                designImageUrl = designImageUrl ?: ""
+                            )
+                        )
+                    } else if (catalogDesigns.isNotEmpty()) {
                         AppNavigator.navigateTo(
                             Screen.ChooseDesign(
                                 artistId = artist.id,
@@ -923,7 +1031,7 @@ private fun ArtistDetailContent(
                         )
                     }
                 },
-                enabled = catalogDesigns.isNotEmpty(),
+                enabled = isButtonEnabled,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BerryRed,
                     contentColor = Color.White,
@@ -936,7 +1044,7 @@ private fun ArtistDetailContent(
                     .height(56.dp)
             ) {
                 Text(
-                    text = if (catalogDesigns.isNotEmpty()) UiStrings.Henna.BOOK_APPOINTMENT else UiStrings.Henna.NO_DESIGNS_FOR_COMPLEXITIES,
+                    text = buttonText,
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = Color.White

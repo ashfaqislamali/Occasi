@@ -23,7 +23,10 @@ data class ArtistRegisterRequestDto(
 data class AssociatePortfolioRequestDto(val imageUrls: List<String>)
 
 @Serializable
-data class UpdatePricingRequestDto(val pricingTiers: Map<String, Int>)
+data class UpdatePricingRequestDto(
+    val pricingTiers: Map<String, Int>,
+    val bridalPrice: Int = 0
+)
 
 @Serializable
 data class UpdateCoverImageRequestDto(val coverImageUrl: String)
