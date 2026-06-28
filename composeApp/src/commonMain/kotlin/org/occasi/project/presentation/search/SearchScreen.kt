@@ -83,19 +83,6 @@ fun SearchScreen(
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(
-                        onClick = { AppNavigator.goBack() },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = BerryRed
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
                     // Custom Search Text Field to match mockup border and look
                     Box(
                         modifier = Modifier
