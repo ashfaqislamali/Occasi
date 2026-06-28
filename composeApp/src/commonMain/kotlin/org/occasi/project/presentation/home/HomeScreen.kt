@@ -211,14 +211,21 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Left: Logo
-                        Image(
-                            painter = painterResource(resource = Res.drawable.occasi_logo),
-                            contentDescription = "Occasi Logo",
+                        Box(
                             modifier = Modifier
-                                .height(40.dp)
-                                .width(40.dp),
-                            contentScale = ContentScale.Fit
-                        )
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(primary)
+                                .padding(8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(resource = Res.drawable.occasi_logo),
+                                contentDescription = "Occasi Logo",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
 
                         // Right actions (Location & Profile)
                         Row(

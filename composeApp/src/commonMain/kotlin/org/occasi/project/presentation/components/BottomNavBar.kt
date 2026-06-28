@@ -2,7 +2,6 @@ package org.occasi.project.presentation.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,11 +136,10 @@ fun BrandBottomNavBar(
 ) {
     // Theme-aware color tokens
     val navBarColor = MaterialTheme.colorScheme.primary
-    val goldRing = MaterialTheme.colorScheme.tertiary
 
     val logoSize = 72.dp
     val gap = 8.dp // uniform gap around logo inside arc
-    val shoulderRadius = 24.dp // smooth shoulder radius for premium look
+    val shoulderRadius = 20.dp // smooth shoulder radius for premium look
     val barHeight = 80.dp
 
     // Retrieve system navigation bar insets to prevent overlapping
@@ -196,11 +194,11 @@ fun BrandBottomNavBar(
                 modifier =
                         Modifier.size(logoSize)
                                 .align(Alignment.TopCenter)
-                                .shadow(elevation = 6.dp, shape = CircleShape)
+                                .shadow(elevation = 12.dp, shape = CircleShape)
                                 .clip(CircleShape)
-                                .background(Color.White)
-                                .border(1.dp, Color.Gray, CircleShape)
-                                .clickable { onLogoClick() },
+                                .background(Color.White),
+                                // .border(1.dp, Color.Gray, CircleShape)
+                                // .clickable { onLogoClick() },
                 contentAlignment = Alignment.Center,
         ) {
             Image(
