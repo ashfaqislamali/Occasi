@@ -216,33 +216,37 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                     )
                 }
 
-                // Hand Designs Sub-heading & Inputs
+                // Hand & Feet Designs Pricing side-by-side Columns
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Hand Designs Column
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.BackHand,
-                                contentDescription = null,
-                                tint = BerryRed,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = "Hand Designs",
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = BerryRed
-                            )
-                        }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.BackHand,
+                                    contentDescription = null,
+                                    tint = BerryRed,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "Hand Designs",
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = BerryRed
+                                )
+                            }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
                             OnboardingTextField(
                                 value = state.pricingSimple,
                                 onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_simple", it) },
@@ -251,8 +255,9 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                                 error = state.fieldErrors["${FieldKeys.PRICE}_simple"],
                                 keyboardType = KeyboardType.Number,
                                 onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_simple") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             )
+
                             OnboardingTextField(
                                 value = state.pricingMid,
                                 onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_mid", it) },
@@ -261,50 +266,46 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                                 error = state.fieldErrors["${FieldKeys.PRICE}_mid"],
                                 keyboardType = KeyboardType.Number,
                                 onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_mid") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            OnboardingTextField(
+                                value = state.pricingComplex,
+                                onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_complex", it) },
+                                label = "Complex (₹)",
+                                placeholder = "2500",
+                                error = state.fieldErrors["${FieldKeys.PRICE}_complex"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_complex") },
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
 
-                        OnboardingTextField(
-                            value = state.pricingComplex,
-                            onValueChange = { viewModel.onPriceChanged("${FieldKeys.PRICE}_complex", it) },
-                            label = "Complex (₹)",
-                            placeholder = "2500",
-                            error = state.fieldErrors["${FieldKeys.PRICE}_complex"],
-                            keyboardType = KeyboardType.Number,
-                            onFocusLost = { viewModel.onPriceBlur("${FieldKeys.PRICE}_complex") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-
-                // Feet Designs Sub-heading & Inputs
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        // Feet Designs Column
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.DirectionsWalk,
-                                contentDescription = null,
-                                tint = BerryRed,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = "Feet Designs",
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = BerryRed
-                            )
-                        }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.DirectionsWalk,
+                                    contentDescription = null,
+                                    tint = BerryRed,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "Feet Designs",
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = BerryRed
+                                )
+                            }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
                             OnboardingTextField(
                                 value = state.pricingFeetSimple,
                                 onValueChange = { viewModel.onPriceChanged("price_feet_simple", it) },
@@ -313,8 +314,9 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                                 error = state.fieldErrors["price_feet_simple"],
                                 keyboardType = KeyboardType.Number,
                                 onFocusLost = { viewModel.onPriceBlur("price_feet_simple") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             )
+
                             OnboardingTextField(
                                 value = state.pricingFeetMid,
                                 onValueChange = { viewModel.onPriceChanged("price_feet_mid", it) },
@@ -323,20 +325,20 @@ fun OnboardingStep1Screen(viewModel: OnboardingViewModel) {
                                 error = state.fieldErrors["price_feet_mid"],
                                 keyboardType = KeyboardType.Number,
                                 onFocusLost = { viewModel.onPriceBlur("price_feet_mid") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            OnboardingTextField(
+                                value = state.pricingFeetComplex,
+                                onValueChange = { viewModel.onPriceChanged("price_feet_complex", it) },
+                                label = "Complex (₹)",
+                                placeholder = "2500",
+                                error = state.fieldErrors["price_feet_complex"],
+                                keyboardType = KeyboardType.Number,
+                                onFocusLost = { viewModel.onPriceBlur("price_feet_complex") },
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
-
-                        OnboardingTextField(
-                            value = state.pricingFeetComplex,
-                            onValueChange = { viewModel.onPriceChanged("price_feet_complex", it) },
-                            label = "Complex (₹)",
-                            placeholder = "2500",
-                            error = state.fieldErrors["price_feet_complex"],
-                            keyboardType = KeyboardType.Number,
-                            onFocusLost = { viewModel.onPriceBlur("price_feet_complex") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
                     }
                 }
 
