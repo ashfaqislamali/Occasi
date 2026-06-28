@@ -206,7 +206,7 @@ fun HomeScreen(
                         // Left: Logo
                         Box(
                             modifier = Modifier
-                                .size(40.dp),
+                                .size(80.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
