@@ -1,5 +1,8 @@
 package org.occasi.project.presentation.home
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,17 +28,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
@@ -46,7 +44,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,7 +57,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -69,23 +65,21 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.animation.core.updateTransition
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
 import occasi.composeapp.generated.resources.Res
 import occasi.composeapp.generated.resources.occasi_logo
 import org.jetbrains.compose.resources.painterResource
@@ -94,20 +88,19 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.occasi.project.domain.model.ItemType
 import org.occasi.project.navigation.AppNavigator
 import org.occasi.project.navigation.Screen
-import org.occasi.project.presentation.components.DesignCard
-import org.occasi.project.presentation.components.SmartImage
 import org.occasi.project.presentation.components.ArtistCoverImage
+import org.occasi.project.presentation.components.DesignCard
 import org.occasi.project.presentation.components.ShimmerArtistCard
 import org.occasi.project.presentation.components.ShimmerDesignCard
+import org.occasi.project.presentation.components.SmartImage
 import org.occasi.project.presentation.designs.HennaDesignsUiState
 import org.occasi.project.presentation.designs.HennaDesignsViewModel
 import org.occasi.project.presentation.favourites.FavouritesViewModel
 import org.occasi.project.presentation.henna.HennaArtistsUiState
 import org.occasi.project.presentation.henna.HennaArtistsViewModel
-import org.occasi.project.presentation.profile.ProfileUiState
+import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 import org.occasi.project.presentation.profile.ProfileViewModel
 import org.occasi.project.presentation.strings.UiStrings
-import org.occasi.project.presentation.invitation.InvitationCardsViewModel
 
 @Composable
 fun HomeScreen(
@@ -213,16 +206,14 @@ fun HomeScreen(
                         // Left: Logo
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(primary)
-                                .padding(8.dp),
+                                .size(40.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
                                 painter = painterResource(resource = Res.drawable.occasi_logo),
                                 contentDescription = "Occasi Logo",
                                 modifier = Modifier.fillMaxSize(),
+                                colorFilter = ColorFilter.tint(primary),
                                 contentScale = ContentScale.Fit
                             )
                         }
