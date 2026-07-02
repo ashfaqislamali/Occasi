@@ -1,4 +1,6 @@
-<!DOCTYPE html>
+HTML Code — 
+
+```<!DOCTYPE html>
 
 <html class="light" lang="en" style=""><head>
 <meta charset="utf-8"/>
@@ -230,4 +232,7 @@
         phoneInput.parentElement.style.filter = 'none';
     });
 </script>
-</body></html>
+</body></html>```
+
+Figma Design URL —
+https://www.figma.com/design/nCbGNH2t4Rr2FzMawiZXvq/Occasi?node-id=201-63&t=v87fm9tgENYLEOeK-4
