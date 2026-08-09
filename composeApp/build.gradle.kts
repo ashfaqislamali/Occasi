@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -40,6 +41,8 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.firebase.crashlytics.ktx)
             implementation(libs.sqldelight.android.driver)
+            implementation(libs.razorpay.checkout)
+            implementation(libs.androidx.security.crypto)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -90,6 +93,20 @@ compose.resources {
     publicResClass = true
 }
 
+// Release signing: create composeApp/keystore.properties (gitignored) with
+//   storeFile=/absolute/path/to/occasi-release.keystore
+//   storePassword=...
+//   keyAlias=...
+//   keyPassword=...
+// Generate the keystore once with:
+//   keytool -genkeypair -v -keystore occasi-release.keystore -alias occasi -keyalg RSA -keysize 2048 -validity 10000
+val keystorePropertiesFile = rootProject.file("composeApp/keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     namespace = "org.occasi.project"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -106,10 +123,31 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            // Falls back to the debug key so local release builds still work
+            // before the real keystore exists — Play uploads REQUIRE keystore.properties
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {

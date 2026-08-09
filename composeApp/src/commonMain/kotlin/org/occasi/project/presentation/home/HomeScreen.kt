@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import occasi.composeapp.generated.resources.Res
+import occasi.composeapp.generated.resources.mehndi_designer_banner
 import occasi.composeapp.generated.resources.occasi_logo
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
@@ -437,8 +438,8 @@ fun HomeScreen(
                         .height(220.dp)
                         .clip(RoundedCornerShape(24.dp))
                 ) {
-                    SmartImage(
-                        data = "https://lh3.googleusercontent.com/aida-public/AB6AXuAq1HDdbLOdfcI41tzdDzsn_WhjzaPWuVEmAx0ebzMkr8BpRFs1Typ_Xz82PO_G-DhrqqK6nEl9pFWNpMt-r3b1WyLFoU02X6lhMdO-K8Q9dEIdmzhtYJUK2Ms7lH7gN3-OtDHU018t91xupCD8-HW2CbH_zusOAQJVW18UFmcFG-Kia6x7qY2xDjrdhEAqJiSFbwUoclgjfAuBCLCN0Lggvpvi298bvj9cJDAYVL2fl-KAEc14L55bqjfaHiG3f-Ujfp9llGoRO64",
+                    Image(
+                        painter = painterResource(resource = Res.drawable.mehndi_designer_banner),
                         contentDescription = "Intricate henna patterns banner",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
@@ -801,10 +802,11 @@ fun HomeScreen(
                                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                                 border = BorderStroke(1.dp, Color(0xFFDDC0BF).copy(alpha = 0.2f))
                             ) {
-                                SmartImage(
-                                    data = "https://lh3.googleusercontent.com/aida-public/AB6AXuAq1HDdbLOdfcI41tzdDzsn_WhjzaPWuVEmAx0ebzMkr8BpRFs1Typ_Xz82PO_G-DhrqqK6nEl9pFWNpMt-r3b1WyLFoU02X6lhMdO-K8Q9dEIdmzhtYJUK2Ms7lH7gN3-OtDHU018t91xupCD8-HW2CbH_zusOAQJVW18UFmcFG-Kia6x7qY2xDjrdhEAqJiSFbwUoclgjfAuBCLCN0Lggvpvi298bvj9cJDAYVL2fl-KAEc14L55bqjfaHiG3f-Ujfp9llGoRO64",
+                                Image(
+                                    painter = painterResource(resource = Res.drawable.mehndi_designer_banner),
                                     contentDescription = null,
-                                    modifier = Modifier.fillMaxSize().graphicsLayer(alpha = 0.6f)
+                                    modifier = Modifier.fillMaxSize().graphicsLayer(alpha = 0.6f),
+                                    contentScale = ContentScale.Crop
                                 )
                             }
 

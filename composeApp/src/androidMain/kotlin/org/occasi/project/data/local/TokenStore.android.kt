@@ -4,8 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 actual class TokenStore(context: Context) {
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences("auth_tokens", Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences = createSecurePrefs(context, "auth_tokens")
 
     actual fun saveAccessToken(token: String) {
         prefs.edit().putString(KEY_ACCESS_TOKEN, token).apply()
